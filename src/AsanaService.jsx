@@ -63,7 +63,7 @@ function getRouteState(pathname) {
   if (pathname === '/optimize-v2')  return { mode: 'service',  serviceNav: 'Optimize V2',  workItem: null    };
   if (pathname === '/create-queue') return { mode: 'service',  serviceNav: 'Create Queue', workItem: null    };
   if (pathname === '/knowledge-base' || pathname.startsWith('/knowledge-base/'))
-    return { mode: 'service', serviceNav: 'Knowledge base', workItem: null };
+    return { mode: 'service', serviceNav: 'Knowledge Base', workItem: null };
   if (pathname === '/settings' || pathname.startsWith('/settings/'))
     return { mode: 'service', serviceNav: 'Settings', workItem: null };
   if (pathname === '/my-queue')
@@ -104,6 +104,8 @@ function getRouteState(pathname) {
     return { mode: 'service', serviceNav: 'My Approvals', workItem: null };
   if (pathname === '/requests')
     return { mode: 'service', serviceNav: 'Requests', workItem: null };
+  if (pathname === '/submit-request')
+    return { mode: 'service', serviceNav: 'Submit Request', workItem: null };
   return { mode: 'service', serviceNav: null, workItem: null };
 }
 
@@ -149,7 +151,7 @@ const SERVICE_NAV_URL = {
   'Automations':     '/automations',
   'Assets':          '/assets',
   'Create Queue':    '/create-queue',
-  'Knowledge base':  '/knowledge-base',
+  'Knowledge Base':  '/knowledge-base',
   'Dashboard':       '/dashboard',
   'Optimize':        '/optimize',
   'Optimize V2':     '/optimize-v2',
@@ -174,6 +176,7 @@ const SERVICE_NAV_URL = {
   'Escalations':     '/escalations',
   'My Approvals':    '/my-approvals',
   'Requests':        '/requests',
+  'Submit Request':  '/submit-request',
 };
 
 export default function AsanaService() {
@@ -195,20 +198,22 @@ export default function AsanaService() {
   }, []);
 
   useEffect(() => {
-    if (role === 'agent')       navigate('/my-tickets');
-    else if (role === 'agent3') navigate('/agent-home');
-    else if (role === 'admin')  navigate('/dashboard');
-    else if (role === 'admin2') navigate('/home');
-    else                        navigate('/inbox');
+    if (role === 'agent')            navigate('/my-tickets');
+    else if (role === 'agent3')      navigate('/agent-home');
+    else if (role === 'admin')       navigate('/dashboard');
+    else if (role === 'admin2')      navigate('/home');
+    else if (role === 'submitter')   navigate('/my-tickets');
+    else                             navigate('/inbox');
   }, []);
 
   function handleRoleChange(newRole) {
     setRole(newRole);
-    if (newRole === 'agent')       navigate('/my-tickets');
-    else if (newRole === 'agent3') navigate('/agent-home');
-    else if (newRole === 'admin')  navigate('/dashboard');
-    else if (newRole === 'admin2') navigate('/home');
-    else                           navigate('/inbox'); // agent2
+    if (newRole === 'agent')            navigate('/my-tickets');
+    else if (newRole === 'agent3')      navigate('/agent-home');
+    else if (newRole === 'admin')       navigate('/dashboard');
+    else if (newRole === 'admin2')      navigate('/home');
+    else if (newRole === 'submitter')   navigate('/my-tickets');
+    else                                navigate('/inbox'); // agent2
   }
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [routedHRTickets, setRoutedHRTickets] = useState([]);
@@ -220,11 +225,12 @@ export default function AsanaService() {
   function handleSelectMode(mode) {
     if (mode === 'work')          navigate('/');
     else if (mode === 'service') {
-      if (role === 'agent')        navigate('/my-tickets');
-      else if (role === 'agent3')  navigate('/agent-home');
-      else if (role === 'admin')   navigate('/dashboard');
-      else if (role === 'admin2')  navigate('/home');
-      else                         navigate('/inbox');
+      if (role === 'agent')           navigate('/my-tickets');
+      else if (role === 'agent3')     navigate('/agent-home');
+      else if (role === 'admin')      navigate('/dashboard');
+      else if (role === 'admin2')     navigate('/home');
+      else if (role === 'submitter')  navigate('/my-tickets');
+      else                            navigate('/inbox');
     }
     else if (mode === 'plan')     navigate('/strategy');
     else if (mode === 'workflow') navigate('/workflow');
@@ -497,6 +503,8 @@ export default function AsanaService() {
           <Route path="/escalations"  element={<EscalationsView />} />
           <Route path="/my-approvals" element={<MyApprovalsView />} />
           <Route path="/requests"     element={<RequestsView />} />
+          {/* Submitter portal */}
+          <Route path="/submit-request" element={<EmptyModeView mode="Submit a request" />} />
           {/* Work mode project routes */}
           <Route path="/projects/it-escalations" element={<ITEscalationsProject />} />
           <Route path="/strategy" element={<EmptyModeView mode="Strategy" />} />

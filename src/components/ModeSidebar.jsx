@@ -117,12 +117,14 @@ const NAV_ITEMS = [
 
 // For agent role — only these show in the sidebar; the rest go in "More"
 const AGENT_PRIMARY = new Set(['service', 'company']);
+const SUBMITTER_PRIMARY = new Set(['service', 'company']);
 
 const ROLES = [
   { id: 'admin2', label: 'Anubhuti Jain', role: 'IT Admin',        initials: 'AJ', color: '#c0856a', group: 'recommended' },
   { id: 'agent',  label: 'Marcus Lee',    role: 'IT Agent',        initials: 'ML', color: '#6ac08e', group: 'recommended' },
   { id: 'admin',  label: 'Priya Sharma',  role: 'Analytics Admin', initials: 'PS', color: '#6a8ec0', group: 'others' },
-  { id: 'agent3', label: 'Jordan Kim',    role: 'Support Agent',   initials: 'JK', color: '#a06ac0', group: 'others' },
+  { id: 'agent3',    label: 'Jordan Kim',    role: 'Support Agent',   initials: 'JK', color: '#a06ac0', group: 'others' },
+  { id: 'submitter', label: 'Taylor Chen',   role: 'Requester',       initials: 'TC', color: '#c0a86a', group: 'others' },
 ];
 
 const ROLE_GROUPS = [
@@ -216,7 +218,11 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
     <aside className="flex flex-col w-16 h-full bg-background-strong shrink-0" aria-label="Mode navigation">
       <nav className="flex flex-col gap-0.5 flex-1 pt-2 px-1.5 overflow-y-auto">
         {NAV_ITEMS
-          .filter(({ id }) => role !== 'agent' || AGENT_PRIMARY.has(id))
+          .filter(({ id }) => {
+            if (role === 'agent') return AGENT_PRIMARY.has(id);
+            if (role === 'submitter') return SUBMITTER_PRIMARY.has(id);
+            return true;
+          })
           .map(({ id, label, Icon, IconFilled, badge }) => (
             <NavItem
               key={id}
@@ -230,9 +236,9 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             />
           ))}
 
-        {/* Expanded secondary items — agent role only */}
-        {role === 'agent' && moreOpen && NAV_ITEMS
-          .filter(({ id }) => !AGENT_PRIMARY.has(id))
+        {/* Expanded secondary items — agent/submitter role only */}
+        {(role === 'agent' || role === 'submitter') && moreOpen && NAV_ITEMS
+          .filter(({ id }) => role === 'submitter' ? !SUBMITTER_PRIMARY.has(id) : !AGENT_PRIMARY.has(id))
           .map(({ id, label, Icon, IconFilled, badge }) => (
             <NavItem
               key={id}
@@ -246,8 +252,8 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             />
           ))}
 
-        {/* More / Less toggle — agent role only */}
-        {role === 'agent' && (
+        {/* More / Less toggle — agent/submitter role only */}
+        {(role === 'agent' || role === 'submitter') && (
           <button
             type="button"
             aria-label={moreOpen ? 'Show less' : 'More modes'}
@@ -428,6 +434,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                 admin:  'priyasharma@asana.com',
                 agent:  'marcuslee@asana.com',
                 agent3: 'jordankim@asana.com',
+                submitter: 'taylorchen@asana.com',
               };
               return (
                 <div style={{

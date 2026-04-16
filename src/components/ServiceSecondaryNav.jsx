@@ -299,7 +299,7 @@ function Agent2NavContent({ activeItem, onSelect }) {
       ))}
       <hr className="my-1 border-border" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
-        active={activeItem === 'Knowledge base'} onClick={() => onSelect('Knowledge base')} />
+        active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {[{ label: 'Automations', Icon: AutomationIcon }, { label: 'Settings', Icon: SettingsIcon }].map(({ label, Icon }) => (
         <NavItem key={label} label={label} Icon={Icon}
           active={activeItem === label} onClick={() => onSelect(label)} />
@@ -321,7 +321,7 @@ function AdminNavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Resources" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
-        active={activeItem === 'Knowledge base'} onClick={() => onSelect('Knowledge base')} />
+        active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       <NavItem label="Assets" Icon={AssetsIcon} badge={5} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
 
       <SectionLabel label="Configure" />
@@ -345,7 +345,7 @@ function AgentNavContent({ activeItem, onSelect }) {
       <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />
 
       <SectionLabel label="Toolkit" />
-      <NavItem label="Knowledge Base" Icon={LightBulbIcon} active={activeItem === 'Knowledge base'} onClick={() => onSelect('Knowledge base')} />
+      <NavItem label="Knowledge Base" Icon={LightBulbIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
     </>
   );
@@ -366,8 +366,18 @@ function Agent3NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Reference" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
-        active={activeItem === 'Knowledge base'} onClick={() => onSelect('Knowledge base')} />
+        active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
+    </>
+  );
+}
+
+// ── Submitter: requester portal ───────────────────────────────────────────
+function SubmitterNavContent({ activeItem, onSelect }) {
+  return (
+    <>
+      <NavItem label="My Tickets" Icon={MyQueueIcon} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
+      <NavItem label="Submit a request" Icon={InboxIcon} active={activeItem === 'Submit Request'} onClick={() => onSelect('Submit Request')} />
     </>
   );
 }
@@ -390,7 +400,7 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Toolkit" />
       <NavItem label="Playbooks"     Icon={AutomationIcon} active={activeItem === 'Automations'}  onClick={() => onSelect('Automations')} />
-      <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge base'} onClick={() => onSelect('Knowledge base')} />
+      <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       <NavItem label="Assets"        Icon={AssetsIcon}     active={activeItem === 'Assets'}       onClick={() => onSelect('Assets')} />
       <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
     </>
@@ -409,14 +419,15 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role }) {
       aria-label="Service navigation"
     >
       <nav className="flex-1 overflow-y-auto py-2">
-        {role === 'agent'   ? <AgentNavContent   {...sharedProps} /> :
-         role === 'agent3'  ? <Agent3NavContent  {...sharedProps} /> :
-         role === 'admin'   ? <AdminNavContent   {...sharedProps} /> :
-         role === 'admin2'  ? <Admin2NavContent  {...sharedProps} /> :
-                              <Agent2NavContent  {...sharedProps} />}
+        {role === 'agent'     ? <AgentNavContent     {...sharedProps} /> :
+         role === 'agent3'    ? <Agent3NavContent    {...sharedProps} /> :
+         role === 'admin'     ? <AdminNavContent     {...sharedProps} /> :
+         role === 'admin2'    ? <Admin2NavContent    {...sharedProps} /> :
+         role === 'submitter' ? <SubmitterNavContent {...sharedProps} /> :
+                                <Agent2NavContent    {...sharedProps} />}
       </nav>
 
-      <div className="p-3 border-t border-border flex flex-col gap-2">
+      <div className={`p-3 border-t border-border flex flex-col gap-2${role === 'submitter' ? ' hidden' : ''}`}>
         {/* Create queue button — only for agent2 (admin/admin2 have inline +, others don't create queues) */}
         {(!role || role === 'agent2') && (
           <button
