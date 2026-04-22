@@ -1,6 +1,7 @@
 // ─── ServiceSecondaryNav ──────────────────────────────────────────────────────
 
 import { useState } from 'react';
+import NavResizeHandle from './NavResizeHandle';
 
 // ── Icons (from Asana icon library) ───────────────────────────────────────────
 
@@ -168,14 +169,14 @@ function MegaphoneIcon() {
 function SectionLabel({ label, onAdd }) {
   return (
     <div className="px-4 pt-3 pb-0.5 flex items-center justify-between">
-      <span className="text-[11px] font-medium text-text-disabled">{label}</span>
+      <span className="text-[11px] font-medium text-[var(--color-text-disabled)]">{label}</span>
       {onAdd && (
         <button
           type="button"
           onClick={onAdd}
           aria-label={`Add ${label}`}
           className="w-4 h-4 flex items-center justify-center rounded
-                     text-text-disabled hover:text-text hover:bg-[var(--background-hover)]
+                     text-[var(--color-text-disabled)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-hover)]
                      border-0 bg-transparent cursor-pointer transition-colors duration-100"
         >
           <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
@@ -198,15 +199,15 @@ function NavItem({ label, Icon, badge, active, onClick }) {
           'w-full flex items-center gap-2.5 px-2 h-8',
           'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--background-active)] text-text font-medium' : 'bg-transparent text-text-weak',
-          'hover:bg-[var(--background-hover)] hover:text-text',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}
       >
-        <Icon className="w-4 h-4 shrink-0 text-icon" />
+        <Icon className="w-4 h-4 shrink-0" />
         <span className="flex-1 truncate">{label}</span>
         {badge != null && (
-          <span className="text-[11px] font-medium text-text-disabled tabular-nums">{badge}</span>
+          <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums">{badge}</span>
         )}
       </button>
     </div>
@@ -225,15 +226,15 @@ function ExpandableNavItem({ label, Icon, badge, active, expanded, onToggle, chi
             'w-full flex items-center gap-2.5 px-2 h-8',
             'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
             'rounded-[8px] transition-colors duration-100',
-            active ? 'bg-[var(--background-active)] text-text font-medium' : 'bg-transparent text-text-weak',
-            'hover:bg-[var(--background-hover)] hover:text-text',
+            active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+            'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
           ].join(' ')}
         >
-          <Icon className="w-4 h-4 shrink-0 text-icon" />
+          <Icon className="w-4 h-4 shrink-0" />
           <span className="flex-1 truncate">{label}</span>
           {badge != null && (
-            <span className="text-[11px] font-medium text-text-disabled tabular-nums mr-1">{badge}</span>
+            <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums mr-1">{badge}</span>
           )}
           <ChevronRightIcon expanded={expanded} />
         </button>
@@ -255,15 +256,15 @@ function QueueSubItem({ label, badge, active, onClick }) {
           'w-full flex items-center gap-2 h-7',
           'text-left text-[13px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--background-active)] text-text font-medium' : 'bg-transparent text-text-weak',
-          'hover:bg-[var(--background-hover)] hover:text-text',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}
         style={{ paddingLeft: 28 }}
       >
         <span className="flex-1 truncate">{label}</span>
         {badge != null && (
-          <span className="text-[11px] font-medium text-text-disabled tabular-nums">{badge}</span>
+          <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums">{badge}</span>
         )}
       </button>
     </div>
@@ -290,14 +291,14 @@ function Agent2NavContent({ activeItem, onSelect }) {
     <>
       {NAV_SECTIONS.map((items, si) => (
         <div key={si}>
-          {si > 0 && <hr className="my-1 border-border" />}
+          {si > 0 && <hr className="my-1 border-[var(--color-border)]" />}
           {items.map(({ label, Icon, badge }) => (
             <NavItem key={label} label={label} Icon={Icon} badge={badge}
               active={activeItem === label} onClick={() => onSelect(label)} />
           ))}
         </div>
       ))}
-      <hr className="my-1 border-border" />
+      <hr className="my-1 border-[var(--color-border)]" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {[{ label: 'Automations', Icon: AutomationIcon }, { label: 'Settings', Icon: SettingsIcon }].map(({ label, Icon }) => (
@@ -409,13 +410,22 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
 // ── ServiceSecondaryNav ────────────────────────────────────────────────────────
 
-export default function ServiceSecondaryNav({ activeItem, onSelect, role }) {
+const MIN_WIDTH = 182;
+const MAX_WIDTH = 260;
+
+export default function ServiceSecondaryNav({ activeItem, onSelect, role, width = MIN_WIDTH, onResize }) {
   const sharedProps = { activeItem, onSelect };
 
   return (
     <aside
-      className="flex flex-col w-[182px] h-full bg-background-medium shrink-0"
-      style={{ borderTopLeftRadius: 10, borderRight: '1px solid var(--border)', overflow: 'hidden' }}
+      className="flex flex-col w-full h-full bg-[var(--color-background-medium)] shrink-0"
+      style={{
+        borderTopLeftRadius: 6,
+        borderTop: '1px solid var(--color-border)',
+        borderLeft: '1px solid var(--color-border)',
+        overflow: 'hidden',
+        position: 'relative',
+      }}
       aria-label="Service navigation"
     >
       <nav className="flex-1 overflow-y-auto py-2">
@@ -427,15 +437,15 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role }) {
                                 <Agent2NavContent    {...sharedProps} />}
       </nav>
 
-      <div className={`p-3 border-t border-border flex flex-col gap-2${role === 'submitter' ? ' hidden' : ''}`}>
+      <div className={`p-3 border-t border-[var(--color-border)] flex flex-col gap-2${role === 'submitter' ? ' hidden' : ''}`}>
         {/* Create queue button — only for agent2 (admin/admin2 have inline +, others don't create queues) */}
         {(!role || role === 'agent2') && (
           <button
             type="button"
             onClick={() => onSelect('Create Queue')}
             className="flex items-center justify-center gap-1.5 w-full h-8 rounded-lg
-                       bg-background-weak border border-border text-text text-xs font-normal
-                       hover:bg-background-medium hover:border-border-strong transition-colors duration-150 cursor-pointer"
+                       bg-[var(--color-background-weak)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-normal
+                       hover:bg-[var(--color-background-medium)] hover:border-[var(--color-border-strong)] transition-colors duration-150 cursor-pointer"
           >
             <svg viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true">
               <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
@@ -446,14 +456,23 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role }) {
         <button
           type="button"
           className="flex items-center gap-1.5 w-full px-2 py-1
-                     text-[12px] font-medium text-text-disabled
-                     hover:text-text-weak transition-colors duration-150 cursor-pointer
+                     text-[12px] font-medium text-[var(--color-text-disabled)]
+                     hover:text-[var(--color-text-weak)] transition-colors duration-150 cursor-pointer
                      border-0 bg-transparent"
         >
           <MegaphoneIcon />
           Give feedback
         </button>
       </div>
+
+      {onResize && (
+        <NavResizeHandle
+          currentWidth={width}
+          minWidth={MIN_WIDTH}
+          maxWidth={MAX_WIDTH}
+          onResize={onResize}
+        />
+      )}
     </aside>
   );
 }

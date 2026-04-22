@@ -1,0 +1,176 @@
+/* ─── Design Tokens ───────────────────────────────────────────────────────── */
+/* Single source of truth for CSS custom properties consumed by src/ui/.       */
+/* Light theme is :root; dark theme via [data-theme="dark"].                   */
+
+:root {
+  /* ─── Typography ─────────────────────────────────────────────────────────── */
+  --font-family-sans:    'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --font-size-xs:      11px;
+  --font-size-sm:      12px;
+  --font-size-md:      14px;
+  --font-size-lg:      16px;
+  --font-size-xl:      20px;
+  --font-size-2xl:     24px;
+  --font-size-3xl:     32px;
+  --font-size-display: 48px;
+
+  --line-height-tight:   1.2;
+  --line-height-normal:  1.4;
+  --line-height-relaxed: 1.6;
+
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+
+  --letter-spacing-tight:  -0.2px;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide:   0.35px;
+
+  /* KPI number recipe — codified from CLAUDE.md */
+  --kpi-number-font-size:      48px;
+  --kpi-number-line-height:    56px;
+  --kpi-number-letter-spacing: 0.35px;
+  --kpi-number-font-weight:    400;
+
+  /* ─── Spacing ────────────────────────────────────────────────────────────── */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+
+  /* ─── Radius ─────────────────────────────────────────────────────────────── */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   10px;
+  --radius-xl:   12px;
+  --radius-full: 9999px;
+
+  /* ─── Z-index ────────────────────────────────────────────────────────────── */
+  --z-base:    1;
+  --z-sidebar: 40;
+  --z-nav:     50;
+  --z-overlay: 60;
+  --z-modal:   70;
+  --z-tooltip: 80;
+  --z-toast:   90;
+
+  /* ─── Color — text ───────────────────────────────────────────────────────── */
+  --color-text:          #1d1f21;
+  --color-text-weak:     #626364;
+  --color-text-disabled: #a9abad;
+
+  /* ─── Color — icon ───────────────────────────────────────────────────────── */
+  --color-icon:       #757677;
+  --color-icon-hover: #1d1f21;
+
+  /* ─── Color — border ─────────────────────────────────────────────────────── */
+  --color-border:        #e0e1e3;
+  --color-border-strong: #c4c6c8;
+  --color-border-active: #4273d1;
+
+  /* ─── Color — background ─────────────────────────────────────────────────── */
+  --color-background-weak:   #ffffff;
+  --color-background-medium: #f2f3f4;
+  --color-background-strong: #e8e9ea;
+  --color-background-hover:  rgba(37, 39, 40, 0.03);
+  --color-background-active: rgba(37, 39, 40, 0.06);
+
+  /* ─── Color — primary (selected / brand blue) ────────────────────────────── */
+  --color-primary-background-strong:       #4273d1;
+  --color-primary-background-strong-hover: #335fb5;
+  --color-primary-text:                    #ffffff;
+  --color-primary-background:              #e9f1fe;
+  --color-primary-text-weak:               #335fb5;
+
+  /* ─── Color — danger ─────────────────────────────────────────────────────── */
+  --color-danger-text:                    #b4304c;
+  --color-danger-background:              #ffeff0;
+  --color-danger-background-strong:       #d43d5d;
+  --color-danger-background-strong-hover: #a02040;
+
+  /* ─── Color — success ────────────────────────────────────────────────────── */
+  --color-success-text:              #14865e;
+  --color-success-background:        #e9faf1;
+  --color-success-background-strong: #5da182;
+
+  /* ─── Color — warning ────────────────────────────────────────────────────── */
+  --color-warning-text:              #865a1c;
+  --color-warning-background:        #fef6ee;
+  --color-warning-background-strong: #ecbd85;
+
+  /* ─── Color — surface ────────────────────────────────────────────────────── */
+  --color-surface: #ffffff;
+
+  /* ─── Color — creation (Asana coral) ─────────────────────────────────────── */
+  --color-creation:       #ff584a;
+  --color-creation-hover: #f13b27;
+
+  /* ─── Elevation ──────────────────────────────────────────────────────────── */
+  --elevation-sm: 0px 1px 2px rgba(117, 118, 119, 0.10), 0px 1px 4px rgba(117, 118, 119, 0.08);
+  --elevation-md: 0px 2px 4px rgba(117, 118, 119, 0.10), 0px 2px 8px rgba(117, 118, 119, 0.12);
+  --elevation-lg: 0px 4px 8px rgba(117, 118, 119, 0.10), 0px 4px 16px rgba(117, 118, 119, 0.16);
+
+  /* ─── Motion ─────────────────────────────────────────────────────────────── */
+  --duration-enter-sm: 200ms;
+  --duration-enter-md: 250ms;
+  --duration-exit-sm:  150ms;
+  --ease-enter: cubic-bezier(0.05, 0.4, 0.2, 1);
+  --ease-exit:  cubic-bezier(0.3, 0, 1, 0.5);
+
+  /* ─── Focus ring ─────────────────────────────────────────────────────────── */
+  --focus-ring-color:  var(--color-primary-background-strong);
+  --focus-ring-width:  2px;
+  --focus-ring-offset: 2px;
+}
+
+[data-theme="dark"] {
+  --color-text:          #e8e9ea;
+  --color-text-weak:     #9ea0a2;
+  --color-text-disabled: #626364;
+
+  --color-icon:       #9ea0a2;
+  --color-icon-hover: #e8e9ea;
+
+  --color-border:        #3a3b3c;
+  --color-border-strong: #525354;
+  --color-border-active: #7aaaf7;
+
+  --color-background-weak:   #1e1f21;
+  --color-background-medium: #2b2c2e;
+  --color-background-strong: #3a3b3c;
+  --color-background-hover:  rgba(255, 255, 255, 0.04);
+  --color-background-active: rgba(255, 255, 255, 0.08);
+
+  --color-primary-background-strong:       #1e3050;
+  --color-primary-background-strong-hover: #2a4070;
+  --color-primary-text:                    #e8e9ea;
+  --color-primary-background:              #1e3050;
+  --color-primary-text-weak:               #7aaaf7;
+
+  --color-danger-text:                    #f47794;
+  --color-danger-background:              #2d0f15;
+  --color-danger-background-strong:       #a02040;
+  --color-danger-background-strong-hover: #7a1a33;
+
+  --color-success-text:              #4dc591;
+  --color-success-background:        #0d1e18;
+  --color-success-background-strong: #2d6b4f;
+
+  --color-warning-text:              #e8a84d;
+  --color-warning-background:        #1e1608;
+  --color-warning-background-strong: #7a5020;
+
+  --color-surface: #2b2c2e;
+
+  --elevation-sm: 0px 1px 2px rgba(0, 0, 0, 0.3),  0px 1px 4px rgba(0, 0, 0, 0.3);
+  --elevation-md: 0px 2px 4px rgba(0, 0, 0, 0.35), 0px 2px 8px rgba(0, 0, 0, 0.4);
+  --elevation-lg: 0px 4px 8px rgba(0, 0, 0, 0.35), 0px 4px 16px rgba(0, 0, 0, 0.5);
+}

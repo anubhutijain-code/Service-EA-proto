@@ -1,0 +1,85 @@
+/* ─── Typography ──────────────────────────────────────────────────────────── */
+/* Shared module for Heading, Paragraph, InlineText.                          */
+
+.Heading {
+  margin: 0;
+  font-family: var(--font-family-display);
+  color: var(--color-text);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+/* Semantic level defaults — h1 → h6 */
+.Heading--level-1 {
+  font-size: var(--font-size-3xl);   /* 32 */
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+.Heading--level-2 {
+  font-size: var(--font-size-2xl);   /* 24 */
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+.Heading--level-3 {
+  font-size: var(--font-size-xl);    /* 20 */
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+.Heading--level-4 {
+  font-size: var(--font-size-lg);    /* 16 */
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+}
+.Heading--level-5 {
+  font-size: var(--font-size-md);    /* 14 */
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+}
+.Heading--level-6 {
+  font-size: var(--font-size-sm);    /* 12 */
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+  text-transform: none; /* intentionally not uppercase — see CLAUDE.md */
+}
+
+/* Explicit size override */
+.Heading--size-sm   { font-size: var(--font-size-sm);   line-height: var(--line-height-normal); }
+.Heading--size-md   { font-size: var(--font-size-md);   line-height: var(--line-height-normal); }
+.Heading--size-lg   { font-size: var(--font-size-lg);   line-height: var(--line-height-normal); }
+.Heading--size-xl   { font-size: var(--font-size-xl);   line-height: var(--line-height-tight);  }
+.Heading--size-2xl  { font-size: var(--font-size-2xl);  line-height: var(--line-height-tight);  }
+.Heading--size-3xl  { font-size: var(--font-size-3xl);  line-height: var(--line-height-tight);  }
+
+/* ─── Paragraph ─── */
+.Paragraph {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  color: var(--color-text);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.Paragraph--size-sm { font-size: var(--font-size-sm); line-height: var(--line-height-normal);  }
+.Paragraph--size-md { font-size: var(--font-size-md); line-height: var(--line-height-normal);  }
+.Paragraph--size-lg { font-size: var(--font-size-lg); line-height: var(--line-height-relaxed); }
+
+/* ─── InlineText ─── */
+.InlineText {
+  font-family: inherit;
+  color: inherit;
+}
+
+.InlineText--size-xs { font-size: var(--font-size-xs); }
+.InlineText--size-sm { font-size: var(--font-size-sm); }
+.InlineText--size-md { font-size: var(--font-size-md); }
+.InlineText--size-lg { font-size: var(--font-size-lg); }
+
+/* ─── Shared weight & tone modifiers ─── */
+.weight--regular  { font-weight: var(--font-weight-regular);  }
+.weight--medium   { font-weight: var(--font-weight-medium);   }
+.weight--semibold { font-weight: var(--font-weight-semibold); }
+
+.tone--default  { color: var(--color-text);          }
+.tone--weak     { color: var(--color-text-weak);     }
+.tone--disabled { color: var(--color-text-disabled); }
+.tone--primary  { color: var(--color-primary-text-weak); }
+.tone--danger   { color: var(--color-danger-text);   }
+.tone--success  { color: var(--color-success-text);  }

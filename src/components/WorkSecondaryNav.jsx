@@ -2,6 +2,8 @@
 // Second-level nav for Work mode.
 // All icon paths sourced directly from the provided SVG files.
 
+import NavResizeHandle from './NavResizeHandle';
+
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
 function HomeIcon({ className }) {
@@ -102,16 +104,19 @@ const RECENTS = [
   { label: 'Content Calendar',     icon: <SquircleIcon color="#F0A830" className="w-4 h-4 shrink-0" /> },
   { label: 'End-of-Year Camp...',  icon: <SquircleIcon color="#58C6C6" className="w-4 h-4 shrink-0" /> },
   { label: 'Web Bugs & Fixes',     icon: <SquircleIcon color="#4573D2" className="w-4 h-4 shrink-0" /> },
-  { label: 'FY25 Campaigns',       icon: <PortfolioFillIcon className="w-4 h-4 shrink-0 text-icon" /> },
+  { label: 'FY25 Campaigns',       icon: <PortfolioFillIcon className="w-4 h-4 shrink-0" /> },
 ];
 
 // ── WorkSecondaryNav ───────────────────────────────────────────────────────────
 
-export default function WorkSecondaryNav({ activeItem, onSelect }) {
+const MIN_WIDTH = 182;
+const MAX_WIDTH = 260;
+
+export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WIDTH, onResize }) {
   return (
     <aside
-      className="flex flex-col w-[182px] h-full bg-background-medium border-r border-border shrink-0"
-      style={{ borderTopLeftRadius: 10, overflow: 'hidden' }}
+      className="flex flex-col w-full h-full bg-[var(--color-background-medium)] border-t border-l border-[var(--color-border)] shrink-0"
+      style={{ borderTopLeftRadius: 6, overflow: 'hidden', position: 'relative' }}
       aria-label="Work navigation"
     >
       <nav className="flex-1 overflow-y-auto py-2">
@@ -119,7 +124,7 @@ export default function WorkSecondaryNav({ activeItem, onSelect }) {
         {/* ── Main sections ──────────────────────────────────────────────── */}
         {MAIN_NAV.map(({ section, items }, si) => (
           <div key={section}>
-            {si > 0 && <hr className="my-1 border-border" />}
+            {si > 0 && <hr className="my-1 border-[var(--color-border)]" />}
             {items.map(({ label, Icon }) => (
               <div key={label} className="px-2 py-[2px]">
                 <button
@@ -131,9 +136,9 @@ export default function WorkSecondaryNav({ activeItem, onSelect }) {
                     'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
                     'rounded-[8px] transition-colors duration-100',
                     activeItem === label
-                      ? 'bg-[var(--background-active)] text-text font-medium'
-                      : 'bg-transparent text-text-weak',
-                    'hover:bg-[var(--background-hover)] hover:text-text',
+                      ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium'
+                      : 'bg-transparent text-[var(--color-text-weak)]',
+                    'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
                   ].join(' ')}
                 >
@@ -146,15 +151,15 @@ export default function WorkSecondaryNav({ activeItem, onSelect }) {
         ))}
 
         {/* ── Recents ────────────────────────────────────────────────────── */}
-        <hr className="my-1 border-border" />
+        <hr className="my-1 border-[var(--color-border)]" />
 
         {/* Recents header */}
         <div className="flex items-center justify-between px-4 pt-2 pb-1">
-          <span className="text-[12px] font-medium text-text-disabled">Recents</span>
+          <span className="text-[12px] font-medium text-[var(--color-text-disabled)]">Recents</span>
           <button
             type="button"
             aria-label="Add recent"
-            className="text-text-disabled hover:text-text-weak transition-colors cursor-pointer border-0 bg-transparent p-0"
+            className="text-[var(--color-text-disabled)] hover:text-[var(--color-text-weak)] transition-colors cursor-pointer border-0 bg-transparent p-0"
           >
             <PlusIcon className="w-3 h-3" />
           </button>
@@ -172,9 +177,9 @@ export default function WorkSecondaryNav({ activeItem, onSelect }) {
                 'text-left text-[14px] cursor-pointer border-0',
                 'rounded-[8px] transition-colors duration-100',
                 activeItem === label
-                  ? 'bg-[var(--background-active)] text-text font-medium'
-                  : 'bg-transparent text-text-weak',
-                'hover:bg-[var(--background-hover)] hover:text-text',
+                  ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium'
+                  : 'bg-transparent text-[var(--color-text-weak)]',
+                'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
               ].join(' ')}
             >
@@ -185,6 +190,15 @@ export default function WorkSecondaryNav({ activeItem, onSelect }) {
         ))}
 
       </nav>
+
+      {onResize && (
+        <NavResizeHandle
+          currentWidth={width}
+          minWidth={MIN_WIDTH}
+          maxWidth={MAX_WIDTH}
+          onResize={onResize}
+        />
+      )}
     </aside>
   );
 }

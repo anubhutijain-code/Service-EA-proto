@@ -1,0 +1,50 @@
+/* ─── Badge ───────────────────────────────────────────────────────────────── */
+
+.Badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+}
+
+/* Sizes */
+.Badge--sm {
+  font-size: var(--font-size-xs);  /* 11 */
+  height: 18px;
+  padding: 0 var(--space-2);
+}
+
+.Badge--md {
+  font-size: var(--font-size-sm);  /* 12 */
+  height: 20px;
+  padding: 0 var(--space-2);
+}
+
+/* Variants */
+.Badge--neutral {
+  background: var(--color-background-medium);
+  color: var(--color-text-weak);
+}
+
+.Badge--success {
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
+
+.Badge--warning {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
+.Badge--danger {
+  background: var(--color-danger-background);
+  color: var(--color-danger-text);
+}
+
+.Badge--info {
+  background: var(--color-primary-background);
+  color: var(--color-primary-text-weak);
+}

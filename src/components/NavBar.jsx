@@ -89,8 +89,8 @@ function GhostBtn({ label, onClick, children }) {
       aria-label={label}
       onClick={onClick}
       className="inline-flex items-center justify-center w-7 h-7 rounded-md
-                 bg-transparent border-0 cursor-pointer text-icon hover:text-text
-                 hover:bg-[var(--background-hover)] active:bg-[var(--background-active)]
+                 bg-transparent border-0 cursor-pointer text-[var(--color-icon)] hover:text-[var(--color-text)]
+                 hover:bg-[var(--color-background-hover)] active:bg-[var(--color-background-active)]
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
                  transition-colors duration-150"
     >
@@ -109,7 +109,7 @@ function GhostBtn({ label, onClick, children }) {
 export default function NavBar({ onToggleSidebar, onOpenSearch, searchOpen = false, pillRef }) {
   const navigate = useNavigate();
   return (
-    <header className="flex items-center h-12 bg-background-strong shrink-0 px-4">
+    <header className="flex items-center h-12 bg-[var(--color-background-medium)] shrink-0 px-4">
 
       {/* ── Left: burger + logo ──────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 shrink-0">
@@ -143,7 +143,7 @@ export default function NavBar({ onToggleSidebar, onOpenSearch, searchOpen = fal
           <span className="absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none flex items-center">
             <SearchIcon />
           </span>
-          <div className="h-7 w-full rounded-full bg-background-weak border border-border pl-8 pr-4 text-xs text-text-disabled flex items-center select-none">
+          <div className="h-7 w-full rounded-full bg-[var(--color-background-weak)] border border-[var(--color-border)] pl-8 pr-4 text-xs text-[var(--color-text-disabled)] flex items-center select-none">
             Ask or search
           </div>
         </div>

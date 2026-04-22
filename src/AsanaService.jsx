@@ -216,6 +216,7 @@ export default function AsanaService() {
     else                                navigate('/inbox'); // agent2
   }
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [secondaryNavWidth, setSecondaryNavWidth] = useState(182);
   const [routedHRTickets, setRoutedHRTickets] = useState([]);
   const [linkedHRTickets, setLinkedHRTickets] = useState({});
   const [searchOpen, setSearchOpen] = useState(false);
@@ -302,7 +303,7 @@ export default function AsanaService() {
   }
 
   const secondaryVisible = sidebarOpen && (activeMode === 'service' || activeMode === 'work');
-  const mainLeft = sidebarOpen ? (secondaryVisible ? 64 + 182 : 64) : 0;
+  const mainLeft = sidebarOpen ? (secondaryVisible ? 64 + secondaryNavWidth : 64) : 0;
 
   return (
     // Fixed root — truly viewport-locked, no flex-chain height dependencies
@@ -318,12 +319,6 @@ export default function AsanaService() {
         />
       </div>
 
-      {/* ── Separator below NavBar — skips the mode sidebar zone ───────────── */}
-      <div
-        className="absolute pointer-events-none z-[55]"
-        style={{ top: 48, left: mainLeft, right: 0, height: 1, background: 'var(--border)' }}
-      />
-
       {/* ── Mode sidebar ────────────────────────────── left-0, below top bar */}
       {sidebarOpen && (
         <div className="absolute top-12 left-0 w-16 bottom-0 z-40">
@@ -331,28 +326,27 @@ export default function AsanaService() {
         </div>
       )}
 
-      {/* ── Gray fill behind secondary nav top-left rounded corner ─────────── */}
-      {secondaryVisible && sidebarOpen && (
-        <div
-          className="absolute pointer-events-none z-[39]"
-          style={{ top: 48, left: 64, width: 12, height: 12, background: 'var(--background-strong)' }}
-        />
-      )}
-
       {/* ── Secondary nav ──────────────── left-16, service or work mode */}
       {secondaryVisible && (
-        <div className="absolute top-12 left-16 w-[182px] bottom-0 z-40">
+        <div
+          className="absolute top-12 left-16 bottom-0 z-40"
+          style={{ width: secondaryNavWidth }}
+        >
           {activeMode === 'service' && (
             <ServiceSecondaryNav
               activeItem={activeServiceNav}
               onSelect={handleSelectServiceNav}
               role={role}
+              width={secondaryNavWidth}
+              onResize={setSecondaryNavWidth}
             />
           )}
           {activeMode === 'work' && (
             <WorkSecondaryNav
               activeItem={workActiveItem}
               onSelect={handleSelectWorkNav}
+              width={secondaryNavWidth}
+              onResize={setSecondaryNavWidth}
             />
           )}
         </div>
@@ -361,7 +355,12 @@ export default function AsanaService() {
       {/* ── Main content ─────────── fills remaining space, adjusts with sidebars */}
       <div
         className="absolute top-12 bottom-0 right-0 overflow-hidden"
-        style={{ left: mainLeft }}
+        style={{
+          left: mainLeft,
+          borderTop: '1px solid var(--color-border)',
+          borderLeft: secondaryVisible ? undefined : '1px solid var(--color-border)',
+          borderTopLeftRadius: secondaryVisible ? undefined : 6,
+        }}
       >
         <Routes>
           <Route path="/" element={

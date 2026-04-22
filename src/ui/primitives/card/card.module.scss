@@ -1,0 +1,38 @@
+/* ─── Card ────────────────────────────────────────────────────────────────── */
+
+.Card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg); /* 10px — CLAUDE.md KPI card */
+  color: var(--color-text);
+  transition:
+    box-shadow var(--duration-exit-sm) var(--ease-exit),
+    transform  var(--duration-exit-sm) var(--ease-exit);
+}
+
+/* Padding */
+.Card--padding-none { padding: 0; }
+.Card--padding-sm   { padding: var(--space-3); }                   /* 12 */
+.Card--padding-md   { padding: 18px var(--space-5); }              /* 18 20 — CLAUDE.md KPI recipe */
+.Card--padding-lg   { padding: var(--space-6); }                   /* 24 */
+
+/* Elevation */
+.Card--elevation-sm { box-shadow: var(--elevation-sm); }
+.Card--elevation-md { box-shadow: var(--elevation-md); }
+.Card--elevation-lg { box-shadow: var(--elevation-lg); }
+
+/* Interactive — hover lift */
+.Card--interactive {
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: var(--elevation-md);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 var(--focus-ring-offset) var(--color-background-weak),
+      0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
+  }
+}

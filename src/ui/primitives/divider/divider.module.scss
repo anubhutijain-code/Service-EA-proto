@@ -1,0 +1,21 @@
+/* ─── Divider ─────────────────────────────────────────────────────────────── */
+
+.Divider {
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.Divider--horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.Divider--vertical {
+  width: 1px;
+  align-self: stretch;
+  min-height: 1em;
+}
+
+.Divider--strong {
+  background: var(--color-border-strong);
+}

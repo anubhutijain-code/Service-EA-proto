@@ -146,18 +146,18 @@ function NavItem({ id, label, Icon, IconFilled, badge, active, onClick }) {
         'group w-full flex flex-col items-center justify-center gap-1 py-2 px-1.5',
         'cursor-pointer border-0 bg-transparent',
         'transition-colors duration-150',
-        'text-icon hover:text-text',
+        active ? 'text-[var(--color-text)]' : 'text-[var(--color-icon)] hover:text-[var(--color-text)]',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
       ].join(' ')}
     >
       <div className={[
         'relative flex items-center justify-center w-8 h-8 rounded-[6px] transition-colors duration-150',
-        active ? 'bg-[var(--background-active)]' : 'group-hover:bg-[var(--background-hover)]',
+        active ? 'bg-[var(--color-background-active)]' : 'group-hover:bg-[var(--color-background-hover)]',
       ].join(' ')}>
         <DisplayIcon className="w-4 h-4 fill-current shrink-0" />
         {badge != null && (
           <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] px-0.5
-                           bg-creation text-white text-[9px] font-bold leading-none
+                           bg-[var(--color-creation)] text-white text-[9px] font-bold leading-none
                            rounded-full flex items-center justify-center">
             {badge}
           </span>
@@ -215,7 +215,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
 
   return (
     <>
-    <aside className="flex flex-col w-16 h-full bg-background-strong shrink-0" aria-label="Mode navigation">
+    <aside className="flex flex-col w-16 h-full bg-[var(--color-background-medium)] shrink-0" aria-label="Mode navigation">
       <nav className="flex flex-col gap-0.5 flex-1 pt-2 px-1.5 overflow-y-auto">
         {NAV_ITEMS
           .filter(({ id }) => {
@@ -262,11 +262,11 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
               'group w-full flex flex-col items-center justify-center gap-1 py-2 px-1.5',
               'cursor-pointer border-0 bg-transparent',
               'transition-colors duration-150',
-              'text-icon hover:text-text',
+              'text-[var(--color-icon)] hover:text-[var(--color-text)]',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
             ].join(' ')}
           >
-            <div className="relative flex items-center justify-center w-8 h-8 rounded-[6px] transition-colors duration-150 group-hover:bg-[var(--background-hover)]">
+            <div className="relative flex items-center justify-center w-8 h-8 rounded-[6px] transition-colors duration-150 group-hover:bg-[var(--color-background-hover)]">
               {moreOpen ? (
                 <svg viewBox="0 0 16 10" width="16" height="10" fill="currentColor" aria-hidden="true">
                   <path d="M1 8.5L8 1.5L15 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -290,10 +290,10 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
           type="button"
           aria-label="Create new"
           className="w-7 h-7 rounded-full flex items-center justify-center shrink-0
-                     bg-creation text-white fill-white border-0
-                     hover:bg-creation-hover active:bg-[#e52e19]
+                     bg-[var(--color-creation)] text-white fill-white border-0
+                     hover:bg-[var(--color-creation-hover)] active:bg-[#e52e19]
                      shadow-sm transition-colors duration-150 cursor-pointer
-                     focus:outline-none focus-visible:ring-2 focus-visible:ring-creation focus-visible:ring-offset-1"
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-creation)] focus-visible:ring-offset-1"
         >
           <PlusIcon className="w-3.5 h-3.5 fill-current" />
         </button>
@@ -303,8 +303,8 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
           type="button"
           aria-label="Inbox"
           className="w-7 h-7 rounded-md flex items-center justify-center shrink-0
-                     text-icon fill-current border-0 bg-transparent
-                     hover:text-text
+                     text-[var(--color-icon)] fill-current border-0 bg-transparent
+                     hover:text-[var(--color-text)]
                      transition-colors duration-150 cursor-pointer
                      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
@@ -323,13 +323,13 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
               style={{
                 width: 28, height: 28, borderRadius: '50%',
                 background: activeRole.color,
-                border: profileOpen ? '2px solid var(--icon)' : '2px solid transparent',
+                border: profileOpen ? '2px solid var(--color-icon)' : '2px solid transparent',
                 cursor: 'pointer', flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 10, fontWeight: 700, color: 'white',
                 fontFamily: SFT, transition: 'border-color 150ms',
               }}
-              onMouseEnter={e => { if (!profileOpen) e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
+              onMouseEnter={e => { if (!profileOpen) e.currentTarget.style.borderColor = 'var(--color-border-strong)'; }}
               onMouseLeave={e => { if (!profileOpen) e.currentTarget.style.borderColor = 'transparent'; }}
             >
               {activeRole.initials}
@@ -348,10 +348,10 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             left: dropdownPos.left,
             zIndex: 9999,
             width: 360,
-            background: 'var(--background-weak)',
-            border: '1px solid var(--border)',
+            background: 'var(--color-background-weak)',
+            border: '1px solid var(--color-border)',
             borderRadius: 10,
-            boxShadow: 'var(--shadow-lg)',
+            boxShadow: 'var(--elevation-lg)',
             display: 'flex',
             overflow: 'hidden',
             fontFamily: SFT,
@@ -360,11 +360,11 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
           {/* ── Left: Account / roles ─────────────────────────────────────── */}
           <div style={{
             width: 148,
-            borderRight: '1px solid var(--border)',
+            borderRight: '1px solid var(--color-border)',
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
-            background: 'var(--background-weak)',
+            background: 'var(--color-background-weak)',
           }}>
             <div style={{ paddingTop: 8 }} />
             {ROLE_GROUPS.map(({ key, label: groupLabel }) => (
@@ -373,7 +373,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                   padding: '8px 12px 4px',
                   fontSize: 10, fontWeight: 600,
                   letterSpacing: '0.06em',
-                  color: 'var(--text-disabled)',
+                  color: 'var(--color-text-disabled)',
                   textTransform: 'uppercase',
                 }}>{groupLabel}</div>
                 {ROLES.filter(r => r.group === key).map(({ id, label, role: roleLabel, initials, color }) => {
@@ -386,10 +386,10 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                       style={{
                         display: 'flex', alignItems: 'center', gap: 8,
                         width: '100%', padding: '7px 10px 7px 12px',
-                        background: active ? 'var(--background-medium)' : 'transparent',
+                        background: active ? 'var(--color-background-medium)' : 'transparent',
                         border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: SFT,
                       }}
-                      onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'var(--background-medium)'; }}
+                      onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'var(--color-background-medium)'; }}
                       onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent'; }}
                     >
                       <div style={{
@@ -401,18 +401,18 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{
                           fontSize: 12, fontWeight: active ? 600 : 400,
-                          color: active ? 'var(--text)' : 'var(--text-weak)',
+                          color: active ? 'var(--color-text)' : 'var(--color-text-weak)',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           lineHeight: '15px',
                         }}>{label}</div>
                         <div style={{
-                          fontSize: 10, color: 'var(--text-disabled)',
+                          fontSize: 10, color: 'var(--color-text-disabled)',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           lineHeight: '13px',
                         }}>{roleLabel}</div>
                       </div>
                       {active && (
-                        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style={{ flexShrink: 0, color: 'var(--text)' }}>
+                        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style={{ flexShrink: 0, color: 'var(--color-text)' }}>
                           <path d="M2 6.5L5 9.5L11 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       )}
@@ -439,7 +439,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
               return (
                 <div style={{
                   padding: '14px 14px 12px',
-                  borderBottom: '1px solid var(--border)',
+                  borderBottom: '1px solid var(--color-border)',
                   display: 'flex', alignItems: 'center', gap: 10,
                 }}>
                   <div style={{
@@ -449,13 +449,13 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                     fontSize: 13, fontWeight: 700, color: 'white',
                   }}>{activeRole.initials}</div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', lineHeight: '18px' }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text)', lineHeight: '18px' }}>
                       {activeRole.label}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--text-weak)', lineHeight: '15px' }}>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-weak)', lineHeight: '15px' }}>
                       {activeRole.role}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--text-disabled)', lineHeight: '15px' }}>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-disabled)', lineHeight: '15px' }}>
                       {emailMap[role]}
                     </div>
                   </div>
@@ -486,15 +486,15 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                       width: '100%', padding: '7px 14px',
                       background: 'transparent', border: 'none', cursor: 'pointer',
                       fontSize: 13, fontFamily: SFT, textAlign: 'left',
-                      color: 'var(--text)',
+                      color: 'var(--color-text)',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-background-medium)'; }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                   >
                     <span>Dark mode</span>
                     <span style={{
                       fontSize: 10, fontWeight: 600, padding: '2px 6px', borderRadius: 4,
-                      background: 'var(--background-medium)', color: 'var(--text-disabled)',
+                      background: 'var(--color-background-medium)', color: 'var(--color-text-disabled)',
                     }}>{isDark ? 'ON' : 'OFF'}</span>
                   </button>
                 );
@@ -512,7 +512,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                 { label: 'Add another account' },
               ].map((item, i) => {
                 if (item === null) return (
-                  <div key={i} style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
+                  <div key={i} style={{ height: 1, background: 'var(--color-border)', margin: '4px 0' }} />
                 );
                 return (
                   <button
@@ -523,9 +523,9 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
                       display: 'block', width: '100%', padding: '7px 14px',
                       background: 'transparent', border: 'none', cursor: 'pointer',
                       fontSize: 13, fontFamily: SFT, textAlign: 'left',
-                      color: 'var(--text)',
+                      color: 'var(--color-text)',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-background-medium)'; }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                   >
                     {item.label}
@@ -535,16 +535,16 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             </div>
 
             {/* Log out */}
-            <div style={{ borderTop: '1px solid var(--border)', padding: '4px 0' }}>
+            <div style={{ borderTop: '1px solid var(--color-border)', padding: '4px 0' }}>
               <button
                 type="button"
                 style={{
                   display: 'block', width: '100%', padding: '7px 14px',
                   background: 'transparent', border: 'none', cursor: 'pointer',
                   fontSize: 13, fontFamily: SFT, textAlign: 'left',
-                  color: 'var(--text)',
+                  color: 'var(--color-text)',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-background-medium)'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
               >
                 Log out
