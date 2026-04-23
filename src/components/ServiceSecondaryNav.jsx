@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import NavResizeHandle from './NavResizeHandle';
+import { useVersion } from '../contexts/VersionContext';
 
 // ── Icons (from Asana icon library) ───────────────────────────────────────────
 
@@ -274,6 +275,7 @@ function QueueSubItem({ label, badge, active, onClick }) {
 // ── Nav content per role ───────────────────────────────────────────────────────
 
 function Agent2NavContent({ activeItem, onSelect }) {
+  const { version } = useVersion();
   const NAV_SECTIONS = [
     [{ label: 'Inbox', Icon: InboxIcon, badge: 4 }],
     [
@@ -283,6 +285,7 @@ function Agent2NavContent({ activeItem, onSelect }) {
     [
       { label: 'Dashboard', Icon: DashboardIcon },
       { label: 'Optimize',  Icon: OptimizeIcon  },
+      ...(version === 'vision' ? [{ label: 'Assets', Icon: AssetsIcon, badge: 5 }] : []),
     ],
   ];
 
@@ -300,7 +303,10 @@ function Agent2NavContent({ activeItem, onSelect }) {
       <hr className="my-1 border-[var(--color-border)]" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      {[{ label: 'Settings', Icon: SettingsIcon }].map(({ label, Icon }) => (
+      {[
+        ...(version === 'vision' ? [{ label: 'Automations', Icon: AutomationIcon }] : []),
+        { label: 'Settings', Icon: SettingsIcon },
+      ].map(({ label, Icon }) => (
         <NavItem key={label} label={label} Icon={Icon}
           active={activeItem === label} onClick={() => onSelect(label)} />
       ))}
@@ -309,6 +315,7 @@ function Agent2NavContent({ activeItem, onSelect }) {
 }
 
 function AdminNavContent({ activeItem, onSelect }) {
+  const { version } = useVersion();
   return (
     <>
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
@@ -322,7 +329,10 @@ function AdminNavContent({ activeItem, onSelect }) {
       <SectionLabel label="Resources" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} badge={5} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
+
       <SectionLabel label="Configure" />
+      {version === 'vision' && <NavItem label="Automations" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
       <NavItem label="Settings" Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
     </>
   );
@@ -330,6 +340,7 @@ function AdminNavContent({ activeItem, onSelect }) {
 
 // ── Agent: workbench model ─────────────────────────────────────────────────────
 function AgentNavContent({ activeItem, onSelect }) {
+  const { version } = useVersion();
   return (
     <>
       <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
@@ -343,12 +354,14 @@ function AgentNavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Toolkit" />
       <NavItem label="Knowledge Base" Icon={LightBulbIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
     </>
   );
 }
 
 // ── Agent 3: home-first model ──────────────────────────────────────────────────
 function Agent3NavContent({ activeItem, onSelect }) {
+  const { version } = useVersion();
   return (
     <>
       <NavItem label="Overview" Icon={OverviewIcon} active={activeItem === 'Agent Home' || activeItem === 'Home'} onClick={() => onSelect('Agent Home')} />
@@ -363,6 +376,7 @@ function Agent3NavContent({ activeItem, onSelect }) {
       <SectionLabel label="Reference" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
     </>
   );
 }
@@ -379,6 +393,7 @@ function SubmitterNavContent({ activeItem, onSelect }) {
 
 // ── Admin 2: command center model ─────────────────────────────────────────────
 function Admin2NavContent({ activeItem, onSelect }) {
+  const { version } = useVersion();
   return (
     <>
       <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />
@@ -394,7 +409,9 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Toolkit" />
+      {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
       <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
       <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
     </>
   );
