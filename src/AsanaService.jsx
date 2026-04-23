@@ -27,6 +27,8 @@ import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
 import ArticleDetailView from './components/ArticleDetailView';
+import { VersionProvider } from './contexts/VersionContext';
+import VersionToggle from './components/VersionToggle';
 
 // NavBar height  = h-11 = 2.75rem = 44px
 // ModeSidebar    = w-16 = 4rem    = 64px
@@ -306,7 +308,8 @@ export default function AsanaService() {
   const mainLeft = sidebarOpen ? (secondaryVisible ? 64 + secondaryNavWidth : 64) : 0;
 
   return (
-    // Fixed root — truly viewport-locked, no flex-chain height dependencies
+    <VersionProvider>
+    {/* Fixed root — truly viewport-locked, no flex-chain height dependencies */}
     <div className="fixed inset-0 overflow-hidden" style={{ background: 'var(--surface)' }}>
 
       {/* ── Top bar ─────────────────────────────────────────────── z-50 */}
@@ -524,6 +527,9 @@ export default function AsanaService() {
         />
       )}
 
+      <VersionToggle />
+
     </div>
+    </VersionProvider>
   );
 }
