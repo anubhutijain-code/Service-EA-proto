@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from './ui/Avatar';
 import RightPanelOverlay from './RightPanelOverlay';
-import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate, formatRelativeTime } from '../data/knowledgeBase';
+import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate, formatRelativeTime, GDRIVE_FOLDER_DEFAULTS } from '../data/knowledgeBase';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, LIGA } from '../constants/typography';
+import { useVersion } from '../contexts/VersionContext';
+import { KBEmptyState, GoogleDriveConnectModal, SyncedFolderRow } from './GoogleDriveSyncFlow';
 
 // ─── Filter config ────────────────────────────────────────────────────────────
 const KB_FILTER_FIELDS = [
@@ -720,7 +722,29 @@ const articleCountByProject = Object.fromEntries(
 
 function KBLandingPage({ isAgent }) {
   const navigate = useNavigate();
+  const { version } = useVersion();
   const [search, setSearch] = useState('');
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [syncedFolders, setSyncedFolders] = useState([]);
+  const [syncingIds, setSyncingIds] = useState({});
+
+  function handleFolderSync(folder) {
+    const newFolder = {
+      ...GDRIVE_FOLDER_DEFAULTS,
+      id: folder.id,
+      name: folder.name,
+      articleCount: folder.itemCount,
+      syncedAt: null,
+    };
+    setSyncedFolders(prev => [...prev, newFolder]);
+    setSyncingIds(prev => ({ ...prev, [folder.id]: true }));
+    setTimeout(() => {
+      setSyncedFolders(prev =>
+        prev.map(f => f.id === folder.id ? { ...f, syncedAt: new Date().toISOString() } : f)
+      );
+      setSyncingIds(prev => { const n = { ...prev }; delete n[folder.id]; return n; });
+    }, 2500);
+  }
 
   const visibleProjects = isAgent
     ? KB_PROJECTS.filter(p => !AGENT_HIDDEN_PROJECTS.has(p.id))
@@ -730,6 +754,68 @@ function KBLandingPage({ isAgent }) {
     ? visibleProjects.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.team.toLowerCase().includes(search.toLowerCase()))
     : visibleProjects;
 
+  // ── EA / MVP: source-sync flow ────────────────────────────────────────────
+  if (version !== 'vision') {
+    return (
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
+        {/* Header */}
+        <div style={{ flexShrink: 0, padding: '28px 32px 20px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
+            Knowledge Base
+          </h1>
+          {syncedFolders.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDriveModalOpen(true)}
+              style={{
+                height: 32, padding: '0 14px', fontSize: 13, fontFamily: SFT, fontWeight: 500,
+                borderRadius: 6, border: '1px solid var(--border)', cursor: 'pointer',
+                background: 'var(--surface)', color: 'var(--text)',
+                display: 'flex', alignItems: 'center', gap: 6,
+              }}
+            >
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 1v10M1 6h10"/>
+              </svg>
+              Add folder
+            </button>
+          )}
+        </div>
+
+        {syncedFolders.length === 0 ? (
+          <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
+        ) : (
+          <div style={{ flex: 1, overflowY: 'auto', background: 'var(--background-weak)' }}>
+            {/* Column headers */}
+            <div style={{
+              display: 'flex', alignItems: 'center',
+              height: 36, padding: '0 32px',
+              borderBottom: '1px solid var(--border)',
+              background: 'var(--background-weak)',
+            }}>
+              <div style={{ width: 32, flexShrink: 0 }} />
+              <span style={{ ...typoMeta, flex: 1, fontWeight: 500 }}>Folder</span>
+              <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Articles</span>
+              <span style={{ ...typoMeta, width: 160, flexShrink: 0, fontWeight: 500 }}>Owner</span>
+              <span style={{ ...typoMeta, width: 140, flexShrink: 0, fontWeight: 500 }}>Last synced</span>
+              <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Category</span>
+            </div>
+            {syncedFolders.map(folder => (
+              <SyncedFolderRow key={folder.id} folder={folder} syncing={!!syncingIds[folder.id]} onClick={() => navigate(`/knowledge-base/${folder.projectId}`)} />
+            ))}
+          </div>
+        )}
+
+        <GoogleDriveConnectModal
+          open={driveModalOpen}
+          onClose={() => setDriveModalOpen(false)}
+          onFolderSync={handleFolderSync}
+        />
+      </div>
+    );
+  }
+
+  // ── Vision: existing KB project list ──────────────────────────────────────
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
 

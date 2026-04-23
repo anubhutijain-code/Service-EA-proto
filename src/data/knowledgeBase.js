@@ -251,3 +251,21 @@ export function formatRelativeTime(isoZ) {
   const d = Math.floor(h / 24);
   return `${d}d ago`;
 }
+
+// ─── Google Drive sync flow data ───────────────────────────────────────────────
+
+export const GDRIVE_FOLDERS = [
+  { id: 'gdf-001', name: 'Customer Support Docs',   itemCount: 47 },
+  { id: 'gdf-002', name: 'Product Knowledge Base',  itemCount: 24 },
+  { id: 'gdf-003', name: 'Engineering Runbooks',    itemCount: 31 },
+  { id: 'gdf-004', name: 'HR Policies & Guides',    itemCount: 18 },
+  { id: 'gdf-005', name: 'Onboarding Materials',    itemCount: 12 },
+  { id: 'gdf-006', name: 'Legal & Compliance Docs', itemCount: 9  },
+];
+
+export const GDRIVE_FOLDER_DEFAULTS = {
+  source: 'gdrive',
+  ownerName: 'Maya Torres',
+  category: 'Support Docs',
+  projectId: 'it-kb',
+};
