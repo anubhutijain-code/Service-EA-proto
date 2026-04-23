@@ -271,7 +271,7 @@ export function SyncedFolderRow({ folder, syncing, onClick }) {
         cursor: syncing ? 'default' : 'pointer',
         transition: 'background 0.1s',
       }}
-      onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-weak)'; }}
+      onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-medium)'; }}
       onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
     >
       {/* Source icon */}

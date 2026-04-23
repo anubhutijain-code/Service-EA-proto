@@ -785,13 +785,13 @@ function KBLandingPage({ isAgent }) {
         {syncedFolders.length === 0 ? (
           <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
         ) : (
-          <div style={{ flex: 1, overflowY: 'auto', background: 'var(--surface)' }}>
+          <div style={{ flex: 1, overflowY: 'auto', background: 'var(--background-weak)' }}>
             {/* Column headers */}
             <div style={{
               display: 'flex', alignItems: 'center',
               height: 36, padding: '0 32px',
               borderBottom: '1px solid var(--border)',
-              background: 'var(--surface)',
+              background: 'var(--background-weak)',
             }}>
               <div style={{ width: 32, flexShrink: 0 }} />
               <span style={{ ...typoMeta, flex: 1, fontWeight: 500 }}>Folder</span>
