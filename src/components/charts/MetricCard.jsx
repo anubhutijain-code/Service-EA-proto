@@ -1,0 +1,50 @@
+import { SFT, SFD } from '../../constants/typography';
+import { FilterChip } from './ChartCardShell';
+
+export default function MetricCard({
+  title,
+  value,
+  sublabel,
+  filterCount,
+  style,
+}) {
+  return (
+    <div style={{
+      background: 'var(--surface)',
+      border: '1px solid var(--border)',
+      borderRadius: 10,
+      padding: '20px 24px',
+      boxShadow: 'var(--elevation-sm)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
+      minHeight: 160,
+      ...style,
+    }}>
+      <p style={{
+        fontSize: 14, fontWeight: 500, color: 'var(--text)',
+        fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.2px',
+        margin: 0, textAlign: 'center',
+      }}>{title}</p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1, justifyContent: 'center' }}>
+        <div style={{
+          fontFamily: SFD, fontSize: 48, fontWeight: 400,
+          color: 'var(--text)', lineHeight: '56px',
+          letterSpacing: '0.35px',
+          fontFeatureSettings: "'liga' off, 'clig' off",
+        }}>{value}</div>
+        {sublabel && (
+          <div style={{
+            fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT,
+            textAlign: 'center',
+          }}>{sublabel}</div>
+        )}
+      </div>
+
+      {filterCount != null && <FilterChip count={filterCount} />}
+    </div>
+  );
+}

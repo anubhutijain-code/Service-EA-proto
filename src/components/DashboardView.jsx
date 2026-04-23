@@ -9,6 +9,8 @@ import {
 } from 'recharts';
 import { DASHBOARD_DATA, QUEUE_OPTIONS, TICKET_RESOLUTION_BY_TYPE, KB_PERFORMANCE, TEAM_DATA, TICKET_TOPICS } from '../data/dashboard';
 import { SFT } from '../constants/typography';
+import { useVersion } from '../contexts/VersionContext';
+import { BarChartCard, DonutChartCard, AreaChartCard, MetricCard } from './charts';
 
 const TICK = { fontSize: 11, fill: 'var(--text-disabled)', fontFamily: SFT };
 const CARD = {
@@ -1103,11 +1105,81 @@ function LbRow({ agent, rank, rankStyle, last }) {
   );
 }
 
+// ─── MVP Overview — reusable-chart composition ─────────────────────────────────
+// Uses the 4 canonical chart components from ./charts. Only rendered when
+// useVersion() returns 'mvp'; EA/Vision keep the bespoke Overview above.
+
+function OverviewMVP({ data, total }) {
+  const backlogWithTarget = data.backlogTrend.map(d => ({
+    ...d,
+    target: Math.round(d.count * 1.2),
+  }));
+
+  return (
+    <>
+      {/* Row 1 — 4-col metric strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
+        {data.kpis.slice(0, 4).map((k, i) => (
+          <MetricCard
+            key={i}
+            title={k.label}
+            value={k.value}
+            sublabel={k.trend}
+            filterCount={1}
+          />
+        ))}
+      </div>
+
+      {/* Row 2 — Grouped bar (wider) + Donut */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 24, marginBottom: 24 }}>
+        <BarChartCard
+          title="Tickets by day — deflected vs resolved"
+          data={data.weeklyVolume}
+          xKey="day"
+          seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--selected-background-strong)' }}
+          seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--success-background-strong)' }}
+          filterCount={1}
+          showSeeAll
+          showMore
+        />
+        <DonutChartCard
+          title="Tickets by category"
+          data={data.ticketsByCategory}
+          valueKey="value"
+          nameKey="name"
+          centerLabel={total}
+          centerSublabel="tickets"
+          filterCount={1}
+          showMore
+        />
+      </div>
+
+      {/* Row 3 — Area vs target */}
+      <div style={{ marginBottom: 24 }}>
+        <AreaChartCard
+          title="Backlog over time vs target"
+          data={backlogWithTarget}
+          xKey="month"
+          actualKey="count"
+          actualLabel="Actual backlog"
+          referenceKey="target"
+          referenceLabel="Target ceiling"
+          yAxisLabel="Tickets (open)"
+          filterCount={1}
+          showSeeAll
+          showMore
+        />
+      </div>
+    </>
+  );
+}
+
 // ─── DashboardView ─────────────────────────────────────────────────────────────
 
 const DASH_TABS = ['Overview', 'Team', 'Leaderboard'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
+  const { version } = useVersion();
   const [queueId, setQueueId] = useState('all');
   const [activeTab, setActiveTab] = useState(initialTab);
 
@@ -1178,7 +1250,10 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         )}
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
+          <OverviewMVP data={data} total={total} />
+        )}
+        {!hideTabs && activeTab === 'Overview' && version !== 'mvp' && (
           <>
             {/* KPI strip */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
