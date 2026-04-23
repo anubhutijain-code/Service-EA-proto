@@ -11,7 +11,7 @@ npm run lint       # ESLint
 npm run deploy     # Build + publish to gh-pages branch
 ```
 
-Deploy always goes to the `gh-pages` branch of `https://github.com/AsanaPlayground/service-kb-EA`. The Vite `base` in `vite.config.js` must match the repo name (`/service-kb-EA/`) so GitHub Pages can resolve assets.
+Deploy is handled by `.github/workflows/deploy.yml` — pushes to `main` trigger a GitHub Actions build and publish via the Pages artifact flow. The `npm run deploy` script (gh-pages CLI → `gh-pages` branch) is NOT wired up; Pages is configured with `build_type: workflow`. The Vite `base` is `'./'` so assets resolve regardless of the URL prefix.
 
 ## Architecture
 
