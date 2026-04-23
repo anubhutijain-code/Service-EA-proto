@@ -283,7 +283,6 @@ function Agent2NavContent({ activeItem, onSelect }) {
     [
       { label: 'Dashboard', Icon: DashboardIcon },
       { label: 'Optimize',  Icon: OptimizeIcon  },
-      { label: 'Assets',    Icon: AssetsIcon, badge: 5 },
     ],
   ];
 
@@ -301,7 +300,7 @@ function Agent2NavContent({ activeItem, onSelect }) {
       <hr className="my-1 border-[var(--color-border)]" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      {[{ label: 'Automations', Icon: AutomationIcon }, { label: 'Settings', Icon: SettingsIcon }].map(({ label, Icon }) => (
+      {[{ label: 'Settings', Icon: SettingsIcon }].map(({ label, Icon }) => (
         <NavItem key={label} label={label} Icon={Icon}
           active={activeItem === label} onClick={() => onSelect(label)} />
       ))}
@@ -323,10 +322,7 @@ function AdminNavContent({ activeItem, onSelect }) {
       <SectionLabel label="Resources" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label="Assets" Icon={AssetsIcon} badge={5} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
-
       <SectionLabel label="Configure" />
-      <NavItem label="Automations" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />
       <NavItem label="Settings" Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
     </>
   );
@@ -347,7 +343,6 @@ function AgentNavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Toolkit" />
       <NavItem label="Knowledge Base" Icon={LightBulbIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
     </>
   );
 }
@@ -368,7 +363,6 @@ function Agent3NavContent({ activeItem, onSelect }) {
       <SectionLabel label="Reference" />
       <NavItem label="Knowledge" Icon={LightBulbIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />
     </>
   );
 }
@@ -400,9 +394,7 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Toolkit" />
-      <NavItem label="Playbooks"     Icon={AutomationIcon} active={activeItem === 'Automations'}  onClick={() => onSelect('Automations')} />
       <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label="Assets"        Icon={AssetsIcon}     active={activeItem === 'Assets'}       onClick={() => onSelect('Assets')} />
       <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
     </>
   );
