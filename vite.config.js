@@ -7,5 +7,4 @@ import svgr from 'vite-plugin-svgr'
 export default defineConfig({
   base: '/service-kb-EA/',
   plugins: [react(), tailwindcss(), svgr()],
-  base: '/asana-service-prototype/',
 })

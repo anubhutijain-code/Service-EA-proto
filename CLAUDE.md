@@ -11,7 +11,7 @@ npm run lint       # ESLint
 npm run deploy     # Build + publish to gh-pages branch
 ```
 
-Deploy always goes to the `gh-pages` branch of `https://github.com/anubhutijain-code/asana-service-prototype`.
+Deploy always goes to the `gh-pages` branch of `https://github.com/AsanaPlayground/service-kb-EA`. The Vite `base` in `vite.config.js` must match the repo name (`/service-kb-EA/`) so GitHub Pages can resolve assets.
 
 ## Architecture
 
