@@ -1,0 +1,98 @@
+import { SFT } from '../../constants/typography';
+
+function FilterIcon() {
+  return (
+    <svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <path d="M1 3h12M3.5 7h7M6 11h2" />
+    </svg>
+  );
+}
+
+export function FilterChip({ count = 1 }) {
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      height: 24, padding: '0 10px',
+      background: 'var(--surface)',
+      border: '1px solid var(--border)',
+      borderRadius: 999,
+      fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT,
+    }}>
+      <FilterIcon />
+      {count} {count === 1 ? 'Filter' : 'Filters'}
+    </span>
+  );
+}
+
+export function MoreLink() {
+  return (
+    <span style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, cursor: 'pointer' }}>
+      + more
+    </span>
+  );
+}
+
+export function SeeAllButton() {
+  return (
+    <button type="button" style={{
+      height: 28, padding: '0 12px',
+      background: 'var(--surface)',
+      border: '1px solid var(--border)',
+      borderRadius: 6,
+      fontSize: 12, color: 'var(--text)', fontFamily: SFT, fontWeight: 400,
+      cursor: 'pointer',
+    }}>
+      See all
+    </button>
+  );
+}
+
+export default function ChartCardShell({
+  title,
+  children,
+  filterCount,
+  showSeeAll = false,
+  showMore = false,
+  style,
+  bodyStyle,
+}) {
+  return (
+    <div style={{
+      background: 'var(--surface)',
+      border: '1px solid var(--border)',
+      borderRadius: 10,
+      padding: '20px 24px',
+      boxShadow: 'var(--elevation-sm)',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 16,
+      ...style,
+    }}>
+      {title && (
+        <p style={{
+          fontSize: 16, fontWeight: 500, color: 'var(--text)',
+          fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px',
+          fontFeatureSettings: "'liga' off, 'clig' off",
+          margin: 0,
+        }}>{title}</p>
+      )}
+
+      <div style={{ flex: 1, minHeight: 0, ...bodyStyle }}>
+        {children}
+      </div>
+
+      {(filterCount != null || showSeeAll || showMore) && (
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 8,
+        }}>
+          <div>{filterCount != null ? <FilterChip count={filterCount} /> : <span />}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {showMore && <MoreLink />}
+            {showSeeAll && <SeeAllButton />}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
