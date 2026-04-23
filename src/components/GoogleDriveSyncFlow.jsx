@@ -249,7 +249,7 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
 
 // ─── SyncedFolderRow ──────────────────────────────────────────────────────────
 
-export function SyncedFolderRow({ folder, syncing }) {
+export function SyncedFolderRow({ folder, syncing, onClick }) {
   const metaStyle = {
     fontFamily: SFT,
     fontSize: 13,
@@ -259,14 +259,21 @@ export function SyncedFolderRow({ folder, syncing }) {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      height: 52,
-      padding: '0 32px',
-      borderBottom: '1px solid var(--border)',
-      gap: 12,
-    }}>
+    <div
+      onClick={!syncing ? onClick : undefined}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        height: 52,
+        padding: '0 32px',
+        borderBottom: '1px solid var(--border)',
+        gap: 12,
+        cursor: syncing ? 'default' : 'pointer',
+        transition: 'background 0.1s',
+      }}
+      onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-weak)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+    >
       {/* Source icon */}
       <div style={{ width: 32, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
         <GoogleDriveIcon size={16} />

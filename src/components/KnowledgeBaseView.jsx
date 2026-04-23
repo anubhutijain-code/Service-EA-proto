@@ -801,7 +801,7 @@ function KBLandingPage({ isAgent }) {
               <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Category</span>
             </div>
             {syncedFolders.map(folder => (
-              <SyncedFolderRow key={folder.id} folder={folder} syncing={!!syncingIds[folder.id]} />
+              <SyncedFolderRow key={folder.id} folder={folder} syncing={!!syncingIds[folder.id]} onClick={() => navigate(`/knowledge-base/${folder.projectId}`)} />
             ))}
           </div>
         )}

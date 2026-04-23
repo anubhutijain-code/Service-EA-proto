@@ -267,4 +267,5 @@ export const GDRIVE_FOLDER_DEFAULTS = {
   source: 'gdrive',
   ownerName: 'Maya Torres',
   category: 'Support Docs',
+  projectId: 'it-kb',
 };
