@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from './ui/Avatar';
+import { StatusChip } from '../ui';
 import RightPanelOverlay from './RightPanelOverlay';
 import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate, formatRelativeTime, GDRIVE_FOLDER_DEFAULTS } from '../data/knowledgeBase';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
@@ -36,12 +37,12 @@ const COL = 'text-xs font-medium text-text-weak px-2 py-2 text-left whitespace-n
 const CELL = 'px-2 flex items-center';
 const divStyle = { borderRight: '1px solid var(--border)' };
 
-// ─── Status badge config ───────────────────────────────────────────────────────
-const STATUS_BADGE = {
-  'Published':   { bg: 'var(--success-background)', color: 'var(--success-text)' },
-  'Draft':       { bg: 'var(--warning-background)', color: 'var(--warning-text)' },
-  'Archived':    { bg: 'var(--background-medium)',  color: 'var(--text-weak)' },
-  'Unpublished': { bg: 'var(--danger-background)',  color: 'var(--danger-text)' },
+// ─── Status chip sentiment map ─────────────────────────────────────────────────
+const STATUS_SENTIMENT = {
+  'Published':   'success',
+  'Draft':       'warning',
+  'Archived':    'neutral',
+  'Unpublished': 'danger',
 };
 
 // ─── Icons ─────────────────────────────────────────────────────────────────────
@@ -465,7 +466,7 @@ function TableHeader() {
 // ─── Table row ─────────────────────────────────────────────────────────────────
 
 function TableRow({ article, index, onClick }) {
-  const badge = STATUS_BADGE[article.status] ?? STATUS_BADGE['Archived'];
+  const sentiment = STATUS_SENTIMENT[article.status] ?? 'neutral';
   const hasContent = article.content?.length > 0;
   return (
     <div
@@ -486,9 +487,7 @@ function TableRow({ article, index, onClick }) {
         <span className="truncate max-w-[100px]">{article.author}</span>
       </div>
       <div className={`${CELL} w-[120px] shrink-0`} style={divStyle}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 500, fontFamily: SFT, background: badge.bg, color: badge.color, whiteSpace: 'nowrap' }}>
-          {article.status}
-        </span>
+        <StatusChip sentiment={sentiment} size="sm">{article.status}</StatusChip>
       </div>
       <div className={`${CELL} w-[150px] shrink-0`} style={{ ...divStyle, ...typoMeta }}>
         <span className="truncate max-w-[130px]">{article.category}</span>

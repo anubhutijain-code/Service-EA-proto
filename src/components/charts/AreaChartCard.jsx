@@ -70,8 +70,8 @@ export default function AreaChartCard({
   showMore = false,
   style,
 }) {
-  const actualColor = 'var(--selected-background-strong)';
-  const referenceColor = 'var(--selected-background)';
+  const actualColor = 'var(--chart-2)';
+  const referenceColor = 'var(--chart-neutral)';
 
   const formatValue = v => yUnit === 'k' ? formatK(v) : v;
 
@@ -114,9 +114,11 @@ export default function AreaChartCard({
                 type="monotone"
                 dataKey={referenceKey}
                 name={referenceLabel}
-                stroke="none"
+                stroke={referenceColor}
+                strokeWidth={1}
+                strokeDasharray="4 3"
                 fill={referenceColor}
-                fillOpacity={1}
+                fillOpacity={0.08}
                 isAnimationActive={false}
               />
             )}
@@ -125,9 +127,9 @@ export default function AreaChartCard({
               dataKey={actualKey}
               name={actualLabel}
               stroke={actualColor}
-              strokeWidth={1}
+              strokeWidth={2}
               fill={actualColor}
-              fillOpacity={0.85}
+              fillOpacity={0.12}
               isAnimationActive={false}
             />
           </AreaChart>

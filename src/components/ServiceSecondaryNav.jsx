@@ -200,12 +200,12 @@ function NavItem({ label, Icon, badge, active, onClick }) {
           'w-full flex items-center gap-2.5 px-2 h-8',
           'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
           'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}
       >
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className="w-4 h-4 shrink-0 text-[var(--color-icon)]" />
         <span className="flex-1 truncate">{label}</span>
         {badge != null && (
           <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums">{badge}</span>
@@ -227,12 +227,12 @@ function ExpandableNavItem({ label, Icon, badge, active, expanded, onToggle, chi
             'w-full flex items-center gap-2.5 px-2 h-8',
             'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
             'rounded-[8px] transition-colors duration-100',
-            active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+            active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
             'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
           ].join(' ')}
         >
-          <Icon className="w-4 h-4 shrink-0" />
+          <Icon className="w-4 h-4 shrink-0 text-[var(--color-icon)]" />
           <span className="flex-1 truncate">{label}</span>
           {badge != null && (
             <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums mr-1">{badge}</span>
@@ -257,7 +257,7 @@ function QueueSubItem({ label, badge, active, onClick }) {
           'w-full flex items-center gap-2 h-7',
           'text-left text-[13px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
           'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}

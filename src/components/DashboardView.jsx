@@ -1136,8 +1136,8 @@ function OverviewMVP({ data, total }) {
           title="Tickets by day — deflected vs resolved"
           data={data.weeklyVolume}
           xKey="day"
-          seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--selected-background-strong)' }}
-          seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--success-background-strong)' }}
+          seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--chart-2)' }}
+          seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--chart-5)' }}
           filterCount={1}
           showSeeAll
           showMore
