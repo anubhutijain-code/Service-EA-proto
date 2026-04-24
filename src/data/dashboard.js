@@ -263,6 +263,44 @@ export const DASHBOARD_DATA = {
   },
 };
 
+export const EA_OVERVIEW_DATA = {
+  resolutionTime: [
+    { week: 'Jan W3', aiDeflected: 0.3, agentHandled: 5.1 },
+    { week: 'Jan W4', aiDeflected: 0.2, agentHandled: 4.8 },
+    { week: 'Feb W1', aiDeflected: 0.4, agentHandled: 4.2 },
+    { week: 'Feb W2', aiDeflected: 0.2, agentHandled: 3.9 },
+    { week: 'Feb W3', aiDeflected: 0.3, agentHandled: 3.6 },
+    { week: 'Mar W1', aiDeflected: 0.2, agentHandled: 3.2 },
+  ],
+  intakeChannels: [
+    { name: 'Portal', value: 312, color: BLUE  },
+    { name: 'Email',  value: 187, color: GREEN },
+    { name: 'Slack',  value: 143, color: AMBER },
+  ],
+  teamWorkloadBySla: [
+    { week: 'Jan W3', resolved: 94,  breaches: 2 },
+    { week: 'Jan W4', resolved: 102, breaches: 1 },
+    { week: 'Feb W1', resolved: 98,  breaches: 3 },
+    { week: 'Feb W2', resolved: 112, breaches: 5 },
+    { week: 'Feb W3', resolved: 89,  breaches: 2 },
+    { week: 'Mar W1', resolved: 95,  breaches: 1 },
+  ],
+  slaBreachWeeks: ['Feb W1', 'Feb W2'],
+  deflectedVsEscalated: [
+    { name: 'AI deflected',   value: 192, color: GREEN },
+    { name: 'Agent resolved', value: 156, color: BLUE  },
+    { name: 'Escalated',      value: 54,  color: ROSE  },
+  ],
+  agentSlaHealth: [
+    { name: 'Devon Walsh',   initials: 'DW', color: '#7C5EA8', slaHealth: 100 },
+    { name: 'Jamie Chen',    initials: 'JC', color: '#4273D1', slaHealth: 96  },
+    { name: 'Sana Okafor',   initials: 'SO', color: '#9DA09D', slaHealth: 91  },
+    { name: 'Priya Nair',    initials: 'PN', color: '#5DA182', slaHealth: 84  },
+    { name: 'Tom Reyes',     initials: 'TR', color: '#ECBD85', slaHealth: 79  },
+    { name: 'Marcus Rivera', initials: 'MR', color: '#D43D5D', slaHealth: 72  },
+  ],
+};
+
 // ─── Ticket topic volume data (for TopicVolumeCard) ────────────────────────────
 // Sorted descending by count — index drives blue shade (0 = darkest)
 export const TICKET_TOPICS = [

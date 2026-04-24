@@ -5,12 +5,15 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   BarChart, Bar, Legend,
   AreaChart, Area,
-  Treemap,
+  Treemap, ReferenceArea,
 } from 'recharts';
-import { DASHBOARD_DATA, QUEUE_OPTIONS, TICKET_RESOLUTION_BY_TYPE, KB_PERFORMANCE, TEAM_DATA, TICKET_TOPICS } from '../data/dashboard';
+import { DASHBOARD_DATA, QUEUE_OPTIONS, TICKET_RESOLUTION_BY_TYPE, KB_PERFORMANCE, TEAM_DATA, TICKET_TOPICS, EA_OVERVIEW_DATA } from '../data/dashboard';
 import { SFT } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
-import { BarChartCard, DonutChartCard, AreaChartCard, MetricCard } from './charts';
+import { BarChartCard, DonutChartCard, AreaChartCard, MetricCard, ChartCardShell } from './charts';
+import GridLayout, { WidthProvider } from 'react-grid-layout/legacy';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
 
 const TICK = { fontSize: 11, fill: 'var(--text-disabled)', fontFamily: SFT };
 const CARD = {
@@ -1105,6 +1108,81 @@ function LbRow({ agent, rank, rankStyle, last }) {
   );
 }
 
+// ─── Draggable / resizable chart grid ─────────────────────────────────────────
+
+const DndGrid = WidthProvider(GridLayout);
+const GRID_ROW_H  = 34;
+const GRID_MARGIN = [24, 16];
+
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true">
+      <circle cx="3" cy="2"  r="1.5" />
+      <circle cx="7" cy="2"  r="1.5" />
+      <circle cx="3" cy="8"  r="1.5" />
+      <circle cx="7" cy="8"  r="1.5" />
+      <circle cx="3" cy="14" r="1.5" />
+      <circle cx="7" cy="14" r="1.5" />
+    </svg>
+  );
+}
+
+function GridItemWrapper({ children }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div
+      style={{ height: '100%', position: 'relative', overflow: 'hidden' }}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+    >
+      <div
+        className="drag-handle"
+        title="Drag to reorder"
+        style={{
+          position: 'absolute', top: 10, right: 10, zIndex: 20,
+          cursor: 'grab', padding: '4px 6px', borderRadius: 4,
+          opacity: hov ? 1 : 0, transition: 'opacity 0.15s',
+          color: 'var(--text-disabled)',
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          lineHeight: 0,
+        }}
+      >
+        <GripIcon />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function DraggableChartGrid({ items }) {
+  const [layout, setLayout] = useState(
+    () => items.map(it => ({ i: it.id, ...it.layout }))
+  );
+  return (
+    <DndGrid
+      layout={layout}
+      onLayoutChange={setLayout}
+      cols={12}
+      rowHeight={GRID_ROW_H}
+      margin={GRID_MARGIN}
+      containerPadding={[0, 0]}
+      isDraggable
+      isResizable
+      draggableHandle=".drag-handle"
+      resizeHandles={['se']}
+      compactType="vertical"
+      style={{ marginBottom: 24 }}
+    >
+      {items.map(it => (
+        <div key={it.id}>
+          <GridItemWrapper>{it.chart}</GridItemWrapper>
+        </div>
+      ))}
+    </DndGrid>
+  );
+}
+
 // ─── MVP Overview — reusable-chart composition ─────────────────────────────────
 // Uses the 4 canonical chart components from ./charts. Only rendered when
 // useVersion() returns 'mvp'; EA/Vision keep the bespoke Overview above.
@@ -1115,23 +1193,11 @@ function OverviewMVP({ data, total }) {
     target: Math.round(d.count * 1.2),
   }));
 
-  return (
-    <>
-      {/* Row 1 — 4-col metric strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-        {data.kpis.slice(0, 4).map((k, i) => (
-          <MetricCard
-            key={i}
-            title={k.label}
-            value={k.value}
-            sublabel={k.trend}
-            filterCount={1}
-          />
-        ))}
-      </div>
-
-      {/* Row 2 — Grouped bar (wider) + Donut */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 24, marginBottom: 24 }}>
+  const items = [
+    {
+      id: 'bar',
+      layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
+      chart: (
         <BarChartCard
           title="Tickets by day — deflected vs resolved"
           data={data.weeklyVolume}
@@ -1142,6 +1208,12 @@ function OverviewMVP({ data, total }) {
           showSeeAll
           showMore
         />
+      ),
+    },
+    {
+      id: 'donut',
+      layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
+      chart: (
         <DonutChartCard
           title="Tickets by category"
           data={data.ticketsByCategory}
@@ -1152,10 +1224,12 @@ function OverviewMVP({ data, total }) {
           filterCount={1}
           showMore
         />
-      </div>
-
-      {/* Row 3 — Area vs target */}
-      <div style={{ marginBottom: 24 }}>
+      ),
+    },
+    {
+      id: 'area',
+      layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
+      chart: (
         <AreaChartCard
           title="Backlog over time vs target"
           data={backlogWithTarget}
@@ -1169,14 +1243,142 @@ function OverviewMVP({ data, total }) {
           showSeeAll
           showMore
         />
+      ),
+    },
+  ];
+
+  return (
+    <>
+      {/* Row 1 — 4-col metric strip, not draggable */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
+        {data.kpis.slice(0, 4).map((k, i) => (
+          <MetricCard key={i} title={k.label} value={k.value} sublabel={k.trend} filterCount={1} />
+        ))}
       </div>
+
+      <DraggableChartGrid items={items} />
     </>
   );
 }
 
+// ─── EA: Team Workload + SLA card ─────────────────────────────────────────────
+
+function TeamWorkloadSlaCard({ eaData }) {
+  return (
+    <ChartCardShell title="Team workload & SLA" filterCount={1} showMore>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={eaData.teamWorkloadBySla} margin={{ top: 16, right: 8, bottom: 0, left: -16 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="week" tick={TICK} axisLine={false} tickLine={false} />
+              <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
+              <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
+              {eaData.slaBreachWeeks.map(w => (
+                <ReferenceArea key={w} x1={w} x2={w} fill="var(--danger-background)" fillOpacity={0.6} />
+              ))}
+              <Bar dataKey="resolved" name="Tickets resolved" fill="var(--selected-background-strong)" radius={[3, 3, 0, 0]} maxBarSize={48} />
+            </BarChart>
+          </ResponsiveContainer>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--selected-background-strong)', display: 'inline-block', flexShrink: 0 }} />
+              <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Tickets resolved</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--danger-background)', display: 'inline-block', flexShrink: 0 }} />
+              <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>SLA breach week</span>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+          <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, margin: '0 0 10px' }}>Per-agent SLA health</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            {eaData.agentSlaHealth.map(agent => (
+              <div key={agent.name} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{
+                  width: 20, height: 20, borderRadius: '50%', background: agent.color,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 7, fontWeight: 700, color: '#fff', flexShrink: 0, fontFamily: SFT,
+                }}>{agent.initials}</div>
+                <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, width: 96, flexShrink: 0 }}>{agent.name}</span>
+                <div style={{ flex: 1, height: 4, borderRadius: 2, background: 'var(--background-strong)', overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${agent.slaHealth}%`, background: slaColor(agent.slaHealth), borderRadius: 2 }} />
+                </div>
+                <span style={{ fontSize: 11, fontWeight: 500, color: slaColor(agent.slaHealth), fontFamily: SFT, width: 32, textAlign: 'right', flexShrink: 0 }}>{agent.slaHealth}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </ChartCardShell>
+  );
+}
+
+// ─── EA Overview extra charts ─────────────────────────────────────────────────
+
+function OverviewEAExtra() {
+  const totalIntake  = EA_OVERVIEW_DATA.intakeChannels.reduce((s, d) => s + d.value, 0);
+  const totalOutcome = EA_OVERVIEW_DATA.deflectedVsEscalated.reduce((s, d) => s + d.value, 0);
+
+  const items = [
+    {
+      id: 'ea-bar',
+      layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
+      chart: (
+        <BarChartCard
+          title="Resolution time — AI deflected vs agent handled"
+          data={EA_OVERVIEW_DATA.resolutionTime}
+          xKey="week"
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--success-background-strong)'  }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--selected-background-strong)' }}
+          filterCount={1}
+          showMore
+        />
+      ),
+    },
+    {
+      id: 'ea-intake',
+      layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
+      chart: (
+        <DonutChartCard
+          title="Intake channel breakdown"
+          data={EA_OVERVIEW_DATA.intakeChannels}
+          centerLabel={totalIntake}
+          centerSublabel="tickets"
+          filterCount={1}
+          showMore
+        />
+      ),
+    },
+    {
+      id: 'ea-workload',
+      layout: { x: 0, y: 8, w: 6, h: 12, minH: 10 },
+      chart: <TeamWorkloadSlaCard eaData={EA_OVERVIEW_DATA} />,
+    },
+    {
+      id: 'ea-deflected',
+      layout: { x: 6, y: 8, w: 6, h: 12, minH: 5 },
+      chart: (
+        <DonutChartCard
+          title="Tickets deflected vs escalated"
+          data={EA_OVERVIEW_DATA.deflectedVsEscalated}
+          centerLabel={totalOutcome}
+          centerSublabel="tickets"
+          filterCount={1}
+          showMore
+        />
+      ),
+    },
+  ];
+
+  return <DraggableChartGrid items={items} />;
+}
+
 // ─── DashboardView ─────────────────────────────────────────────────────────────
 
-const DASH_TABS = ['Overview', 'Team', 'Leaderboard'];
+const DASH_TABS = ['Overview', 'Team'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
@@ -1250,10 +1452,13 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         )}
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
-          <OverviewMVP data={data} total={total} />
+        {!hideTabs && activeTab === 'Overview' && (version === 'mvp' || version === 'ea') && (
+          <>
+            <OverviewMVP data={data} total={total} />
+            {version === 'ea' && <OverviewEAExtra />}
+          </>
         )}
-        {!hideTabs && activeTab === 'Overview' && version !== 'mvp' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'vision' && (
           <>
             {/* KPI strip */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
@@ -1296,8 +1501,6 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         {/* ── Team Tab ──────────────────────────────────────────────────────── */}
         {(hideTabs || activeTab === 'Team') && <TeamTab />}
 
-        {/* ── Leaderboard Tab ───────────────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Leaderboard' && <LeaderboardTab />}
 
       </div>
     </div>
