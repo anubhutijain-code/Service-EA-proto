@@ -1,0 +1,35 @@
+@use "asana/web/ui/scss/tokens/color/box_shadow/box_shadow_color_tokens" as BoxShadowColorTokens;
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+
+@mixin whenCanScrollRight {
+  .IndexTable--canScrollRight & {
+    @content;
+  }
+}
+
+.IndexTable {
+  background-color: ColorTokens.$background-weak;
+  position: relative;
+}
+
+.IndexTable-scrollable {
+  height: 100%;
+  width: 100%;
+}
+
+.IndexTable-gutter {
+  background: inherit;
+}
+
+.IndexTable-leftScrollSeam,
+.IndexTable-rightScrollSeam {
+  bottom: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.IndexTable-leftScrollSeam {
+  box-shadow: BoxShadowColorTokens.$box-shadow-right-small;
+  left: 0;
+}

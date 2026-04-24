@@ -2,19 +2,6 @@ import { Button as AriakitButton } from "@ariakit/react";
 import { cx } from "../../util/cx";
 import styles from "./button.module.scss";
 
-/**
- * Button — canonical primitive template.
- *
- * Props:
- *   variant    'primary' | 'secondary' | 'subtle' | 'ghost'   (default: 'secondary')
- *   size       'sm' | 'md' | 'lg' | 'icon'                    (default: 'md')
- *   sentiment  'neutral' | 'danger'                           (default: 'neutral')
- *   isLoading  boolean — sets aria-busy, reduces opacity
- *   isActive   boolean — sets aria-pressed, applies active style
- *   ref        forwarded to the underlying button
- *   render     Ariakit polymorphic render prop (e.g. <a href="..." />)
- *   ...rest    forwarded to Ariakit Button
- */
 export function Button({
   variant = "secondary",
   size = "md",
@@ -32,11 +19,11 @@ export function Button({
       aria-busy={isLoading || undefined}
       aria-pressed={isActive || undefined}
       className={cx(
-        styles.Button,
-        styles[`Button--${variant}`],
-        styles[`Button--${size}`],
-        sentiment !== "neutral" && styles[`Button--${sentiment}`],
-        isActive && styles["is-active"],
+        styles.KbButton,
+        styles[`KbButton--${variant}`],
+        styles[`KbButton--${size}`],
+        sentiment !== "neutral" && styles[`KbButton--${sentiment}`],
+        isActive && styles["KbIsActive"],
         className,
       )}
       {...props}

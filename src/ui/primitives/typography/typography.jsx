@@ -1,16 +1,6 @@
 import { cx } from "../../util/cx";
 import styles from "./typography.module.scss";
 
-/**
- * Heading — h1–h6 with semantic `level` + optional visual `size` override.
- *
- * Props:
- *   level   1–6                                              (default: 1)
- *   size    'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'        (optional — overrides level's default size)
- *   weight  'regular' | 'medium' | 'semibold'                (default: follows level)
- *   tone    'default' | 'weak' | 'disabled' | 'primary' | 'danger' | 'success'
- *   as      polymorphic override (default: h{level})
- */
 export function Heading({
   level = 1,
   size,
@@ -27,10 +17,10 @@ export function Heading({
     <Tag
       ref={ref}
       className={cx(
-        styles.Heading,
-        size ? styles[`Heading--size-${size}`] : styles[`Heading--level-${level}`],
-        weight && styles[`weight--${weight}`],
-        tone && styles[`tone--${tone}`],
+        styles.KbHeading,
+        size ? styles[`KbHeading--size-${size}`] : styles[`KbHeading--level-${level}`],
+        weight && styles[`KbWeight--${weight}`],
+        tone && styles[`KbTone--${tone}`],
         className,
       )}
       {...props}
@@ -40,15 +30,6 @@ export function Heading({
   );
 }
 
-/**
- * Paragraph — block body text.
- *
- * Props:
- *   size    'sm' | 'md' | 'lg'                               (default: 'md')
- *   weight  'regular' | 'medium' | 'semibold'                (default: 'regular')
- *   tone    'default' | 'weak' | 'disabled' | 'primary' | 'danger' | 'success'
- *   as      polymorphic override (default: 'p')
- */
 export function Paragraph({
   size = "md",
   weight,
@@ -63,10 +44,10 @@ export function Paragraph({
     <Tag
       ref={ref}
       className={cx(
-        styles.Paragraph,
-        styles[`Paragraph--size-${size}`],
-        weight && styles[`weight--${weight}`],
-        tone && styles[`tone--${tone}`],
+        styles.KbParagraph,
+        styles[`KbParagraph--size-${size}`],
+        weight && styles[`KbWeight--${weight}`],
+        tone && styles[`KbTone--${tone}`],
         className,
       )}
       {...props}
@@ -76,14 +57,6 @@ export function Paragraph({
   );
 }
 
-/**
- * InlineText — inline text span for fragments with styling.
- *
- * Props:
- *   size    'xs' | 'sm' | 'md' | 'lg'                        (default: 'md')
- *   weight, tone — as above.
- *   as      polymorphic override (default: 'span')
- */
 export function InlineText({
   size = "md",
   weight,
@@ -98,10 +71,10 @@ export function InlineText({
     <Tag
       ref={ref}
       className={cx(
-        styles.InlineText,
-        styles[`InlineText--size-${size}`],
-        weight && styles[`weight--${weight}`],
-        tone && styles[`tone--${tone}`],
+        styles.KbInlineText,
+        styles[`KbInlineText--size-${size}`],
+        weight && styles[`KbWeight--${weight}`],
+        tone && styles[`KbTone--${tone}`],
         className,
       )}
       {...props}

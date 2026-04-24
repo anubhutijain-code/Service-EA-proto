@@ -1,0 +1,8 @@
+@use "asana/web/index_table/index_table_row" as IndexTableRow;
+
+.IndexTableRowActions {
+  @include IndexTableRow.whenHoverOrFocusWithin {
+    opacity: 1;
+  }
+  opacity: 0;
+}

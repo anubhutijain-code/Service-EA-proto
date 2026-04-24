@@ -413,6 +413,9 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
       <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
+
+      <SectionLabel label="Dev" />
+      <NavItem label="Test page" Icon={LightBulbIcon} active={activeItem === 'Test page'} onClick={() => onSelect('Test page')} />
     </>
   );
 }

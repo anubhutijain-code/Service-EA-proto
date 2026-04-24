@@ -1,0 +1,24 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+
+@mixin whenHoverOrFocusWithin {
+  .IndexTableRow:hover &,
+  .IndexTableRow:has(:focus-visible) &,
+  .IndexTableRow:has([aria-expanded="true"]) & {
+    @content;
+  }
+}
+
+.IndexTableRow {
+  background-color: ColorTokens.$background-weak;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 0;
+
+  &:hover {
+    background-color: ColorTokens.$background-weak-hover-deprecated;
+  }
+
+  &.IndexTableRow--clickable:hover {
+    cursor: pointer;
+  }
+}

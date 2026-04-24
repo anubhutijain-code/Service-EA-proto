@@ -1,6 +1,6 @@
 /* ─── Card ────────────────────────────────────────────────────────────────── */
 
-.Card {
+.KbCard {
   background: var(--color-surface);
   border-radius: var(--radius-lg); /* 10px — CLAUDE.md KPI card */
   color: var(--color-text);
@@ -10,18 +10,18 @@
 }
 
 /* Padding */
-.Card--padding-none { padding: 0; }
-.Card--padding-sm   { padding: var(--space-3); }                   /* 12 */
-.Card--padding-md   { padding: 18px var(--space-5); }              /* 18 20 — CLAUDE.md KPI recipe */
-.Card--padding-lg   { padding: var(--space-6); }                   /* 24 */
+.KbCard--padding-none { padding: 0; }
+.KbCard--padding-sm   { padding: var(--space-3); }                   /* 12 */
+.KbCard--padding-md   { padding: 18px var(--space-5); }              /* 18 20 — CLAUDE.md KPI recipe */
+.KbCard--padding-lg   { padding: var(--space-6); }                   /* 24 */
 
 /* Elevation */
-.Card--elevation-sm { box-shadow: var(--elevation-sm); }
-.Card--elevation-md { box-shadow: var(--elevation-md); }
-.Card--elevation-lg { box-shadow: var(--elevation-lg); }
+.KbCard--elevation-sm { box-shadow: var(--elevation-sm); }
+.KbCard--elevation-md { box-shadow: var(--elevation-md); }
+.KbCard--elevation-lg { box-shadow: var(--elevation-lg); }
 
 /* Interactive — hover lift */
-.Card--interactive {
+.KbCard--interactive {
   cursor: pointer;
 
   &:hover {

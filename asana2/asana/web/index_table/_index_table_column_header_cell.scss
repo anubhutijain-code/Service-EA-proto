@@ -1,0 +1,54 @@
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+@use "asana/web/index_table/index_table_data_cell_presentation" as IndexTableDataCellPresentation;
+@use "asana/web/ui/scss/tokens/color/a11y/a11y_color_tokens" as A11yColorTokens;
+@use "asana/web/ui/scss/focus/focus_style" as FocusStyle;
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/index_table/index_table" as IndexTable;
+
+.IndexTableColumnHeaderCell {
+  background-color: ColorTokens.$background-weak;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: SizingTokens.$sizing-36; 
+  padding: 0 IndexTableDataCellPresentation.$hPadding;
+
+  &.IndexTableColumnHeaderCell--firstColumn {
+    padding-left: 0;
+  }
+
+  &.IndexTableColumnHeaderCell--lastColumn {
+    padding-right: 0;
+  }
+
+  &.IndexTableColumnHeaderCell--inStickyRightColumn {
+    @include IndexTable.whenCanScrollRight {
+      &::before {
+        background-color: inherit;
+        bottom: 0;
+        content: "";
+        left: -1 * SpacingTokens.$spacing-16;
+        
+        mask-image: linear-gradient(to right, transparent, #fff);
+        position: absolute;
+        top: 0;
+        width: SpacingTokens.$spacing-16;
+      }
+    }
+  }
+
+  &.IndexTableColumnHeaderCell--sortableColumn:hover {
+    background-color: ColorTokens.$background-weak-hover-deprecated;
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    box-shadow: FocusStyle.A11y-focusBoxShadow(
+      (
+        isInset: true,
+        color: A11yColorTokens.$a11y-selected-border-active,
+      )
+    );
+    outline: none;
+  }
+}

@@ -29,6 +29,7 @@ import ITEscalationsProject from './components/ITEscalationsProject';
 import ArticleDetailView from './components/ArticleDetailView';
 import { VersionProvider } from './contexts/VersionContext';
 import VersionToggle from './components/VersionToggle';
+import TestPageView from './components/TestPageView';
 
 // NavBar height  = h-11 = 2.75rem = 44px
 // ModeSidebar    = w-16 = 4rem    = 64px
@@ -108,6 +109,8 @@ function getRouteState(pathname) {
     return { mode: 'service', serviceNav: 'Requests', workItem: null };
   if (pathname === '/submit-request')
     return { mode: 'service', serviceNav: 'Submit Request', workItem: null };
+  if (pathname === '/test-page')
+    return { mode: 'service', serviceNav: 'Test page', workItem: null };
   return { mode: 'service', serviceNav: null, workItem: null };
 }
 
@@ -179,6 +182,7 @@ const SERVICE_NAV_URL = {
   'My Approvals':    '/my-approvals',
   'Requests':        '/requests',
   'Submit Request':  '/submit-request',
+  'Test page':       '/test-page',
 };
 
 export default function AsanaService() {
@@ -507,6 +511,7 @@ export default function AsanaService() {
           <Route path="/requests"     element={<RequestsView />} />
           {/* Submitter portal */}
           <Route path="/submit-request" element={<EmptyModeView mode="Submit a request" />} />
+          <Route path="/test-page" element={<TestPageView />} />
           {/* Work mode project routes */}
           <Route path="/projects/it-escalations" element={<ITEscalationsProject />} />
           <Route path="/strategy" element={<EmptyModeView mode="Strategy" />} />

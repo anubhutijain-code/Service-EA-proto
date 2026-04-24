@@ -1,0 +1,50 @@
+@use "asana/web/ui/scss/text" as Text;
+@use "asana/web/ui/scss/tokens/border_radius/border_radius_tokens" as BorderRadiusTokens;
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "sass:map";
+
+.IndexTablePreview {
+  height: 100%;
+  width: 100%;
+}
+
+.IndexTablePreview-shortTextContent,
+.IndexTablePreview-textContent,
+.IndexTablePreview-personName {
+  
+  background-color: ColorTokens.$border-strong;
+  border-radius: BorderRadiusTokens.$medium;
+  height: SizingTokens.$sizing-12;
+}
+
+.IndexTablePreview-shortTextContent {
+  width: SizingTokens.$sizing-80;
+}
+
+.IndexTablePreview-textContent {
+  width: SizingTokens.$sizing-160;
+}
+
+.IndexTablePreview-personName {
+  width: SizingTokens.$sizing-120;
+}
+
+.IndexTablePreview-numberContent {
+  
+  background-color: ColorTokens.$border-strong;
+  border-radius: BorderRadiusTokens.$medium;
+  height: SizingTokens.$sizing-12;
+  width: SizingTokens.$sizing-24;
+}
+
+.IndexTablePreview-statusChipText {
+  height: map.get(Text.$body, "line-height");
+  width: SizingTokens.$sizing-64;
+}
+
+.IndexTablePreview-pillContent {
+  display: inline-block;
+  height: map.get(Text.$body, "line-height");
+  width: SizingTokens.$sizing-120;
+}

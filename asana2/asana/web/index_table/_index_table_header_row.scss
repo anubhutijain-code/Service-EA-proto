@@ -1,0 +1,17 @@
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+@use "asana/web/ui/scss/tokens/color/box_shadow/box_shadow_color_tokens" as BoxShadowColorTokens;
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+
+.IndexTableHeaderRow {
+  background-color: ColorTokens.$background-weak;
+  border-bottom: 1px solid ColorTokens.$border;
+  height: SizingTokens.$sizing-36; 
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  &.IndexTableHeaderRow--canScrollUp {
+    border-bottom: none;
+    box-shadow: BoxShadowColorTokens.$box-shadow-bottom-small;
+  }
+}
