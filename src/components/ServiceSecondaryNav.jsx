@@ -396,8 +396,8 @@ function Admin2NavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />
-      <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
+      {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
+      {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
       <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
@@ -405,14 +405,14 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
-      <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />
+      {version === 'vision' && <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />}
       <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
       <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
-      <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
+      <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
     </>
   );
 }

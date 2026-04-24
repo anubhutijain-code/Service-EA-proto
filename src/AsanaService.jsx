@@ -27,8 +27,9 @@ import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
 import ArticleDetailView from './components/ArticleDetailView';
-import { VersionProvider } from './contexts/VersionContext';
+import { VersionProvider, useVersion } from './contexts/VersionContext';
 import VersionToggle from './components/VersionToggle';
+import AdminSettingsView from './components/AdminSettingsView';
 
 // NavBar height  = h-11 = 2.75rem = 44px
 // ModeSidebar    = w-16 = 4rem    = 64px
@@ -143,6 +144,14 @@ function HRTicketsRouteWrapper(props) {
 function SettingsRouteWrapper() {
   const { queueId } = useParams();
   return <SettingsView queueId={queueId} />;
+}
+
+// ── Version gate for /settings ────────────────────────────────────────────────
+function SettingsIndexWrapper() {
+  const { version } = useVersion();
+  return (version === 'mvp' || version === 'ea')
+    ? <AdminSettingsView />
+    : <SettingsLandingPage />;
 }
 
 // ── Service nav label → URL ───────────────────────────────────────────────────
@@ -419,7 +428,7 @@ export default function AsanaService() {
           <Route path="/optimize" element={<OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
           <Route path="/optimize-v2" element={<OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
-          <Route path="/settings" element={<SettingsLandingPage />} />
+          <Route path="/settings" element={<SettingsIndexWrapper />} />
           <Route path="/my-queue" element={
             <TicketsDashboard
               onRouteToHR={handleAddHRTicket}
