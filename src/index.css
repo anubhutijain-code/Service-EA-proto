@@ -52,3 +52,9 @@ html, body {
   inset: 0;
   overflow: hidden;
 }
+
+.react-grid-placeholder {
+  background: var(--background-strong) !important;
+  border-radius: 16px !important;
+  opacity: 1 !important;
+}
