@@ -1,23 +1,14 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Modal, { ModalButton } from './ui/Modal';
 import Avatar from './ui/Avatar';
+import GoogleDriveIcon from './ui/GoogleDriveIcon';
+import SharePointIcon from './ui/SharePointIcon';
+import IntegrationCard from './IntegrationCard';
 import { GDRIVE_FOLDERS, formatRelativeTime } from '../data/knowledgeBase';
 import { SFT, LIGA } from '../constants/typography';
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
-
-export function GoogleDriveIcon({ size = 20 }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <polygon points="8.5,14 1,14 5,21 12.5,21" fill="#34A853" />
-      <polygon points="15.5,14 23,14 19,21 11.5,21" fill="#4285F4" />
-      <polygon points="12,3 8,10 12,17 16,10" fill="#FBBC04" />
-      <polygon points="8,10 1,14 5,21 12,17" fill="#0F9D58" />
-      <polygon points="16,10 23,14 19,21 12,17" fill="#1A73E8" />
-      <polygon points="12,3 8,10 16,10" fill="#EA4335" />
-    </svg>
-  );
-}
+export { GoogleDriveIcon, SharePointIcon };
 
 function GoogleGLogo() {
   return (
@@ -50,6 +41,216 @@ function SpinnerIcon() {
       <circle cx="5" cy="5" r="3.5" stroke="var(--border-strong)" strokeWidth="1.5" fill="none" />
       <path d="M5 1.5A3.5 3.5 0 0 1 8.5 5" stroke="var(--selected-background-strong)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
     </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 1v8M4 6l3 3 3-3M1 12h12"/>
+    </svg>
+  );
+}
+
+function BooksIllustration() {
+  return (
+    <svg viewBox="0 0 120 120" width="120" height="120" fill="none" aria-hidden="true">
+      <ellipse cx="60" cy="106" rx="36" ry="6" fill="rgba(0,0,0,0.07)"/>
+      <g transform="rotate(-18 50 70)">
+        <rect x="22" y="28" width="34" height="54" rx="3" fill="#4B8BFF"/>
+        <rect x="22" y="28" width="7" height="54" rx="2" fill="#2E6ADB"/>
+        <line x1="26" y1="38" x2="26" y2="75" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+        <rect x="31" y="44" width="18" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+        <rect x="31" y="49" width="14" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+      </g>
+      <g transform="rotate(-5 55 70)">
+        <rect x="38" y="22" width="36" height="60" rx="3" fill="#F06A56"/>
+        <rect x="38" y="22" width="7" height="60" rx="2" fill="#D94E3A"/>
+        <line x1="42" y1="32" x2="42" y2="75" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+        <rect x="48" y="38" width="18" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+        <rect x="48" y="43" width="22" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+      </g>
+      <g transform="rotate(10 68 70)">
+        <rect x="54" y="18" width="38" height="66" rx="3" fill="#1AABBA"/>
+        <rect x="54" y="18" width="7" height="66" rx="2" fill="#0D8898"/>
+        <line x1="58" y1="28" x2="58" y2="77" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+        <rect x="64" y="34" width="20" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+        <rect x="64" y="39" width="16" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+        <rect x="64" y="48" width="22" height="2" rx="1" fill="rgba(255,255,255,0.25)"/>
+      </g>
+    </svg>
+  );
+}
+
+// ─── KBMvpEmptyState ──────────────────────────────────────────────────────────
+
+export function KBMvpEmptyState({ onCreateClick }) {
+  return (
+    <div style={{
+      flex: 1, display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+      padding: '0 32px 64px',
+    }}>
+      <BooksIllustration />
+      <div style={{ paddingTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', maxWidth: 400 }}>
+          <p style={{
+            margin: 0,
+            fontFamily: '"SF Pro Display", -apple-system, sans-serif',
+            fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px',
+            color: 'var(--text)', ...LIGA,
+          }}>
+            Establish your knowledge base
+          </p>
+          <p style={{
+            margin: 0, fontFamily: SFT, fontSize: 14, lineHeight: '22px',
+            letterSpacing: '-0.15px', color: 'var(--text-weak)', ...LIGA,
+          }}>
+            A knowledge base reduces ticket volume and enhances learning from resolved issues.
+          </p>
+        </div>
+        <div style={{ paddingTop: 32 }}>
+          <button
+            onClick={onCreateClick}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              height: 40, padding: '0 18px',
+              border: '1px solid var(--border)', borderRadius: 6,
+              cursor: 'pointer', background: 'var(--surface)',
+              fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text)', ...LIGA,
+            }}
+          >
+            <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 1v10M1 6h10"/>
+            </svg>
+            Create a knowledge base
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── CreateKnowledgeBaseModal ─────────────────────────────────────────────────
+
+export function CreateKnowledgeBaseModal({ open, onClose }) {
+  const [name, setName] = useState('');
+
+  useEffect(() => {
+    if (open) setName('');
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e) { if (e.key === 'Escape') onClose(); }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const hdrBtn = {
+    height: 32, padding: '0 12px', borderRadius: 6, cursor: 'pointer',
+    fontFamily: SFT, fontSize: 13, fontWeight: 500, ...LIGA,
+    border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)',
+  };
+
+  return createPortal(
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'white', display: 'flex', flexDirection: 'column' }}>
+      {/* Header */}
+      <div style={{
+        flexShrink: 0, height: 56,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '8px 16px', borderBottom: '1px solid var(--border)',
+      }}>
+        <input
+          value={name}
+          onChange={e => setName(e.target.value)}
+          placeholder="Create knowledge base"
+          style={{
+            border: 'none', outline: 'none', background: 'transparent',
+            fontFamily: '"SF Pro Display", -apple-system, sans-serif',
+            fontSize: 20, fontWeight: 500, color: 'var(--text)',
+            width: 320, ...LIGA,
+          }}
+        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button style={hdrBtn}>Share</button>
+          <div style={{ width: 1, height: 20, background: 'var(--border)', margin: '0 2px' }} />
+          <button style={hdrBtn} onClick={onClose}>Cancel</button>
+          <button style={{
+            ...hdrBtn,
+            border: 'none',
+            background: 'var(--selected-background-strong)',
+            color: 'var(--selected-text-strong)',
+          }}>
+            Create
+          </button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{
+        flex: 1, overflowY: 'auto',
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        padding: '24px 16px',
+      }}>
+        <div style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 4 }}>
+
+          {/* Name section */}
+          <div style={{ background: 'white', borderRadius: 8, padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 3, paddingLeft: 16 }}>
+              <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text-weak)', ...LIGA }}>Name</span>
+              <span style={{ color: '#C62828', fontSize: 11, lineHeight: 1 }}>*</span>
+            </div>
+            <div style={{ padding: '0 16px' }}>
+              <input
+                placeholder="e.g. IT-support"
+                style={{
+                  width: '100%', boxSizing: 'border-box',
+                  height: 36, padding: '0 12px',
+                  border: '1px solid var(--border)', borderRadius: 6,
+                  outline: 'none', fontFamily: SFT, fontSize: 14,
+                  color: 'var(--text)', background: 'white', ...LIGA,
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Integrations section */}
+          <div style={{ background: 'white', borderRadius: 8, padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ paddingLeft: 16 }}>
+              <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text-weak)', ...LIGA }}>Integrations</span>
+            </div>
+            <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <IntegrationCard type="google-drive" />
+              <IntegrationCard type="sharepoint" />
+            </div>
+          </div>
+
+          {/* Upload documents section */}
+          <div style={{ background: 'white', borderRadius: 8, padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text-weak)', ...LIGA }}>Upload documents</span>
+            <div style={{
+              background: 'var(--background-medium)',
+              border: '1px dashed var(--border-strong)',
+              borderRadius: 6, height: 138,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
+            }}>
+              <div style={{ background: 'white', borderRadius: 32, padding: 8, display: 'flex' }}>
+                <DownloadIcon />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <span style={{ fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', ...LIGA }}>Drag &amp; Drop or Choose file to upload</span>
+                <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>Supported format: PDF, xls, docx, jpg, png</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }
 
@@ -100,10 +301,7 @@ export function KBEmptyState({ onGoogleDriveClick }) {
           style={{ ...btnBase, opacity: 0.45, cursor: 'not-allowed' }}
           disabled
         >
-          <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true">
-            <rect width="18" height="18" rx="2" fill="#00A4EF"/>
-            <path d="M4 9h10M9 4v10" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
+          <SharePointIcon size={18} />
           SharePoint
         </button>
       </div>

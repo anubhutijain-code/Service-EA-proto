@@ -7,7 +7,7 @@ import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate,
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, LIGA } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
-import { KBEmptyState, GoogleDriveConnectModal, SyncedFolderRow } from './GoogleDriveSyncFlow';
+import { KBEmptyState, KBMvpEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal, SyncedFolderRow } from './GoogleDriveSyncFlow';
 
 // ─── Filter config ────────────────────────────────────────────────────────────
 const KB_FILTER_FIELDS = [
@@ -724,6 +724,7 @@ function KBLandingPage({ isAgent }) {
   const { version } = useVersion();
   const [search, setSearch] = useState('');
   const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
   const [syncedFolders, setSyncedFolders] = useState([]);
   const [syncingIds, setSyncingIds] = useState({});
 
@@ -782,7 +783,9 @@ function KBLandingPage({ isAgent }) {
         </div>
 
         {syncedFolders.length === 0 ? (
-          <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
+          version === 'mvp'
+            ? <KBMvpEmptyState onCreateClick={() => setCreateModalOpen(true)} />
+            : <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
         ) : (
           <div style={{ flex: 1, overflowY: 'auto', background: 'var(--background-weak)' }}>
             {/* Column headers */}
@@ -809,6 +812,10 @@ function KBLandingPage({ isAgent }) {
           open={driveModalOpen}
           onClose={() => setDriveModalOpen(false)}
           onFolderSync={handleFolderSync}
+        />
+        <CreateKnowledgeBaseModal
+          open={createModalOpen}
+          onClose={() => setCreateModalOpen(false)}
         />
       </div>
     );

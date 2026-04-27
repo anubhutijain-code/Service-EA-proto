@@ -195,6 +195,9 @@ export default function AsanaService() {
   const location = useLocation();
   const { mode: activeMode, serviceNav: activeServiceNav, workItem: workActiveItem } =
     getRouteState(location.pathname);
+  // Read version directly from localStorage — useVersion() would return the context
+  // default ('vision') here because AsanaService is the component that renders VersionProvider.
+  const version = localStorage.getItem('protoVersion') || 'vision';
 
   const [role, setRole] = useState('admin2');
 
@@ -212,7 +215,7 @@ export default function AsanaService() {
     if (role === 'agent')            navigate('/my-tickets');
     else if (role === 'agent3')      navigate('/agent-home');
     else if (role === 'admin')       navigate('/dashboard');
-    else if (role === 'admin2')      navigate('/home');
+    else if (role === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
     else if (role === 'submitter')   navigate('/my-tickets');
     else                             navigate('/inbox');
   }, []);
@@ -222,7 +225,7 @@ export default function AsanaService() {
     if (newRole === 'agent')            navigate('/my-tickets');
     else if (newRole === 'agent3')      navigate('/agent-home');
     else if (newRole === 'admin')       navigate('/dashboard');
-    else if (newRole === 'admin2')      navigate('/home');
+    else if (newRole === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
     else if (newRole === 'submitter')   navigate('/my-tickets');
     else                                navigate('/inbox'); // agent2
   }
@@ -240,7 +243,7 @@ export default function AsanaService() {
       if (role === 'agent')           navigate('/my-tickets');
       else if (role === 'agent3')     navigate('/agent-home');
       else if (role === 'admin')      navigate('/dashboard');
-      else if (role === 'admin2')     navigate('/home');
+      else if (role === 'admin2')     navigate(version === 'vision' ? '/home' : '/dashboard');
       else if (role === 'submitter')  navigate('/my-tickets');
       else                            navigate('/inbox');
     }

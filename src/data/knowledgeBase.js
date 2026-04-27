@@ -261,6 +261,15 @@ export const GDRIVE_FOLDERS = [
   { id: 'gdf-004', name: 'HR Policies & Guides',    itemCount: 18 },
   { id: 'gdf-005', name: 'Onboarding Materials',    itemCount: 12 },
   { id: 'gdf-006', name: 'Legal & Compliance Docs', itemCount: 9  },
+  { id: 'gdf-007', name: 'content-internal',        itemCount: 23 },
+  { id: 'gdf-008', name: 'IT-policies',             itemCount: 16 },
+  { id: 'gdf-009', name: 'company-announcements',   itemCount: 12 },
+  { id: 'gdf-010', name: 'champion',                itemCount: 8  },
+];
+
+export const GOOGLE_ACCOUNTS = [
+  { id: 'acc-001', email: 'hanyugong@asana.com',  name: 'Hanyu Gong', initials: 'HG', color: '#1AABBA' },
+  { id: 'acc-002', email: 'hanyugong@gmail.com',  name: 'Hanyu Gong', initials: 'HG', color: '#4B8BFF' },
 ];
 
 export const GDRIVE_FOLDER_DEFAULTS = {

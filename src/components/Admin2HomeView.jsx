@@ -809,7 +809,7 @@ export default function Admin2HomeView({ hideGreeting = false }) {
             <div>
               <p style={{ fontSize: 13, color: 'var(--text-weak)', lineHeight: '18px', marginBottom: 6 }}>{getDateStr()}</p>
               <p style={{ fontFamily: '"SF Pro Display"', fontSize: 32, fontWeight: 400, color: 'var(--text)', letterSpacing: '0.38px', lineHeight: '40px', fontFeatureSettings: "'liga' off, 'clig' off" }}>
-                {getGreeting()}, Anubhuti
+                {getGreeting()}, Hanyu
               </p>
             </div>
           </div>

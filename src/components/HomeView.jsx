@@ -297,7 +297,7 @@ export default function HomeView({ onOpenServiceMode, hideGreeting = false }) {
               Wednesday, February 25
             </p>
             <p style={{ fontFamily: '"SF Pro Display"', fontSize: 32, fontWeight: 400, color: 'var(--text)', letterSpacing: '0.38px', lineHeight: '40px', fontFeatureSettings: "'liga' off, 'clig' off" }}>
-              Good evening, Anubhuti
+              Good evening, Hanyu
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 10, flexShrink: 0 }}>
