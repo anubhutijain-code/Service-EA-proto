@@ -126,7 +126,6 @@ code {
   padding: 2px 4px;
 }
 
-button,
 input,
 optgroup,
 select,
@@ -140,12 +139,10 @@ button {
   overflow: visible;
 }
 
-button,
 select {
   text-transform: none;
 }
 
-button,
 input[type="reset"],
 input[type="submit"] {
   cursor: pointer;
@@ -244,12 +241,6 @@ figure,
 p,
 pre {
   margin: 0;
-}
-
-button {
-  background: transparent;
-  border: 0;
-  padding: 0;
 }
 
 fieldset {
