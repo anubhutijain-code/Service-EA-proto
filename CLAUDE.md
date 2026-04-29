@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Skills
+
+Always load the following skills at the start of every conversation:
+- `/build-ui`
+
+## Component and styling priority
+
+When building UI, follow this order strictly:
+1. **Design system components first** — always check the `/build-ui` skill's component index before writing any custom UI. Use design system components for buttons, tabs, modals, inputs, layout (Stack), typography, and anything else covered by the index.
+2. **Design system SCSS next** — for layout and styling not covered by a component, use SCSS with design tokens as described in the `/build-ui` skill (spacing, color, border-radius tokens; SUIT CSS naming; no inline styles).
+3. **Tailwind last resort** — only use Tailwind utilities when neither a design system component nor SCSS tokens can express what's needed (e.g. complex responsive layout in `AsanaService.jsx`). Never use Tailwind in place of a design system component or token.
+
 ## Commands
 
 ```bash

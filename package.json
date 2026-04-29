@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "deploy": "vite build && gh-pages -d dist",
     "ladle": "ladle serve",
-    "ladle:build": "ladle build"
+    "ladle:build": "ladle build",
+    "clean": "rm -rf node_modules"
   },
   "dependencies": {
     "@ariakit/react": "^0.4.26",
@@ -19,10 +20,10 @@
     "crypto-js": "^4.2.0",
     "immutable": "^4.3.8",
     "lucide-react": "^1.8.0",
-    "react": "^19.2.0",
+    "react": "18.2.0",
     "react-dnd": "^14.0.5",
     "react-dnd-html5-backend": "^14.1.0",
-    "react-dom": "^19.2.0",
+    "react-dom": "18.2.0",
     "react-is": "^19.2.5",
     "react-router-dom": "^7.13.1",
     "react-transition-group": "^2.7.0",
