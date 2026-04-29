@@ -216,7 +216,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
   return (
     <>
     <aside className="flex flex-col w-16 h-full bg-[var(--color-background-medium)] shrink-0" aria-label="Mode navigation">
-      <nav className="flex flex-col gap-0.5 flex-1 pt-2 px-1.5 overflow-y-auto">
+      <div className="flex flex-col gap-0.5 flex-1 pt-2 px-1.5 overflow-y-auto">
         {NAV_ITEMS
           .filter(({ id }) => {
             if (role === 'agent') return AGENT_PRIMARY.has(id);
@@ -282,7 +282,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             <span className="text-[10px] font-medium leading-none">{moreOpen ? 'Less' : 'More'}</span>
           </button>
         )}
-      </nav>
+      </div>
 
       <div className="flex flex-col items-center gap-3 pb-4 pt-2">
         {/* Create button */}
