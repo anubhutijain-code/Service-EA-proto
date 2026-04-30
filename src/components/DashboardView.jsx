@@ -11,7 +11,7 @@ import { DASHBOARD_DATA, QUEUE_OPTIONS, TICKET_RESOLUTION_BY_TYPE, KB_PERFORMANC
 import { SFT } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
 import { BarChartCard, DonutChartCard, AreaChartCard, MetricCard, ChartCardShell } from './charts';
-import GridLayout, { WidthProvider } from 'react-grid-layout';
+import { ReactGridLayout as GridLayout, WidthProvider } from 'react-grid-layout/legacy';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 
