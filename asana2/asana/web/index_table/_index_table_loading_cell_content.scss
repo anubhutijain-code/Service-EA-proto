@@ -1,0 +1,54 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/ui/avatar/facepile/facepile_placeholder" as FacepilePlaceholder;
+@use "asana/web/ui/buttons/presentation/icon_button_themeable_presentation" as
+  IconButtonThemeablePresentation;
+@use "asana/web/ui/pills/presentation/pill_themeable_presentation" as PillThemeablePresentation;
+@use "asana/web/ui/scss/text" as Text;
+@use "sass:map";
+@use "luna-ui/src/components/placeholders/placeholder_variables" as PlaceholderVariables;
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+
+.IndexTableLoadingCellContent-shortText,
+.IndexTableLoadingCellContent-text,
+.IndexTableLoadingCellContent-personName {
+  @include PlaceholderVariables.PlaceholderShimmering;
+  border-radius: PlaceholderVariables.$PlaceholderBoardRadius;
+  height: map.get(Text.$body, "font-size");
+}
+
+.IndexTableLoadingCellContent-shortText {
+  width: SizingTokens.$sizing-80;
+}
+
+.IndexTableLoadingCellContent-text {
+  width: SizingTokens.$sizing-160;
+}
+
+.IndexTableLoadingCellContent-personName {
+  width: SizingTokens.$sizing-120;
+}
+
+.IndexTableLoadingCellContent-number {
+  @include PlaceholderVariables.PlaceholderShimmering;
+  border-radius: PlaceholderVariables.$PlaceholderBoardRadius;
+  height: SizingTokens.$sizing-12;
+  width: SizingTokens.$sizing-24;
+}
+
+.IndexTableLoadingCellContent-facepile {
+  @include FacepilePlaceholder.compactBorderShadow(ColorTokens.$background-weak);
+}
+
+.IndexTableLoadingCellContent-pill {
+  @include PlaceholderVariables.PlaceholderShimmering;
+  border-radius: PillThemeablePresentation.$smallBorderRadius;
+  height: PillThemeablePresentation.$mediumHeight;
+  width: SizingTokens.$sizing-64;
+}
+
+.IndexTableLoadingCellContent-actions {
+  @include PlaceholderVariables.PlaceholderShimmering;
+  border-radius: PlaceholderVariables.$PlaceholderBoardRadius;
+  height: IconButtonThemeablePresentation.$mediumDiameter;
+  width: IconButtonThemeablePresentation.$mediumDiameter;
+}

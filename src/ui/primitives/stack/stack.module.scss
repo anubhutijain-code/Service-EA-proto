@@ -1,37 +1,37 @@
 /* ─── Stack ───────────────────────────────────────────────────────────────── */
 
-.Stack {
+.KbStack {
   display: flex;
   min-width: 0;
 }
 
-.Stack--vertical   { flex-direction: column; }
-.Stack--horizontal { flex-direction: row;    }
+.KbStack--vertical   { flex-direction: column; }
+.KbStack--horizontal { flex-direction: row;    }
 
 /* Gap — maps to space-N tokens */
-.Stack--gap-0 { gap: var(--space-0); }
-.Stack--gap-1 { gap: var(--space-1); }
-.Stack--gap-2 { gap: var(--space-2); }
-.Stack--gap-3 { gap: var(--space-3); }
-.Stack--gap-4 { gap: var(--space-4); }
-.Stack--gap-5 { gap: var(--space-5); }
-.Stack--gap-6 { gap: var(--space-6); }
-.Stack--gap-7 { gap: var(--space-7); }
-.Stack--gap-8 { gap: var(--space-8); }
-.Stack--gap-9 { gap: var(--space-9); }
+.KbStack--gap-0 { gap: var(--space-0); }
+.KbStack--gap-1 { gap: var(--space-1); }
+.KbStack--gap-2 { gap: var(--space-2); }
+.KbStack--gap-3 { gap: var(--space-3); }
+.KbStack--gap-4 { gap: var(--space-4); }
+.KbStack--gap-5 { gap: var(--space-5); }
+.KbStack--gap-6 { gap: var(--space-6); }
+.KbStack--gap-7 { gap: var(--space-7); }
+.KbStack--gap-8 { gap: var(--space-8); }
+.KbStack--gap-9 { gap: var(--space-9); }
 
 /* Alignment (cross axis) */
-.Stack--align-start    { align-items: flex-start; }
-.Stack--align-center   { align-items: center;     }
-.Stack--align-end      { align-items: flex-end;   }
-.Stack--align-stretch  { align-items: stretch;    }
-.Stack--align-baseline { align-items: baseline;   }
+.KbStack--align-start    { align-items: flex-start; }
+.KbStack--align-center   { align-items: center;     }
+.KbStack--align-end      { align-items: flex-end;   }
+.KbStack--align-stretch  { align-items: stretch;    }
+.KbStack--align-baseline { align-items: baseline;   }
 
 /* Justification (main axis) */
-.Stack--justify-start   { justify-content: flex-start;    }
-.Stack--justify-center  { justify-content: center;        }
-.Stack--justify-end     { justify-content: flex-end;      }
-.Stack--justify-between { justify-content: space-between; }
-.Stack--justify-around  { justify-content: space-around;  }
+.KbStack--justify-start   { justify-content: flex-start;    }
+.KbStack--justify-center  { justify-content: center;        }
+.KbStack--justify-end     { justify-content: flex-end;      }
+.KbStack--justify-between { justify-content: space-between; }
+.KbStack--justify-around  { justify-content: space-around;  }
 
-.Stack--wrap { flex-wrap: wrap; }
+.KbStack--wrap { flex-wrap: wrap; }

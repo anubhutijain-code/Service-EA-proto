@@ -55,11 +55,11 @@ export function Button({
       aria-busy={isLoading || undefined}
       aria-pressed={isActive || undefined}
       className={cx(
-        styles.Button,
-        styles[`Button--${variant}`],
-        styles[`Button--${size}`],
-        sentiment !== "neutral" && styles[`Button--${sentiment}`],
-        isActive && styles["is-active"],
+        styles.KbButton,
+        styles[`KbButton--${variant}`],
+        styles[`KbButton--${size}`],
+        sentiment !== "neutral" && styles[`KbButton--${sentiment}`],
+        isActive && styles["KbIsActive"],
         className,
       )}
       {...props}

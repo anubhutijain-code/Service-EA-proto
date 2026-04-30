@@ -1,13 +1,6 @@
 import { cx } from "../../util/cx";
 import styles from "./divider.module.scss";
 
-/**
- * Divider — visual separator between content regions.
- *
- * Props:
- *   orientation  'horizontal' | 'vertical'    (default: 'horizontal')
- *   tone         'default' | 'strong'         (default: 'default')
- */
 export function Divider({
   orientation = "horizontal",
   tone = "default",
@@ -21,9 +14,9 @@ export function Divider({
       role="separator"
       aria-orientation={orientation}
       className={cx(
-        styles.Divider,
-        styles[`Divider--${orientation}`],
-        tone !== "default" && styles[`Divider--${tone}`],
+        styles.KbDivider,
+        styles[`KbDivider--${orientation}`],
+        tone !== "default" && styles[`KbDivider--${tone}`],
         className,
       )}
       {...props}

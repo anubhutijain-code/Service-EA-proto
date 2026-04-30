@@ -1,0 +1,6 @@
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+
+.TestPageView-content {
+  padding: SpacingTokens.$spacing-32;
+  padding-bottom: SpacingTokens.$spacing-64;
+}

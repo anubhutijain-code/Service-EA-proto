@@ -119,7 +119,7 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
       style={{ borderTopLeftRadius: 6, overflow: 'hidden', position: 'relative' }}
       aria-label="Work navigation"
     >
-      <nav className="flex-1 overflow-y-auto py-2">
+      <div className="flex-1 overflow-y-auto py-2">
 
         {/* ── Main sections ──────────────────────────────────────────────── */}
         {MAIN_NAV.map(({ section, items }, si) => (
@@ -189,7 +189,7 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
           </div>
         ))}
 
-      </nav>
+      </div>
 
       {onResize && (
         <NavResizeHandle

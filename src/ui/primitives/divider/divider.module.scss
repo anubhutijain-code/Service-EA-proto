@@ -1,21 +1,21 @@
 /* ─── Divider ─────────────────────────────────────────────────────────────── */
 
-.Divider {
+.KbDivider {
   background: var(--color-border);
   flex-shrink: 0;
 }
 
-.Divider--horizontal {
+.KbDivider--horizontal {
   width: 100%;
   height: 1px;
 }
 
-.Divider--vertical {
+.KbDivider--vertical {
   width: 1px;
   align-self: stretch;
   min-height: 1em;
 }
 
-.Divider--strong {
+.KbDivider--strong {
   background: var(--color-border-strong);
 }
