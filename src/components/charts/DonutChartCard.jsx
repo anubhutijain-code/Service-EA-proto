@@ -5,12 +5,12 @@ import { SFT, SFD } from '../../constants/typography';
 import ChartCardShell from './ChartCardShell';
 
 const DEFAULT_COLORS = [
-  'var(--selected-background-strong)',
+  'var(--chart-3)',
   'var(--success-background-strong)',
-  'var(--danger-background-strong)',
   'var(--warning-background-strong)',
-  'var(--chart-4)',
-  'var(--chart-6)',
+  'var(--danger-background-strong)',
+  'var(--chart-5)',
+  'var(--chart-neutral)',
 ];
 
 function CustomTooltip({ active, payload }) {

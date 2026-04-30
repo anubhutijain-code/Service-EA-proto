@@ -69,6 +69,39 @@
 .KbInlineText--size-md { font-size: var(--font-size-md); }
 .KbInlineText--size-lg { font-size: var(--font-size-lg); }
 
+/* ─── BlockText ─── */
+.BlockText {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  color: var(--color-text);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.BlockText--size-sm { font-size: var(--font-size-sm); line-height: var(--line-height-normal);  }
+.BlockText--size-md { font-size: var(--font-size-md); line-height: var(--line-height-normal);  }
+.BlockText--size-lg { font-size: var(--font-size-lg); line-height: var(--line-height-relaxed); }
+
+/* ─── StrongText ─── */
+.StrongText {
+  font-family: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+}
+
+/* ─── MarkText ─── */
+.MarkText {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Strikethrough ─── */
+.Strikethrough {
+  text-decoration: line-through;
+  color: var(--color-text-weak);
+}
+
 /* ─── Shared weight & tone modifiers ─── */
 .KbWeight--regular  { font-weight: var(--font-weight-regular);  }
 .KbWeight--medium   { font-weight: var(--font-weight-medium);   }

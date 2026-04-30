@@ -177,7 +177,7 @@ export const DASHBOARD_DATA = {
       { label: 'SLA Compliance',        value: '94%',     trend: '+3% vs last month',  trendGood: true,  spark: [88,89,90,91,92,93,94] },
       { label: 'Automation Coverage',   value: '46%',     trend: '+12% vs last month', trendGood: true,  spark: [30,32,35,37,40,43,46] },
       { label: 'Avg. Resolution Time',  value: '2.4 hrs', trend: '-18% vs last month', trendGood: true,  spark: [4.2,3.9,3.6,3.2,2.9,2.6,2.4] },
-      { label: 'Goal-Aligned Projects', value: '87%',     trend: '+5% vs last month',  trendGood: true,  spark: [78,80,81,83,84,86,87] },
+      { label: 'CSAT score',            value: '4.2',     trend: '+0.2 vs last month', trendGood: true,  spark: [3.9,4.0,4.0,4.1,4.1,4.2,4.2] },
     ],
     ticketsByCategory: [
       { name: 'Service Requests', value: 289, color: BLUE  },
@@ -206,7 +206,7 @@ export const DASHBOARD_DATA = {
       { label: 'SLA Compliance',        value: '91%',     trend: '+1% vs last month',  trendGood: true,  spark: [86,87,88,88,89,90,91] },
       { label: 'Automation Coverage',   value: '52%',     trend: '+8% vs last month',  trendGood: true,  spark: [40,42,44,46,48,50,52] },
       { label: 'Avg. Resolution Time',  value: '1.8 hrs', trend: '-22% vs last month', trendGood: true,  spark: [3.2,2.9,2.6,2.4,2.2,2.0,1.8] },
-      { label: 'Goal-Aligned Projects', value: '78%',     trend: '-2% vs last month',  trendGood: false, spark: [82,81,81,80,79,79,78] },
+      { label: 'CSAT score',            value: '4.4',     trend: '+0.3 vs last month', trendGood: true,  spark: [4.0,4.1,4.1,4.2,4.3,4.3,4.4] },
     ],
     ticketsByCategory: [
       { name: 'Access Mgmt', value: 124, color: BLUE  },
@@ -236,7 +236,7 @@ export const DASHBOARD_DATA = {
       { label: 'SLA Compliance',        value: '97%',     trend: '+5% vs last month',  trendGood: true,  spark: [88,90,92,93,95,96,97] },
       { label: 'Automation Coverage',   value: '38%',     trend: '+4% vs last month',  trendGood: true,  spark: [32,33,34,35,36,37,38] },
       { label: 'Avg. Resolution Time',  value: '3.2 hrs', trend: '+6% vs last month',  trendGood: false, spark: [2.8,2.9,3.0,3.0,3.1,3.1,3.2] },
-      { label: 'Goal-Aligned Projects', value: '92%',     trend: '+8% vs last month',  trendGood: true,  spark: [80,82,84,86,88,90,92] },
+      { label: 'CSAT score',            value: '4.6',     trend: '+0.1 vs last month', trendGood: true,  spark: [4.4,4.4,4.5,4.5,4.5,4.6,4.6] },
     ],
     ticketsByCategory: [
       { name: 'Leave Requests', value: 68, color: BLUE   },
@@ -261,6 +261,60 @@ export const DASHBOARD_DATA = {
     ],
     automationCoverage: { total: 120, aiResolved: 45, ruleBased: 75 },
   },
+};
+
+export const EA_OVERVIEW_DATA = {
+  resolutionTime: [
+    { week: 'Jan W3', aiDeflected: 0.3, agentHandled: 5.1 },
+    { week: 'Jan W4', aiDeflected: 0.2, agentHandled: 4.8 },
+    { week: 'Feb W1', aiDeflected: 0.4, agentHandled: 4.2 },
+    { week: 'Feb W2', aiDeflected: 0.2, agentHandled: 3.9 },
+    { week: 'Feb W3', aiDeflected: 0.3, agentHandled: 3.6 },
+    { week: 'Mar W1', aiDeflected: 0.2, agentHandled: 3.2 },
+  ],
+  intakeChannels: [
+    { name: 'Portal', value: 312, color: BLUE  },
+    { name: 'Email',  value: 187, color: GREEN },
+    { name: 'Slack',  value: 143, color: AMBER },
+  ],
+  teamWorkloadBySla: [
+    { week: 'Jan W3', resolved: 94,  breaches: 2 },
+    { week: 'Jan W4', resolved: 102, breaches: 1 },
+    { week: 'Feb W1', resolved: 98,  breaches: 3 },
+    { week: 'Feb W2', resolved: 112, breaches: 5 },
+    { week: 'Feb W3', resolved: 89,  breaches: 2 },
+    { week: 'Mar W1', resolved: 95,  breaches: 1 },
+  ],
+  slaBreachWeeks: ['Feb W1', 'Feb W2'],
+  deflectedVsEscalated: [
+    { name: 'AI deflected',   value: 192, color: GREEN },
+    { name: 'Agent resolved', value: 156, color: BLUE  },
+    { name: 'Escalated',      value: 54,  color: ROSE  },
+  ],
+  agentSlaHealth: [
+    { name: 'Devon Walsh',   initials: 'DW', color: '#7C5EA8', slaHealth: 100 },
+    { name: 'Jamie Chen',    initials: 'JC', color: '#4273D1', slaHealth: 96  },
+    { name: 'Sana Okafor',   initials: 'SO', color: '#9DA09D', slaHealth: 91  },
+    { name: 'Priya Nair',    initials: 'PN', color: '#5DA182', slaHealth: 84  },
+    { name: 'Tom Reyes',     initials: 'TR', color: '#ECBD85', slaHealth: 79  },
+    { name: 'Marcus Rivera', initials: 'MR', color: '#D43D5D', slaHealth: 72  },
+  ],
+  csatTrend: [
+    { week: 'Jan W3', score: 3.9, teamAvg: 4.0 },
+    { week: 'Jan W4', score: 4.0, teamAvg: 4.0 },
+    { week: 'Feb W1', score: 4.1, teamAvg: 4.1 },
+    { week: 'Feb W2', score: 4.0, teamAvg: 4.1 },
+    { week: 'Feb W3', score: 4.2, teamAvg: 4.1 },
+    { week: 'Mar W1', score: 4.2, teamAvg: 4.2 },
+  ],
+  backlogGrowth: [
+    { month: 'Jan', created: 210, resolved: 195 },
+    { month: 'Feb', created: 198, resolved: 185 },
+    { month: 'Mar', created: 224, resolved: 210 },
+    { month: 'Apr', created: 187, resolved: 201 },
+    { month: 'May', created: 175, resolved: 198 },
+    { month: 'Jun', created: 163, resolved: 180 },
+  ],
 };
 
 // ─── Ticket topic volume data (for TopicVolumeCard) ────────────────────────────

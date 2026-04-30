@@ -120,7 +120,7 @@ const AGENT_PRIMARY = new Set(['service', 'company']);
 const SUBMITTER_PRIMARY = new Set(['service', 'company']);
 
 const ROLES = [
-  { id: 'admin2', label: 'Anubhuti Jain', role: 'IT Admin',        initials: 'AJ', color: '#c0856a', group: 'recommended' },
+  { id: 'admin2', label: 'Hanyu Gong', role: 'IT Admin',        initials: 'HG', color: '#c0856a', group: 'recommended' },
   { id: 'agent',  label: 'Marcus Lee',    role: 'IT Agent',        initials: 'ML', color: '#6ac08e', group: 'recommended' },
   { id: 'admin',  label: 'Priya Sharma',  role: 'Analytics Admin', initials: 'PS', color: '#6a8ec0', group: 'others' },
   { id: 'agent3',    label: 'Jordan Kim',    role: 'Support Agent',   initials: 'JK', color: '#a06ac0', group: 'others' },

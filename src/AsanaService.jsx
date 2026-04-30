@@ -27,9 +27,10 @@ import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
 import ArticleDetailView from './components/ArticleDetailView';
-import { VersionProvider } from './contexts/VersionContext';
+import { VersionProvider, useVersion } from './contexts/VersionContext';
 import VersionToggle from './components/VersionToggle';
 import TestPageView from './components/TestPageView';
+import AdminSettingsView from './components/AdminSettingsView';
 
 // NavBar height  = h-11 = 2.75rem = 44px
 // ModeSidebar    = w-16 = 4rem    = 64px
@@ -148,6 +149,14 @@ function SettingsRouteWrapper() {
   return <SettingsView queueId={queueId} />;
 }
 
+// ── Version gate for /settings ────────────────────────────────────────────────
+function SettingsIndexWrapper() {
+  const { version } = useVersion();
+  return (version === 'mvp' || version === 'ea')
+    ? <AdminSettingsView />
+    : <SettingsLandingPage />;
+}
+
 // ── Service nav label → URL ───────────────────────────────────────────────────
 const SERVICE_NAV_URL = {
   'Inbox':           '/inbox',
@@ -190,6 +199,9 @@ export default function AsanaService() {
   const location = useLocation();
   const { mode: activeMode, serviceNav: activeServiceNav, workItem: workActiveItem } =
     getRouteState(location.pathname);
+  // Read version directly from localStorage — useVersion() would return the context
+  // default ('vision') here because AsanaService is the component that renders VersionProvider.
+  const version = localStorage.getItem('protoVersion') || 'vision';
 
   const [role, setRole] = useState('admin2');
 
@@ -207,7 +219,7 @@ export default function AsanaService() {
     if (role === 'agent')            navigate('/my-tickets');
     else if (role === 'agent3')      navigate('/agent-home');
     else if (role === 'admin')       navigate('/dashboard');
-    else if (role === 'admin2')      navigate('/home');
+    else if (role === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
     else if (role === 'submitter')   navigate('/my-tickets');
     else                             navigate('/inbox');
   }, []);
@@ -217,7 +229,7 @@ export default function AsanaService() {
     if (newRole === 'agent')            navigate('/my-tickets');
     else if (newRole === 'agent3')      navigate('/agent-home');
     else if (newRole === 'admin')       navigate('/dashboard');
-    else if (newRole === 'admin2')      navigate('/home');
+    else if (newRole === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
     else if (newRole === 'submitter')   navigate('/my-tickets');
     else                                navigate('/inbox'); // agent2
   }
@@ -235,7 +247,7 @@ export default function AsanaService() {
       if (role === 'agent')           navigate('/my-tickets');
       else if (role === 'agent3')     navigate('/agent-home');
       else if (role === 'admin')      navigate('/dashboard');
-      else if (role === 'admin2')     navigate('/home');
+      else if (role === 'admin2')     navigate(version === 'vision' ? '/home' : '/dashboard');
       else if (role === 'submitter')  navigate('/my-tickets');
       else                            navigate('/inbox');
     }
@@ -423,7 +435,7 @@ export default function AsanaService() {
           <Route path="/optimize" element={<OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
           <Route path="/optimize-v2" element={<OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
-          <Route path="/settings" element={<SettingsLandingPage />} />
+          <Route path="/settings" element={<SettingsIndexWrapper />} />
           <Route path="/my-queue" element={
             <TicketsDashboard
               onRouteToHR={handleAddHRTicket}

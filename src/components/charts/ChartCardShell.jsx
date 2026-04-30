@@ -66,6 +66,8 @@ export default function ChartCardShell({
       display: 'flex',
       flexDirection: 'column',
       gap: 16,
+      height: '100%',
+      boxSizing: 'border-box',
       ...style,
     }}>
       {title && (

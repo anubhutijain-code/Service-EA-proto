@@ -30,10 +30,10 @@ function DashboardIcon({ className }) {
   );
 }
 
-function LightBulbIcon({ className }) {
+function BookIcon({ className }) {
   return (
     <svg viewBox="0 0 12 12" className={className} fill="none" aria-hidden="true">
-      <path d="M8.49995 8.96472C8.49995 8.53972 8.67795 8.13772 8.98845 7.86172C9.46332 7.44011 9.84352 6.92272 10.104 6.3436C10.3646 5.76448 10.4995 5.13675 10.4999 4.50172C10.5002 3.86742 10.3663 3.24024 10.1072 2.66131C9.84799 2.08237 9.46935 1.56477 8.99609 1.14245C8.52282 0.720127 7.96562 0.402628 7.36103 0.210776C6.75644 0.0189239 6.11813 -0.0429467 5.48795 0.0292224C3.51395 0.248722 1.85945 1.82722 1.55495 3.78372C1.31745 5.31172 1.85895 6.83372 3.00345 7.85572C3.31845 8.13672 3.49895 8.54072 3.49895 8.96522V9.50172C3.49895 9.63433 3.55163 9.76151 3.64539 9.85528C3.73916 9.94904 3.86634 10.0017 3.99895 10.0017H7.99995C8.13256 10.0017 8.25973 9.94904 8.3535 9.85528C8.44727 9.76151 8.49995 9.63433 8.49995 9.50172V8.96422V8.96472ZM8.32345 7.11472C8.06329 7.34745 7.85537 7.63263 7.71334 7.95149C7.57132 8.27035 7.49842 8.61567 7.49945 8.96472V9.00172H4.49995V8.96472C4.50007 8.61443 4.4262 8.26806 4.28317 7.9483C4.14013 7.62855 3.93116 7.34261 3.66995 7.10922C3.23153 6.71727 2.89861 6.22145 2.70178 5.6673C2.50495 5.11314 2.4505 4.51841 2.54345 3.93772C2.77995 2.41872 4.06445 1.19372 5.59845 1.02372C6.60845 0.911222 7.58245 1.22022 8.33395 1.89272C8.7005 2.22142 8.99377 2.62361 9.19466 3.07311C9.39555 3.52261 9.49956 4.00937 9.49995 4.50172C9.49916 4.99567 9.39393 5.48387 9.19117 5.93428C8.98841 6.3847 8.6927 6.78715 8.32345 7.11522V7.11472ZM8.49995 11.5017C8.49995 11.6343 8.44727 11.7615 8.3535 11.8553C8.25973 11.949 8.13256 12.0017 7.99995 12.0017H3.99845C3.86584 12.0017 3.73866 11.949 3.64489 11.8553C3.55113 11.7615 3.49845 11.6343 3.49845 11.5017C3.49845 11.3691 3.55113 11.2419 3.64489 11.1482C3.73866 11.0544 3.86584 11.0017 3.99845 11.0017H7.99995C8.13256 11.0017 8.25973 11.0544 8.3535 11.1482C8.44727 11.2419 8.49995 11.3691 8.49995 11.5017Z" fill="currentColor"/>
+      <path d="M10 1H3.5C2.672 1 2 1.672 2 2.5v7C2 10.328 2.672 11 3.5 11H10a.5.5 0 0 0 .5-.5v-9A.5.5 0 0 0 10 1ZM9.5 10H3.5a.5.5 0 0 1 0-1H9.5v1Zm0-2H3.5A1.49 1.49 0 0 0 3 8.085V2.5a.5.5 0 0 1 .5-.5H9.5v6ZM4.5 4h4a.5.5 0 0 0 0-1h-4a.5.5 0 0 0 0 1Zm0 2h4a.5.5 0 0 0 0-1h-4a.5.5 0 0 0 0 1Z" fill="currentColor"/>
     </svg>
   );
 }
@@ -200,12 +200,12 @@ function NavItem({ label, Icon, badge, active, onClick }) {
           'w-full flex items-center gap-2.5 px-2 h-8',
           'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
           'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}
       >
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className="w-4 h-4 shrink-0 text-[var(--color-icon)]" />
         <span className="flex-1 truncate">{label}</span>
         {badge != null && (
           <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums">{badge}</span>
@@ -227,12 +227,12 @@ function ExpandableNavItem({ label, Icon, badge, active, expanded, onToggle, chi
             'w-full flex items-center gap-2.5 px-2 h-8',
             'text-left text-[14px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
             'rounded-[8px] transition-colors duration-100',
-            active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+            active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
             'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
           ].join(' ')}
         >
-          <Icon className="w-4 h-4 shrink-0" />
+          <Icon className="w-4 h-4 shrink-0 text-[var(--color-icon)]" />
           <span className="flex-1 truncate">{label}</span>
           {badge != null && (
             <span className="text-[11px] font-medium text-[var(--color-text-disabled)] tabular-nums mr-1">{badge}</span>
@@ -257,7 +257,7 @@ function QueueSubItem({ label, badge, active, onClick }) {
           'w-full flex items-center gap-2 h-7',
           'text-left text-[13px] leading-5 whitespace-nowrap overflow-hidden cursor-pointer border-0',
           'rounded-[8px] transition-colors duration-100',
-          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text-weak)]',
+          active ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium' : 'bg-transparent text-[var(--color-text)]',
           'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
         ].join(' ')}
@@ -301,7 +301,7 @@ function Agent2NavContent({ activeItem, onSelect }) {
         </div>
       ))}
       <hr className="my-1 border-[var(--color-border)]" />
-      <NavItem label="Knowledge" Icon={LightBulbIcon}
+      <NavItem label="Knowledge" Icon={BookIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {[
         ...(version === 'vision' ? [{ label: 'Automations', Icon: AutomationIcon }] : []),
@@ -327,7 +327,7 @@ function AdminNavContent({ activeItem, onSelect }) {
       <NavItem label="Optimize" Icon={OptimizeIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Resources" />
-      <NavItem label="Knowledge" Icon={LightBulbIcon}
+      <NavItem label="Knowledge" Icon={BookIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} badge={5} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
 
@@ -353,7 +353,7 @@ function AgentNavContent({ activeItem, onSelect }) {
       <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />
 
       <SectionLabel label="Toolkit" />
-      <NavItem label="Knowledge Base" Icon={LightBulbIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      <NavItem label="Knowledge Base" Icon={BookIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
     </>
   );
@@ -374,7 +374,7 @@ function Agent3NavContent({ activeItem, onSelect }) {
       <NavItem label="All tickets" Icon={TicketsIcon} badge={20} active={activeItem === 'All Tickets'} onClick={() => onSelect('All Tickets')} />
 
       <SectionLabel label="Reference" />
-      <NavItem label="Knowledge" Icon={LightBulbIcon}
+      <NavItem label="Knowledge" Icon={BookIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
     </>
@@ -396,8 +396,8 @@ function Admin2NavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />
-      <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
+      {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
+      {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
       <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
@@ -405,14 +405,14 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
-      <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />
+      {version === 'vision' && <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />}
       <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
-      <NavItem label="Knowledge Base" Icon={LightBulbIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
+      <NavItem label="Knowledge Base" Icon={BookIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
-      <NavItem label="Queue settings" Icon={SettingsIcon}  active={activeItem === 'Settings'}     onClick={() => onSelect('Settings')} />
+      <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
 
       <SectionLabel label="Dev" />
       <NavItem label="Test page" Icon={LightBulbIcon} active={activeItem === 'Test page'} onClick={() => onSelect('Test page')} />

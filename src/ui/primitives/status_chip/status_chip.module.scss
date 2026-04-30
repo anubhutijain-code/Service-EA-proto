@@ -1,6 +1,6 @@
-/* ─── Badge ───────────────────────────────────────────────────────────────── */
+/* ─── StatusChip ──────────────────────────────────────────────────────────── */
 
-.KbBadge {
+.StatusChip {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-family-sans);
@@ -11,40 +11,40 @@
 }
 
 /* Sizes */
-.KbBadge--sm {
+.StatusChip--sm {
   font-size: var(--font-size-xs);  /* 11 */
   height: 18px;
   padding: 0 var(--space-2);
 }
 
-.KbBadge--md {
+.StatusChip--md {
   font-size: var(--font-size-sm);  /* 12 */
   height: 20px;
   padding: 0 var(--space-2);
 }
 
-/* Variants */
-.KbBadge--neutral {
+/* Sentiments — map to sol's sentiment palette */
+.StatusChip--neutral {
   background: var(--color-background-medium);
   color: var(--color-text-weak);
 }
 
-.KbBadge--success {
+.StatusChip--success {
   background: var(--color-success-background);
   color: var(--color-success-text);
 }
 
-.KbBadge--warning {
+.StatusChip--warning {
   background: var(--color-warning-background);
   color: var(--color-warning-text);
 }
 
-.KbBadge--danger {
+.StatusChip--danger {
   background: var(--color-danger-background);
   color: var(--color-danger-text);
 }
 
-.KbBadge--info {
+.StatusChip--info {
   background: var(--color-primary-background);
   color: var(--color-primary-text-weak);
 }

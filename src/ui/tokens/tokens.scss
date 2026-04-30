@@ -109,6 +109,13 @@
   /* ─── Color — surface ────────────────────────────────────────────────────── */
   --color-surface: #ffffff;
 
+  /* ─── Color — inverse ────────────────────────────────────────────────────── */
+  --color-inverse-background-strong: #313436;
+  --color-inverse-text:              #ffffff;
+
+  /* ─── Color — customization ──────────────────────────────────────────────── */
+  --color-customization-background-weak: #e8e5e4;
+
   /* ─── Color — creation (Asana coral) ─────────────────────────────────────── */
   --color-creation:       #ff584a;
   --color-creation-hover: #f13b27;
@@ -169,6 +176,11 @@
   --color-warning-background-strong: #7a5020;
 
   --color-surface: #2b2c2e;
+
+  --color-inverse-background-strong: #e8e9ea;
+  --color-inverse-text:              #1e1f21;
+
+  --color-customization-background-weak: #3a3b3c;
 
   --elevation-sm: 0px 1px 2px rgba(0, 0, 0, 0.3),  0px 1px 4px rgba(0, 0, 0, 0.3);
   --elevation-md: 0px 2px 4px rgba(0, 0, 0, 0.35), 0px 2px 8px rgba(0, 0, 0, 0.4);

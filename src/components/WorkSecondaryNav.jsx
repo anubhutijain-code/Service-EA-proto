@@ -137,12 +137,12 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
                     'rounded-[8px] transition-colors duration-100',
                     activeItem === label
                       ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium'
-                      : 'bg-transparent text-[var(--color-text-weak)]',
+                      : 'bg-transparent text-[var(--color-text)]',
                     'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
                   ].join(' ')}
                 >
-                  <Icon className="w-4 h-4 shrink-0 fill-current" />
+                  <Icon className="w-4 h-4 shrink-0 text-[var(--color-icon)]" />
                   {label}
                 </button>
               </div>
@@ -178,12 +178,12 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
                 'rounded-[8px] transition-colors duration-100',
                 activeItem === label
                   ? 'bg-[var(--color-background-active)] text-[var(--color-text)] font-medium'
-                  : 'bg-transparent text-[var(--color-text-weak)]',
+                  : 'bg-transparent text-[var(--color-text)]',
                 'hover:bg-[var(--color-background-hover)] hover:text-[var(--color-text)]',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
               ].join(' ')}
             >
-              {icon}
+              <span className="text-[var(--color-icon)]">{icon}</span>
               <span className="truncate">{label}</span>
             </button>
           </div>
