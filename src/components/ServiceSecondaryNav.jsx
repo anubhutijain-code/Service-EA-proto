@@ -145,6 +145,14 @@ function UnassignedIcon({ className }) {
   );
 }
 
+function LightBulbIcon({ className }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} fill="none" aria-hidden="true">
+      <path d="M6 0.5C3.79 0.5 2 2.29 2 4.5C2 5.88 2.7 7.09 3.75 7.82V9C3.75 9.41 4.09 9.75 4.5 9.75H7.5C7.91 9.75 8.25 9.41 8.25 9V7.82C9.3 7.09 10 5.88 10 4.5C10 2.29 8.21 0.5 6 0.5ZM7.25 7.13L7.25 8.75H4.75V7.13C3.81 6.56 3 5.57 3 4.5C3 2.84 4.34 1.5 6 1.5C7.66 1.5 9 2.84 9 4.5C9 5.57 8.19 6.56 7.25 7.13ZM4.75 10.5H7.25V11C7.25 11.41 6.91 11.75 6.5 11.75H5.5C5.09 11.75 4.75 11.41 4.75 11V10.5Z" fill="currentColor"/>
+    </svg>
+  );
+}
+
 // ── Shared sub-components ──────────────────────────────────────────────────────
 
 function ChevronRightIcon({ expanded }) {
