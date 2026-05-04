@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import './_deflection_volume_card.scss';
 import {
   PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer, Label,
   LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -1197,28 +1198,75 @@ function DraggableChartGrid({ items }) {
 // Uses the 4 canonical chart components from ./charts. Only rendered when
 // useVersion() returns 'mvp'; EA/Vision keep the bespoke Overview above.
 
+const C_DEFLECTED = 'var(--chart-blue-green-fill-6)';
+const C_ESCALATED = 'var(--chart-red-fill-5)';
+const AREA_TICK   = { fontSize: 10, fill: 'var(--color-text-disabled)', fontFamily: SFT };
+
+function DeflectionVolumeCard({ data }) {
+  const [chartType, setChartType] = useState('area');
+
+  return (
+    <div className="DeflectionVolumeCard">
+      <div className="DeflectionVolumeCard-header">
+        <h3 className="DeflectionVolumeCard-title">Tickets — deflected vs escalated</h3>
+        <div className="DeflectionVolumeCard-toggle">
+          {['area', 'bar'].map(type => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => setChartType(type)}
+              className={`DeflectionVolumeCard-toggleButton${chartType === type ? ' DeflectionVolumeCard-toggleButton--active' : ''}`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="DeflectionVolumeCard-chartArea">
+        <ResponsiveContainer width="100%" height="100%">
+          {chartType === 'area' ? (
+            <AreaChart data={data} margin={{ top: 20, right: 16, bottom: 20, left: -8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <XAxis dataKey="day" tick={{ ...AREA_TICK, angle: -45, textAnchor: 'end' }} axisLine={false} tickLine={false} interval={0} height={40} />
+              <YAxis tick={AREA_TICK} axisLine={false} tickLine={false} width={48} />
+              <RechartsTooltip content={<CustomTooltip />} />
+              <Area type="monotone" dataKey="Deflected" name="AI deflected" stackId="a" stroke={C_DEFLECTED} fill={C_DEFLECTED} fillOpacity={0.15} strokeWidth={2} isAnimationActive={false} />
+              <Area type="monotone" dataKey="Resolved"  name="Escalated"   stackId="a" stroke={C_ESCALATED}  fill={C_ESCALATED}  fillOpacity={0.15} strokeWidth={2} isAnimationActive={false} />
+            </AreaChart>
+          ) : (
+            <BarChart data={data} margin={{ top: 20, right: 16, bottom: 20, left: -8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <XAxis dataKey="day" tick={{ ...AREA_TICK, angle: -45, textAnchor: 'end' }} axisLine={false} tickLine={false} interval={0} height={40} />
+              <YAxis tick={AREA_TICK} axisLine={false} tickLine={false} width={48} />
+              <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--color-background-medium)', opacity: 0.5 }} />
+              <Bar dataKey="Deflected" name="AI deflected" fill={C_DEFLECTED} radius={[3, 3, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+              <Bar dataKey="Resolved"  name="Escalated"   fill={C_ESCALATED}  radius={[3, 3, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+            </BarChart>
+          )}
+        </ResponsiveContainer>
+        <div className="DeflectionVolumeCard-legend">
+          <span className="DeflectionVolumeCard-legendItem">
+            <span className="DeflectionVolumeCard-legendSwatch DeflectionVolumeCard-legendSwatch--deflected" />
+            AI deflected
+          </span>
+          <span className="DeflectionVolumeCard-legendItem">
+            <span className="DeflectionVolumeCard-legendSwatch DeflectionVolumeCard-legendSwatch--escalated" />
+            Escalated
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function OverviewMVP({ data, total }) {
-  const backlogWithTarget = data.backlogTrend.map(d => ({
-    ...d,
-    target: Math.round(d.count * 1.2),
-  }));
 
   const items = [
     {
       id: 'bar',
       layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: (
-        <BarChartCard
-          title="Tickets by day — deflected vs resolved"
-          data={data.weeklyVolume}
-          xKey="day"
-          seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--chart-2)' }}
-          seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--chart-5)' }}
-          filterCount={1}
-          showSeeAll
-          showMore
-        />
-      ),
+      chart: <DeflectionVolumeCard data={data.weeklyVolume} />,
     },
     {
       id: 'donut',
@@ -1231,8 +1279,6 @@ function OverviewMVP({ data, total }) {
           nameKey="name"
           centerLabel={total}
           centerSublabel="tickets"
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1241,17 +1287,15 @@ function OverviewMVP({ data, total }) {
       layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
       chart: (
         <AreaChartCard
-          title="Backlog over time vs target"
-          data={backlogWithTarget}
+          title="Tickets created vs resolved"
+          data={data.backlogTrend}
           xKey="month"
-          actualKey="count"
-          actualLabel="Actual backlog"
-          referenceKey="target"
-          referenceLabel="Target ceiling"
-          yAxisLabel="Tickets (open)"
-          filterCount={1}
-          showSeeAll
-          showMore
+          actualKey="created"
+          actualLabel="Created"
+          referenceKey="resolved"
+          referenceLabel="Resolved"
+          referenceColor="var(--color-success-background-strong)"
+          yAxisLabel="Tickets"
         />
       ),
     },
@@ -1259,10 +1303,10 @@ function OverviewMVP({ data, total }) {
 
   return (
     <>
-      {/* Row 1 — 4-col metric strip, not draggable */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-        {data.kpis.slice(0, 4).map((k, i) => (
-          <MetricCard key={i} title={k.label} value={k.value} sublabel={k.trend} filterCount={1} />
+      {/* Row 1 — 5-col KPI strip, not draggable */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
+        {data.kpis.map((k, i) => (
+          <DashboardKpiCard key={i} {...k} />
         ))}
       </div>
 
@@ -1271,18 +1315,79 @@ function OverviewMVP({ data, total }) {
   );
 }
 
+// ─── Dashboard KPI Card ───────────────────────────────────────────────────────
+
+function DashboardKpiCard({ label, value, secondary, trend, trendGood, description }) {
+  const [tipVisible, setTipVisible] = useState(false);
+  return (
+    <div
+      style={{ position: 'relative' }}
+      onMouseEnter={() => setTipVisible(true)}
+      onMouseLeave={() => setTipVisible(false)}
+    >
+      {tipVisible && (
+        <div style={{
+          position: 'absolute',
+          bottom: 'calc(100% + 8px)',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: 'var(--color-inverse-background-strong)',
+          color: 'var(--color-inverse-text)',
+          fontFamily: SFT,
+          fontSize: 12,
+          lineHeight: '18px',
+          padding: '6px 10px',
+          borderRadius: 6,
+          maxWidth: 220,
+          textAlign: 'center',
+          pointerEvents: 'none',
+          zIndex: 'var(--z-tooltip)',
+        }}>
+          {description}
+          <span style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 0, height: 0,
+            borderLeft: '5px solid transparent',
+            borderRight: '5px solid transparent',
+            borderTop: '5px solid var(--color-inverse-background-strong)',
+          }} />
+        </div>
+      )}
+      <div style={{
+        background: 'var(--surface)', border: '1px solid var(--border)',
+        borderRadius: 10, padding: '20px 24px', boxShadow: 'var(--elevation-sm)',
+        display: 'flex', flexDirection: 'column', gap: 4, height: '100%', boxSizing: 'border-box',
+      }}>
+        <div style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT }}>{label}</div>
+        <div style={{ fontSize: 32, fontFamily: SFT, fontWeight: 400, color: 'var(--text)', lineHeight: 1.2 }}>{value}</div>
+        {secondary && (
+          <div style={{ fontSize: 13, fontFamily: SFT }}>
+            <span style={{ color: 'var(--danger-text)', fontWeight: 500 }}>{secondary}</span>
+          </div>
+        )}
+        <div style={{ fontSize: 12, fontFamily: SFT, color: trendGood ? 'var(--success-text)' : 'var(--danger-text)', marginTop: 'auto', paddingTop: 8 }}>
+          {trend.startsWith('–') || trend.startsWith('-') ? '↓' : '↑'} {trend}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── EA SLA Breaches card ─────────────────────────────────────────────────────
 
-function SlaBrechesCard() {
+function SlaBrechesCard({ eaData }) {
   return (
     <ChartCardShell title="SLA breaches by week" filterCount={1} showMore>
       <ResponsiveContainer width="100%" height={220}>
-        <BarChart data={EA_OVERVIEW_DATA.teamWorkloadBySla} margin={{ top: 16, right: 8, bottom: 0, left: -16 }}>
+        <BarChart data={eaData.teamWorkloadBySla} margin={{ top: 16, right: 8, bottom: 0, left: -16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis dataKey="week" tick={TICK} axisLine={false} tickLine={false} />
           <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
           <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
-          {EA_OVERVIEW_DATA.slaBreachWeeks.map(w => (
+          {eaData.slaBreachWeeks.map(w => (
             <ReferenceArea key={w} x1={w} x2={w} fill="var(--danger-background)" fillOpacity={0.6} />
           ))}
           <Bar dataKey="resolved" name="Tickets resolved" fill="var(--selected-background-strong)" radius={[3, 3, 0, 0]} maxBarSize={48} />
@@ -1304,8 +1409,8 @@ function SlaBrechesCard() {
 
 // ─── EA Overview ──────────────────────────────────────────────────────────────
 
-function OverviewEA({ data, total }) {
-  const totalOutcome = EA_OVERVIEW_DATA.deflectedVsEscalated.reduce((s, d) => s + d.value, 0);
+function OverviewEA({ data, total, eaData }) {
+  const totalOutcome = eaData.deflectedVsEscalated.reduce((s, d) => s + d.value, 0);
 
   const items = [
     {
@@ -1318,9 +1423,6 @@ function OverviewEA({ data, total }) {
           xKey="day"
           seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--chart-2)' }}
           seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--chart-5)' }}
-          filterCount={1}
-          showSeeAll
-          showMore
         />
       ),
     },
@@ -1330,13 +1432,11 @@ function OverviewEA({ data, total }) {
       chart: (
         <DonutChartCard
           title="Deflected vs escalated"
-          data={EA_OVERVIEW_DATA.deflectedVsEscalated}
+          data={eaData.deflectedVsEscalated}
           valueKey="value"
           nameKey="name"
           centerLabel={totalOutcome}
           centerSublabel="tickets"
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1344,15 +1444,21 @@ function OverviewEA({ data, total }) {
       id: 'ea-backlog',
       layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
       chart: (
-        <BarChartCard
+        <AreaChartCard
           title="Backlog growth — created vs resolved"
-          data={EA_OVERVIEW_DATA.backlogGrowth}
+          data={eaData.backlogGrowth}
           xKey="month"
-          seriesA={{ key: 'created',  label: 'Created',  sublabel: 'Tickets opened', color: 'var(--warning-background-strong)' }}
-          seriesB={{ key: 'resolved', label: 'Resolved', sublabel: 'Tickets closed', color: 'var(--chart-2)' }}
-          filterCount={1}
-          showSeeAll
-          showMore
+          actualKey="created"
+          actualLabel="Created"
+          actualColor="var(--warning-background-strong)"
+          actualStrokeDasharray="4 3"
+          actualFillOpacity={0.06}
+          referenceKey="resolved"
+          referenceLabel="Resolved"
+          referenceColor="var(--selected-background-strong)"
+          referenceFillOpacity={0.35}
+          referenceStrokeWidth={2}
+          referenceStrokeDasharray=""
         />
       ),
     },
@@ -1362,15 +1468,13 @@ function OverviewEA({ data, total }) {
       chart: (
         <AreaChartCard
           title="CSAT trend"
-          data={EA_OVERVIEW_DATA.csatTrend}
+          data={eaData.csatTrend}
           xKey="week"
           actualKey="score"
           actualLabel="Team CSAT"
           referenceKey="teamAvg"
           referenceLabel="Baseline"
           height={220}
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1380,12 +1484,10 @@ function OverviewEA({ data, total }) {
       chart: (
         <BarChartCard
           title="Resolution time — AI deflected vs agent handled"
-          data={EA_OVERVIEW_DATA.resolutionTime}
+          data={eaData.resolutionTime}
           xKey="week"
           seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--success-background-strong)'  }}
           seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--selected-background-strong)' }}
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1400,23 +1502,21 @@ function OverviewEA({ data, total }) {
           nameKey="name"
           centerLabel={total}
           centerSublabel="tickets"
-          filterCount={1}
-          showMore
         />
       ),
     },
     {
       id: 'ea-sla',
       layout: { x: 6, y: 24, w: 6, h: 8, minH: 5 },
-      chart: <SlaBrechesCard />,
+      chart: <SlaBrechesCard eaData={eaData} />,
     },
   ];
 
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-        {data.kpis.slice(0, 4).map((k, i) => (
-          <MetricCard key={i} title={k.label} value={k.value} sublabel={k.trend} filterCount={1} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
+        {data.kpis.map((k, i) => (
+          <DashboardKpiCard key={i} {...k} />
         ))}
       </div>
       <DraggableChartGrid items={items} />
@@ -1426,14 +1526,18 @@ function OverviewEA({ data, total }) {
 
 // ─── DashboardView ─────────────────────────────────────────────────────────────
 
-const DASH_TABS = ['Overview', 'Team'];
+const DASH_TABS_FULL = ['Overview', 'Team'];
+const DASH_TABS_MVP  = ['Overview'];
+const OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
   const [queueId, setQueueId] = useState('all');
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [timePeriod, setTimePeriod] = useState('This month');
 
-  const data = DASHBOARD_DATA[queueId];
+  const data = DASHBOARD_DATA[queueId][timePeriod];
+  const eaData = EA_OVERVIEW_DATA[timePeriod];
   const total = data.ticketsByCategory.reduce((s, d) => s + d.value, 0);
 
   return (
@@ -1445,58 +1549,72 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
           <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
             {hideTabs ? 'Team workload' : 'Dashboard'}
           </h1>
-          {!hideTabs && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-              <QueueDropdown value={queueId} onChange={setQueueId} />
-              <button type="button" style={{
-                height: 30, padding: '0 12px', display: 'flex', alignItems: 'center', gap: 5,
-                fontSize: 12, fontWeight: 400, fontFamily: SFT,
-                background: 'var(--background-weak)', color: 'var(--text-weak)',
-                border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
-              }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; e.currentTarget.style.color = 'var(--text-weak)'; }}
-              >
-                <AiGradientIcon />Ask
-              </button>
-            </div>
+          {!hideTabs && version !== 'mvp' && (
+            <QueueDropdown value={queueId} onChange={setQueueId} />
           )}
         </div>
 
         {/* ── Tab bar (hidden in workload mode) ───────────────────────────── */}
         {!hideTabs && (
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: 0 }}>
-          {DASH_TABS.map(tab => (
-            <button key={tab} type="button" onClick={() => setActiveTab(tab)}
-              onMouseEnter={e => { if (tab !== activeTab) e.currentTarget.style.color = 'var(--text)'; }}
-              onMouseLeave={e => { if (tab !== activeTab) e.currentTarget.style.color = 'var(--text-weak)'; }}
-              style={{
-                padding: '7px 16px 8px',
-                fontSize: 13, fontFamily: SFT,
-                fontWeight: activeTab === tab ? 600 : 400,
-                color: activeTab === tab ? 'var(--text)' : 'var(--text-weak)',
-                background: 'none', border: 'none', cursor: 'pointer',
-                borderBottom: activeTab === tab ? '2px solid var(--text)' : '2px solid transparent',
-                marginBottom: -1, transition: 'color 0.1s',
-              }}>{tab}</button>
-          ))}
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)' }}>
+          {version === 'mvp'
+            ? QUEUE_OPTIONS.map((q, i) => (
+                <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.color = 'var(--text)';
+                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'inset var(--color-border-active) 0 -2px';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.color = q.id === queueId ? 'var(--text)' : 'var(--text-weak)';
+                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'none';
+                  }}
+                  style={{
+                    paddingBottom: 10, marginLeft: i > 0 ? 24 : 0,
+                    fontSize: 13, fontFamily: SFT, fontWeight: 500,
+                    color: queueId === q.id ? 'var(--text)' : 'var(--text-weak)',
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    boxShadow: queueId === q.id ? 'inset var(--color-border-active) 0 -2px' : 'none',
+                    transition: 'color 0.2s, box-shadow 0.2s',
+                  }}>{q.label}</button>
+              ))
+            : DASH_TABS_FULL.map((tab, i) => (
+                <button key={tab} type="button" onClick={() => setActiveTab(tab)}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.color = 'var(--text)';
+                    if (tab !== activeTab) e.currentTarget.style.boxShadow = 'inset var(--color-border-active) 0 -2px';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.color = tab === activeTab ? 'var(--text)' : 'var(--text-weak)';
+                    if (tab !== activeTab) e.currentTarget.style.boxShadow = 'none';
+                  }}
+                  style={{
+                    paddingBottom: 10, marginLeft: i > 0 ? 24 : 0,
+                    fontSize: 13, fontFamily: SFT, fontWeight: 500,
+                    color: activeTab === tab ? 'var(--text)' : 'var(--text-weak)',
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    boxShadow: activeTab === tab ? 'inset var(--color-border-active) 0 -2px' : 'none',
+                    transition: 'color 0.2s, box-shadow 0.2s',
+                  }}>{tab}</button>
+              ))
+          }
         </div>
         )}
 
-        {/* ── Filter toolbar — Overview tab only ──────────────────────────── */}
+        {/* ── Period toggle — Overview tab only ────────────────────────────── */}
         {!hideTabs && activeTab === 'Overview' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 0 20px' }}>
-            <button type="button" style={{
-              height: 30, padding: '0 12px', display: 'flex', alignItems: 'center', gap: 5,
-              fontSize: 12, fontWeight: 400, fontFamily: SFT,
-              background: 'var(--background-weak)', color: 'var(--text-weak)',
-              border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; e.currentTarget.style.color = 'var(--text-weak)'; }}
-            >
-              <FilterIcon />Filter graphs
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
+            <div style={{ display: 'flex', background: 'var(--background-medium)', borderRadius: 8, padding: 3, gap: 2 }}>
+              {OVERVIEW_PERIODS.map(p => (
+                <button key={p} type="button" onClick={() => setTimePeriod(p)} style={{
+                  padding: '5px 12px', borderRadius: 6, border: 'none', cursor: 'pointer',
+                  fontSize: 12, fontWeight: timePeriod === p ? 500 : 400, fontFamily: SFT,
+                  background: timePeriod === p ? 'var(--surface)' : 'transparent',
+                  color: timePeriod === p ? 'var(--text)' : 'var(--text-weak)',
+                  boxShadow: timePeriod === p ? 'var(--shadow-sm)' : 'none',
+                  transition: 'all 0.12s',
+                }}>{p}</button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -1505,13 +1623,13 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
           <OverviewMVP data={data} total={total} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
-          <OverviewEA data={data} total={total} />
+          <OverviewEA data={data} total={total} eaData={eaData} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'vision' && (
           <>
             {/* KPI strip */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-              {data.kpis.map((kpi, i) => <KpiCard key={i} {...kpi} />)}
+              {data.kpis.slice(0, 4).map((kpi, i) => <KpiCard key={i} {...kpi} />)}
             </div>
 
             {/* Row 1 — Topic volume (full-width) */}
