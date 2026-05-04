@@ -70,7 +70,12 @@ export default function AreaChartCard({
   showMore = false,
   style,
   actualColor: actualColorProp,
+  actualFillOpacity = 0.12,
+  actualStrokeDasharray,
   referenceColor: referenceColorProp,
+  referenceFillOpacity = 0.08,
+  referenceStrokeWidth = 1,
+  referenceStrokeDasharray = '4 3',
 }) {
   const actualColor = actualColorProp ?? 'var(--chart-2)';
   const referenceColor = referenceColorProp ?? 'var(--chart-neutral)';
@@ -117,10 +122,10 @@ export default function AreaChartCard({
                 dataKey={referenceKey}
                 name={referenceLabel}
                 stroke={referenceColor}
-                strokeWidth={1}
-                strokeDasharray="4 3"
+                strokeWidth={referenceStrokeWidth}
+                strokeDasharray={referenceStrokeDasharray}
                 fill={referenceColor}
-                fillOpacity={0.08}
+                fillOpacity={referenceFillOpacity}
                 isAnimationActive={false}
               />
             )}
@@ -130,8 +135,9 @@ export default function AreaChartCard({
               name={actualLabel}
               stroke={actualColor}
               strokeWidth={2}
+              strokeDasharray={actualStrokeDasharray}
               fill={actualColor}
-              fillOpacity={0.12}
+              fillOpacity={actualFillOpacity}
               isAnimationActive={false}
             />
           </AreaChart>

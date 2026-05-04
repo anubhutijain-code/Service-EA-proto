@@ -1423,9 +1423,6 @@ function OverviewEA({ data, total, eaData }) {
           xKey="day"
           seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--chart-2)' }}
           seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--chart-5)' }}
-          filterCount={1}
-          showSeeAll
-          showMore
         />
       ),
     },
@@ -1440,8 +1437,6 @@ function OverviewEA({ data, total, eaData }) {
           nameKey="name"
           centerLabel={totalOutcome}
           centerSublabel="tickets"
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1449,15 +1444,21 @@ function OverviewEA({ data, total, eaData }) {
       id: 'ea-backlog',
       layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
       chart: (
-        <BarChartCard
+        <AreaChartCard
           title="Backlog growth — created vs resolved"
           data={eaData.backlogGrowth}
           xKey="month"
-          seriesA={{ key: 'created',  label: 'Created',  sublabel: 'Tickets opened', color: 'var(--warning-background-strong)' }}
-          seriesB={{ key: 'resolved', label: 'Resolved', sublabel: 'Tickets closed', color: 'var(--chart-2)' }}
-          filterCount={1}
-          showSeeAll
-          showMore
+          actualKey="created"
+          actualLabel="Created"
+          actualColor="var(--warning-background-strong)"
+          actualStrokeDasharray="4 3"
+          actualFillOpacity={0.06}
+          referenceKey="resolved"
+          referenceLabel="Resolved"
+          referenceColor="var(--selected-background-strong)"
+          referenceFillOpacity={0.35}
+          referenceStrokeWidth={2}
+          referenceStrokeDasharray=""
         />
       ),
     },
@@ -1474,8 +1475,6 @@ function OverviewEA({ data, total, eaData }) {
           referenceKey="teamAvg"
           referenceLabel="Baseline"
           height={220}
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1489,8 +1488,6 @@ function OverviewEA({ data, total, eaData }) {
           xKey="week"
           seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--success-background-strong)'  }}
           seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--selected-background-strong)' }}
-          filterCount={1}
-          showMore
         />
       ),
     },
@@ -1505,8 +1502,6 @@ function OverviewEA({ data, total, eaData }) {
           nameKey="name"
           centerLabel={total}
           centerSublabel="tickets"
-          filterCount={1}
-          showMore
         />
       ),
     },
