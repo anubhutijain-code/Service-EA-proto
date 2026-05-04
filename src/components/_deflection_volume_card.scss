@@ -1,0 +1,106 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+@use "asana/web/ui/scss/tokens/border_radius/border_radius_tokens" as BorderRadiusTokens;
+@use "asana/web/ui/scss/tokens/color/box_shadow/box_shadow_color_tokens" as BoxShadowColorTokens;
+
+.DeflectionVolumeCard {
+  background: var(--color-surface);
+  border: 1px solid ColorTokens.$border;
+  border-radius: var(--radius-lg);
+  box-shadow: BoxShadowColorTokens.$box-shadow-small;
+  display: flex;
+  flex-direction: column;
+  gap: SpacingTokens.$spacing-16;
+  height: 100%;
+  box-sizing: border-box;
+  padding: SpacingTokens.$spacing-24;
+}
+
+.DeflectionVolumeCard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: SpacingTokens.$spacing-12;
+}
+
+.DeflectionVolumeCard-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.32px;
+  font-family: var(--font-family-sans);
+  font-feature-settings: 'liga' off, 'clig' off;
+  color: ColorTokens.$text;
+  margin: 0;
+}
+
+.DeflectionVolumeCard-toggle {
+  display: flex;
+  background: ColorTokens.$background-medium;
+  border-radius: BorderRadiusTokens.$medium;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.DeflectionVolumeCard-toggleButton {
+  padding: 3px SpacingTokens.$spacing-8;
+  border-radius: BorderRadiusTokens.$small;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family-sans);
+  text-transform: capitalize;
+  background: transparent;
+  color: ColorTokens.$text-weak;
+  box-shadow: none;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+}
+
+.DeflectionVolumeCard-toggleButton--active {
+  background: var(--color-surface);
+  color: ColorTokens.$text;
+  box-shadow: BoxShadowColorTokens.$box-shadow-small;
+}
+
+.DeflectionVolumeCard-chartArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.DeflectionVolumeCard-legend {
+  position: absolute;
+  right: SpacingTokens.$spacing-12;
+  bottom: SpacingTokens.$spacing-4;
+  display: flex;
+  gap: SpacingTokens.$spacing-12;
+  align-items: center;
+  pointer-events: none;
+}
+
+.DeflectionVolumeCard-legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-4;
+  font-size: 11px;
+  font-family: var(--font-family-sans);
+  color: ColorTokens.$text-weak;
+}
+
+.DeflectionVolumeCard-legendSwatch {
+  width: 12px;
+  height: 10px;
+  border-radius: BorderRadiusTokens.$small;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.DeflectionVolumeCard-legendSwatch--deflected {
+  background: var(--chart-blue-green-fill-6);
+}
+
+.DeflectionVolumeCard-legendSwatch--escalated {
+  background: var(--chart-red-fill-5);
+}

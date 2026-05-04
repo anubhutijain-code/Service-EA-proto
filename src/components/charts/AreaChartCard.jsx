@@ -69,9 +69,11 @@ export default function AreaChartCard({
   showSeeAll = false,
   showMore = false,
   style,
+  actualColor: actualColorProp,
+  referenceColor: referenceColorProp,
 }) {
-  const actualColor = 'var(--chart-2)';
-  const referenceColor = 'var(--chart-neutral)';
+  const actualColor = actualColorProp ?? 'var(--chart-2)';
+  const referenceColor = referenceColorProp ?? 'var(--chart-neutral)';
 
   const formatValue = v => yUnit === 'k' ? formatK(v) : v;
 
