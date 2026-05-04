@@ -240,6 +240,88 @@ function TopicVolumeCard() {
   );
 }
 
+// ─── Period filter button (EA) ──────────────────────────────────────────────────
+
+function PeriodFilterButton({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    function handler(e) {
+      if (open && !ref.current?.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          height: 32, padding: '0 10px',
+          fontFamily: SFT, fontSize: 13, fontWeight: 500,
+          border: 'none', borderRadius: 6, cursor: 'pointer',
+          background: open ? 'var(--background-medium)' : 'var(--background-medium)',
+          color: 'var(--text)',
+          transition: 'all 0.1s',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-bg-hover)'; }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+      >
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+          <path d="M2 4h12M5 8h6M7 12h2" />
+        </svg>
+        {value}
+        <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor" aria-hidden="true" style={{ marginLeft: -2 }}>
+          <path d="M9.09 3.93L6 6.52 2.91 3.93a.75.75 0 10-.97 1.14l3.58 3a.75.75 0 001.0 0l3.57-3a.75.75 0 10-.97-1.14z" />
+        </svg>
+      </button>
+
+      {open && (
+        <div style={{
+          position: 'absolute', top: 'calc(100% + 4px)', left: 0,
+          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
+          zIndex: 50, minWidth: 160, paddingBlock: 4,
+        }}>
+          {OVERVIEW_PERIODS.map(p => {
+            const active = p === value;
+            return (
+              <button
+                key={p}
+                type="button"
+                onMouseDown={e => { e.preventDefault(); onChange(p); setOpen(false); }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6,
+                  width: '100%', textAlign: 'left', padding: '7px 12px',
+                  fontFamily: SFT, fontSize: 13,
+                  color: active ? 'var(--text)' : 'var(--text-weak)',
+                  fontWeight: active ? 500 : 400,
+                  background: active ? 'var(--background-medium)' : 'transparent',
+                  border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
+                  transition: 'background 0.1s',
+                }}
+                onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'var(--background-medium)'; }}
+                onMouseLeave={e => { if (!active) e.currentTarget.style.background = active ? 'var(--background-medium)' : 'transparent'; }}
+              >
+                {active ? (
+                  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M2 6l3 3 5-5" />
+                  </svg>
+                ) : <span style={{ width: 11, flexShrink: 0 }} />}
+                {p}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Queue dropdown ─────────────────────────────────────────────────────────────
 
 function QueueDropdown({ value, onChange }) {
@@ -525,14 +607,14 @@ const KB_INSIGHTS = [
 ];
 
 const KB_CAT_STYLES = {
-  'Content gap': { bg: 'var(--warning-background)', color: 'var(--warning-text)' },
+  'Content gap': { bg: 'var(--warning-background-strong)', color: 'var(--warning-text)' },
   'Action gap':  { bg: 'var(--danger-background)',  color: 'var(--danger-text)'  },
 };
 
 function KBImpactPill({ impact }) {
   const styles = {
     high:   { bg: 'var(--danger-background)',  color: 'var(--danger-text)'  },
-    medium: { bg: 'var(--warning-background)', color: 'var(--warning-text)' },
+    medium: { bg: 'var(--warning-background-strong)', color: 'var(--warning-text)' },
     low:    { bg: 'var(--background-medium)',  color: 'var(--text-weak)'    },
   }[impact] ?? { bg: 'var(--background-medium)', color: 'var(--text-weak)' };
   return (
@@ -1260,44 +1342,32 @@ function DeflectionVolumeCard({ data }) {
   );
 }
 
-function OverviewMVP({ data, total }) {
+function OverviewMVP({ data, total, eaData }) {
 
   const items = [
     {
       id: 'bar',
       layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: <DeflectionVolumeCard data={data.weeklyVolume} />,
+      chart: <DeflectionByCategory eaData={eaData} />,
     },
     {
-      id: 'donut',
+      id: 'resolution',
       layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
       chart: (
-        <DonutChartCard
-          title="Tickets by category"
-          data={data.ticketsByCategory}
-          valueKey="value"
-          nameKey="name"
-          centerLabel={total}
-          centerSublabel="tickets"
+        <BarChartCard
+          title="Avg resolution time by topic"
+          data={eaData.resolutionTime}
+          xKey="topic"
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--selected-background-strong)'  }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--success-background-strong)' }}
+          angledLabels
         />
       ),
     },
     {
-      id: 'area',
+      id: 'backlog',
       layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
-      chart: (
-        <AreaChartCard
-          title="Tickets created vs resolved"
-          data={data.backlogTrend}
-          xKey="month"
-          actualKey="created"
-          actualLabel="Created"
-          referenceKey="resolved"
-          referenceLabel="Resolved"
-          referenceColor="var(--color-success-background-strong)"
-          yAxisLabel="Tickets"
-        />
-      ),
+      chart: <BacklogGrowthCard data={eaData.backlogGrowth} />,
     },
   ];
 
@@ -1407,108 +1477,279 @@ function SlaBrechesCard({ eaData }) {
   );
 }
 
+// ─── EA Backlog Growth card ──────────────────────────────────────────────────
+
+function BacklogGrowthTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  const ai = payload.find(p => p.dataKey === 'aiActioned')?.value ?? 0;
+  const agent = payload.find(p => p.dataKey === 'agentActioned')?.value ?? 0;
+  return (
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+      <div style={{ color: 'var(--text-weak)', marginBottom: 4 }}>{label}</div>
+      {payload.map(p => (
+        <div key={p.dataKey} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ width: 8, height: 8, borderRadius: 2, background: p.color || p.stroke, display: 'inline-block' }} />
+          <span>{p.name}: {p.value}</span>
+        </div>
+      ))}
+      <div style={{ marginTop: 4, color: 'var(--text-weak)', borderTop: '1px solid var(--border)', paddingTop: 4 }}>
+        Total resolved: {ai + agent}
+      </div>
+    </div>
+  );
+}
+
+function BacklogGrowthCard({ data }) {
+  return (
+    <ChartCardShell title="Backlog growth — created vs actioned">
+      <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <ResponsiveContainer width="100%" height={260}>
+            <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="month" tick={TICK} axisLine={false} tickLine={false} />
+              <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
+              <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1 }} />
+              <Area type="monotone" dataKey="created" name="Created" stroke="var(--warning-background-strong)" fill="var(--warning-background-strong)" fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
+              <Area type="monotone" dataKey="aiActioned" name="AI actioned" stroke="var(--selected-background-strong)" fill="var(--selected-background-strong)" fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+              <Area type="monotone" dataKey="agentActioned" name="Agent actioned" stroke="var(--success-background-strong)" fill="var(--success-background-strong)" fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'center', flexShrink: 0, width: 140 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--warning-background-strong)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Created</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--selected-background-strong)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>AI actioned</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--success-background-strong)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Agent actioned</span>
+          </div>
+        </div>
+      </div>
+    </ChartCardShell>
+  );
+}
+
+// ─── EA Agent Workload card ──────────────────────────────────────────────────
+
+const SLA_DANGER_THRESHOLD = 85;
+
+function AgentSparkTooltip({ active, payload, coordinate, agentName, slaHealth, csat, containerRef }) {
+  if (!active || !payload?.length || !containerRef?.current) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+
+  // Calculate position relative to viewport for portal rendering
+  const rect = containerRef.current.getBoundingClientRect();
+  const left = rect.left + (coordinate?.x ?? 0);
+  const top = rect.top - 8; // just above the sparkline container
+
+  return createPortal(
+    <div style={{
+      position: 'fixed', left, top, transform: 'translate(-50%, -100%)',
+      background: 'var(--color-inverse-background-strong)', border: 'none', borderRadius: 6,
+      padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--color-inverse-text)',
+      boxShadow: '0 4px 16px rgba(0,0,0,0.2)', whiteSpace: 'nowrap', zIndex: 9999,
+      pointerEvents: 'none',
+    }}>
+      <div style={{ fontWeight: 500, marginBottom: 4 }}>{agentName}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span>Open: {point.open}</span>
+        <span>Resolved: {point.resolved}</span>
+        <span>SLA health: {slaHealth}%</span>
+        <span>CSAT: {csat}</span>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+function AgentWorkloadRow({ agent, teamAgent }) {
+  const sparkRef = useRef(null);
+  const daily = teamAgent?.daily ?? [];
+  const avgResolved = Math.round((teamAgent?.resolvedThisWeek ?? 20) / 5);
+  const sparkData = daily.map((open, i) => ({
+    i,
+    open,
+    resolved: Math.max(1, avgResolved + (daily[i - 1] != null ? daily[i - 1] - open : 0)),
+  }));
+  const belowThreshold = agent.slaHealth < SLA_DANGER_THRESHOLD;
+  const areaColor = belowThreshold ? 'var(--danger-background-strong)' : agent.color;
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 38 }}>
+      {/* Avatar */}
+      <div style={{
+        width: 26, height: 26, borderRadius: '50%', background: agent.color,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 10, fontWeight: 600, color: '#fff', fontFamily: SFT, flexShrink: 0,
+      }}>
+        {agent.initials}
+      </div>
+      {/* Name */}
+      <div style={{
+        width: 110, flexShrink: 0, fontSize: 13, fontFamily: SFT,
+        color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      }}>
+        {agent.name}
+      </div>
+      {/* Sparkline */}
+      <div ref={sparkRef} style={{ flex: 1, minWidth: 0, height: 32 }}>
+        <ResponsiveContainer width="100%" height={32}>
+          <AreaChart data={sparkData} margin={{ top: 2, right: 0, bottom: 2, left: 0 }}>
+            <XAxis dataKey="i" hide />
+            <YAxis hide domain={[0, 'auto']} />
+            <RechartsTooltip
+              content={<AgentSparkTooltip agentName={agent.name} slaHealth={agent.slaHealth} csat={teamAgent?.csat ?? '–'} containerRef={sparkRef} />}
+              cursor={{ stroke: 'var(--border)', strokeWidth: 1 }}
+              isAnimationActive={false}
+            />
+            <Area type="monotone" dataKey="open" stroke={areaColor} fill={areaColor} fillOpacity={0.2} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      {/* SLA badge */}
+      <div style={{
+        flexShrink: 0, minWidth: 44, textAlign: 'right',
+        fontSize: 12, fontWeight: 600, fontFamily: SFT,
+        padding: '2px 8px', borderRadius: 4,
+        background: belowThreshold ? 'var(--danger-background)' : 'var(--success-background)',
+        color: belowThreshold ? 'var(--danger-text)' : 'var(--success-text)',
+      }}>
+        {agent.slaHealth}%
+      </div>
+    </div>
+  );
+}
+
+function AgentWorkloadCard({ eaData }) {
+  return (
+    <ChartCardShell title="Agent workload & SLA health">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {eaData.agentSlaHealth.map(agent => (
+          <AgentWorkloadRow key={agent.name} agent={agent} teamAgent={TEAM_DATA.agents.find(a => a.name === agent.name)} />
+        ))}
+      </div>
+    </ChartCardShell>
+  );
+}
+
 // ─── EA Overview ──────────────────────────────────────────────────────────────
 
-function OverviewEA({ data, total, eaData }) {
-  const totalOutcome = eaData.deflectedVsEscalated.reduce((s, d) => s + d.value, 0);
+function DeflectionByCategory({ eaData }) {
+  return (
+    <ChartCardShell title="Ticket volume by topic">
+      <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={eaData.deflectionByCategory} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="category" tick={{ ...TICK, fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" height={48} />
+              <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
+              <RechartsTooltip content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null;
+                const deflected = payload.find(p => p.dataKey === 'deflected')?.value ?? 0;
+                const escalated = payload.find(p => p.dataKey === 'escalated')?.value ?? 0;
+                const open = payload.find(p => p.dataKey === 'open')?.value ?? 0;
+                const total = deflected + escalated + open;
+                return (
+                  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+                    <div style={{ color: 'var(--text-weak)', marginBottom: 4 }}>{label} — {total} total</div>
+                    {payload.map(p => (
+                      <div key={p.dataKey} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 2, background: p.color, display: 'inline-block' }} />
+                        <span>{p.name}: {p.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
+              <Bar dataKey="deflected" name="AI deflected" fill="var(--selected-background-strong)" stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="escalated" name="Escalated to agent" fill="var(--danger-background-strong)" stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="open" name="Open" fill="var(--warning-background-strong)" stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'center', flexShrink: 0, width: 160 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--selected-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>AI deflected</div>
+              <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Resolved without agent</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--danger-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Escalated to agent</div>
+              <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Required human help</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--warning-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Open</div>
+              <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Unresolved tickets</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ChartCardShell>
+  );
+}
 
+function OverviewEA({ data, total, eaData }) {
   const items = [
     {
-      id: 'ea-volume',
+      id: 'ea-deflection',
       layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: (
-        <BarChartCard
-          title="Tickets by day — deflected vs resolved"
-          data={data.weeklyVolume}
-          xKey="day"
-          seriesA={{ key: 'Resolved',  label: 'Resolved',  sublabel: 'Count, by day', color: 'var(--chart-2)' }}
-          seriesB={{ key: 'Deflected', label: 'Deflected', sublabel: 'Count, by day', color: 'var(--chart-5)' }}
-        />
-      ),
+      chart: <DeflectionByCategory eaData={eaData} />,
     },
     {
-      id: 'ea-outcome',
+      id: 'ea-resolution',
       layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
       chart: (
-        <DonutChartCard
-          title="Deflected vs escalated"
-          data={eaData.deflectedVsEscalated}
-          valueKey="value"
-          nameKey="name"
-          centerLabel={totalOutcome}
-          centerSublabel="tickets"
+        <BarChartCard
+          title="Avg resolution time by topic"
+          data={eaData.resolutionTime}
+          xKey="topic"
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--selected-background-strong)'  }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--success-background-strong)' }}
+          angledLabels
         />
       ),
     },
     {
       id: 'ea-backlog',
-      layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
-      chart: (
-        <AreaChartCard
-          title="Backlog growth — created vs resolved"
-          data={eaData.backlogGrowth}
-          xKey="month"
-          actualKey="created"
-          actualLabel="Created"
-          actualColor="var(--warning-background-strong)"
-          actualStrokeDasharray="4 3"
-          actualFillOpacity={0.06}
-          referenceKey="resolved"
-          referenceLabel="Resolved"
-          referenceColor="var(--selected-background-strong)"
-          referenceFillOpacity={0.35}
-          referenceStrokeWidth={2}
-          referenceStrokeDasharray=""
-        />
-      ),
+      layout: { x: 0, y: 16, w: 12, h: 8, minH: 5 },
+      chart: <BacklogGrowthCard data={eaData.backlogGrowth} />,
     },
     {
-      id: 'ea-csat',
-      layout: { x: 0, y: 16, w: 6, h: 8, minH: 5 },
-      chart: (
-        <AreaChartCard
-          title="CSAT trend"
-          data={eaData.csatTrend}
-          xKey="week"
-          actualKey="score"
-          actualLabel="Team CSAT"
-          referenceKey="teamAvg"
-          referenceLabel="Baseline"
-          height={220}
-        />
-      ),
+      id: 'ea-intake',
+      layout: { x: 0, y: 8, w: 6, h: 8, minH: 5 },
+      chart: (() => {
+        const intakeTotal = eaData.intakeChannels.reduce((s, d) => s + d.value, 0);
+        return (
+          <DonutChartCard
+            title="Ticket intake by channel"
+            data={eaData.intakeChannels}
+            valueKey="value"
+            nameKey="name"
+            centerLabel={intakeTotal}
+            centerSublabel="tickets"
+          />
+        );
+      })(),
     },
     {
-      id: 'ea-resolution',
-      layout: { x: 6, y: 16, w: 6, h: 8, minH: 5 },
-      chart: (
-        <BarChartCard
-          title="Resolution time — AI deflected vs agent handled"
-          data={eaData.resolutionTime}
-          xKey="week"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--success-background-strong)'  }}
-          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--selected-background-strong)' }}
-        />
-      ),
-    },
-    {
-      id: 'ea-category',
-      layout: { x: 0, y: 24, w: 6, h: 8, minH: 5 },
-      chart: (
-        <DonutChartCard
-          title="Tickets by category"
-          data={data.ticketsByCategory}
-          valueKey="value"
-          nameKey="name"
-          centerLabel={total}
-          centerSublabel="tickets"
-        />
-      ),
-    },
-    {
-      id: 'ea-sla',
-      layout: { x: 6, y: 24, w: 6, h: 8, minH: 5 },
-      chart: <SlaBrechesCard eaData={eaData} />,
+      id: 'ea-agent-workload',
+      layout: { x: 6, y: 8, w: 6, h: 8, minH: 5 },
+      chart: <AgentWorkloadCard eaData={eaData} />,
     },
   ];
 
@@ -1532,9 +1773,9 @@ const OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
-  const [queueId, setQueueId] = useState('all');
+  const [queueId, setQueueId] = useState(version === 'mvp' ? 'it' : 'all');
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [timePeriod, setTimePeriod] = useState('This month');
+  const [timePeriod, setTimePeriod] = useState(version === 'ea' ? 'Last 3 months' : 'This month');
 
   const data = DASHBOARD_DATA[queueId][timePeriod];
   const eaData = EA_OVERVIEW_DATA[timePeriod];
@@ -1549,7 +1790,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
           <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
             {hideTabs ? 'Team workload' : 'Dashboard'}
           </h1>
-          {!hideTabs && version !== 'mvp' && (
+          {!hideTabs && version === 'vision' && (
             <QueueDropdown value={queueId} onChange={setQueueId} />
           )}
         </div>
@@ -1557,27 +1798,8 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         {/* ── Tab bar (hidden in workload mode) ───────────────────────────── */}
         {!hideTabs && (
         <div style={{ display: 'flex', borderBottom: '1px solid var(--border)' }}>
-          {version === 'mvp'
-            ? QUEUE_OPTIONS.map((q, i) => (
-                <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.color = 'var(--text)';
-                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'inset var(--color-border-active) 0 -2px';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.color = q.id === queueId ? 'var(--text)' : 'var(--text-weak)';
-                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'none';
-                  }}
-                  style={{
-                    paddingBottom: 10, marginLeft: i > 0 ? 24 : 0,
-                    fontSize: 13, fontFamily: SFT, fontWeight: 500,
-                    color: queueId === q.id ? 'var(--text)' : 'var(--text-weak)',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    boxShadow: queueId === q.id ? 'inset var(--color-border-active) 0 -2px' : 'none',
-                    transition: 'color 0.2s, box-shadow 0.2s',
-                  }}>{q.label}</button>
-              ))
-            : DASH_TABS_FULL.map((tab, i) => (
+          {version === 'vision'
+            ? DASH_TABS_FULL.map((tab, i) => (
                 <button key={tab} type="button" onClick={() => setActiveTab(tab)}
                   onMouseEnter={e => {
                     e.currentTarget.style.color = 'var(--text)';
@@ -1596,12 +1818,31 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
                     transition: 'color 0.2s, box-shadow 0.2s',
                   }}>{tab}</button>
               ))
+            : (version === 'mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
+                <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.color = 'var(--text)';
+                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'inset var(--color-border-active) 0 -2px';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.color = q.id === queueId ? 'var(--text)' : 'var(--text-weak)';
+                    if (q.id !== queueId) e.currentTarget.style.boxShadow = 'none';
+                  }}
+                  style={{
+                    paddingBottom: 10, marginLeft: i > 0 ? 24 : 0,
+                    fontSize: 13, fontFamily: SFT, fontWeight: 500,
+                    color: queueId === q.id ? 'var(--text)' : 'var(--text-weak)',
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    boxShadow: queueId === q.id ? 'inset var(--color-border-active) 0 -2px' : 'none',
+                    transition: 'color 0.2s, box-shadow 0.2s',
+                  }}>{q.label}</button>
+              ))
           }
         </div>
         )}
 
         {/* ── Period toggle — Overview tab only ────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && (
+        {!hideTabs && activeTab === 'Overview' && version !== 'ea' && (
           <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
             <div style={{ display: 'flex', background: 'var(--background-medium)', borderRadius: 8, padding: 3, gap: 2 }}>
               {OVERVIEW_PERIODS.map(p => (
@@ -1617,10 +1858,16 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
             </div>
           </div>
         )}
+        {/* ── EA period filter button ────────────────────────────────────── */}
+        {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
+          <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
+            <PeriodFilterButton value={timePeriod} onChange={setTimePeriod} />
+          </div>
+        )}
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
         {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
-          <OverviewMVP data={data} total={total} />
+          <OverviewMVP data={data} total={total} eaData={eaData} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
           <OverviewEA data={data} total={total} eaData={eaData} />
@@ -1666,7 +1913,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         )}
 
         {/* ── Team Tab ──────────────────────────────────────────────────────── */}
-        {(hideTabs || activeTab === 'Team') && <TeamTab />}
+        {(hideTabs || (activeTab === 'Team' && version === 'vision')) && <TeamTab />}
 
 
       </div>

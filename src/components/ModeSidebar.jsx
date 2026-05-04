@@ -430,7 +430,7 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
             {(() => {
               const activeRole = ROLES.find(r => r.id === role) || ROLES[0];
               const emailMap = {
-                admin2: 'anubhutijain@asana.com',
+                admin2: 'hanyugong@asana.com',
                 admin:  'priyasharma@asana.com',
                 agent:  'marcuslee@asana.com',
                 agent3: 'jordankim@asana.com',
