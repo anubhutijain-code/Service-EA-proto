@@ -1342,44 +1342,32 @@ function DeflectionVolumeCard({ data }) {
   );
 }
 
-function OverviewMVP({ data, total }) {
+function OverviewMVP({ data, total, eaData }) {
 
   const items = [
     {
       id: 'bar',
       layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: <DeflectionVolumeCard data={data.weeklyVolume} />,
+      chart: <DeflectionByCategory eaData={eaData} />,
     },
     {
-      id: 'donut',
+      id: 'resolution',
       layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
       chart: (
-        <DonutChartCard
-          title="Tickets by category"
-          data={data.ticketsByCategory}
-          valueKey="value"
-          nameKey="name"
-          centerLabel={total}
-          centerSublabel="tickets"
+        <BarChartCard
+          title="Avg resolution time by topic"
+          data={eaData.resolutionTime}
+          xKey="topic"
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--selected-background-strong)'  }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--success-background-strong)' }}
+          angledLabels
         />
       ),
     },
     {
-      id: 'area',
+      id: 'backlog',
       layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
-      chart: (
-        <AreaChartCard
-          title="Tickets created vs resolved"
-          data={data.backlogTrend}
-          xKey="month"
-          actualKey="created"
-          actualLabel="Created"
-          referenceKey="resolved"
-          referenceLabel="Resolved"
-          referenceColor="var(--color-success-background-strong)"
-          yAxisLabel="Tickets"
-        />
-      ),
+      chart: <BacklogGrowthCard data={eaData.backlogGrowth} />,
     },
   ];
 
@@ -1785,7 +1773,7 @@ const OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
-  const [queueId, setQueueId] = useState('all');
+  const [queueId, setQueueId] = useState(version === 'mvp' ? 'it' : 'all');
   const [activeTab, setActiveTab] = useState(initialTab);
   const [timePeriod, setTimePeriod] = useState(version === 'ea' ? 'Last 3 months' : 'This month');
 
@@ -1830,7 +1818,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
                     transition: 'color 0.2s, box-shadow 0.2s',
                   }}>{tab}</button>
               ))
-            : QUEUE_OPTIONS.map((q, i) => (
+            : (version === 'mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
                 <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
                   onMouseEnter={e => {
                     e.currentTarget.style.color = 'var(--text)';
@@ -1879,7 +1867,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
         {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
-          <OverviewMVP data={data} total={total} />
+          <OverviewMVP data={data} total={total} eaData={eaData} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
           <OverviewEA data={data} total={total} eaData={eaData} />
