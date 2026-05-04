@@ -71,6 +71,7 @@ export default function BarChartCard({
   filterCount,
   showSeeAll = false,
   showMore = false,
+  angledLabels = false,
   style,
 }) {
   const colorA = seriesA.color ?? 'var(--selected-background-strong)';
@@ -87,9 +88,9 @@ export default function BarChartCard({
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={height}>
-            <BarChart data={data} margin={{ top: 20, right: 8, bottom: 8, left: -16 }} barGap={6}>
+            <BarChart data={data} margin={{ top: 20, right: 8, bottom: angledLabels ? 0 : 8, left: -16 }} barGap={6}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey={xKey} tick={TICK} axisLine={false} tickLine={false} />
+              <XAxis dataKey={xKey} tick={angledLabels ? { ...TICK, fontSize: 10 } : TICK} axisLine={false} tickLine={false} {...(angledLabels ? { interval: 0, angle: -25, textAnchor: 'end', height: 48 } : {})} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
               <Bar dataKey={seriesA.key} name={seriesA.label} fill={colorA} radius={[3, 3, 0, 0]} maxBarSize={48}>

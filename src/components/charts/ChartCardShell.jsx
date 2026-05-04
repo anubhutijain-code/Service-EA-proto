@@ -61,11 +61,11 @@ export default function ChartCardShell({
       background: 'var(--surface)',
       border: '1px solid var(--border)',
       borderRadius: 10,
-      padding: '20px 24px',
+      padding: '20px 24px 24px',
       boxShadow: 'var(--elevation-sm)',
       display: 'flex',
       flexDirection: 'column',
-      gap: 16,
+      gap: 24,
       height: '100%',
       boxSizing: 'border-box',
       ...style,
@@ -79,7 +79,7 @@ export default function ChartCardShell({
         }}>{title}</p>
       )}
 
-      <div style={{ flex: 1, minHeight: 0, ...bodyStyle }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', ...bodyStyle }}>
         {children}
       </div>
 
