@@ -28,6 +28,7 @@ import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
 import ArticleDetailView from './components/ArticleDetailView';
 import { VersionProvider, useVersion } from './contexts/VersionContext';
+import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
 import VersionToggle from './components/VersionToggle';
 import TestPageView from './components/TestPageView';
 import AdminSettingsView from './components/AdminSettingsView';
@@ -152,7 +153,7 @@ function SettingsRouteWrapper() {
 // ── Version gate for /settings ────────────────────────────────────────────────
 function SettingsIndexWrapper() {
   const { version } = useVersion();
-  return (version === 'mvp' || version === 'ea')
+  return (version === 'ea-mvp' || version === 'ea-ideal')
     ? <AdminSettingsView />
     : <SettingsLandingPage />;
 }
@@ -325,6 +326,7 @@ export default function AsanaService() {
 
   return (
     <VersionProvider>
+    <FeatureFlagProvider>
     {/* Fixed root — truly viewport-locked, no flex-chain height dependencies */}
     <div className="fixed inset-0 overflow-hidden" style={{ background: 'var(--surface)' }}>
 
@@ -547,6 +549,7 @@ export default function AsanaService() {
       <VersionToggle />
 
     </div>
+    </FeatureFlagProvider>
     </VersionProvider>
   );
 }

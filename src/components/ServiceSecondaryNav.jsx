@@ -1,8 +1,9 @@
 // ─── ServiceSecondaryNav ──────────────────────────────────────────────────────
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import NavResizeHandle from './NavResizeHandle';
 import { useVersion } from '../contexts/VersionContext';
+import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 
 // ── Icons (from Asana icon library) ───────────────────────────────────────────
 
@@ -428,6 +429,91 @@ function Admin2NavContent({ activeItem, onSelect }) {
   );
 }
 
+// ── FeatureFlagFlyout ─────────────────────────────────────────────────────────
+
+function FeatureFlagFlyout({ bulkCreation, setBulkCreation }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onClick(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [open]);
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-1.5 w-full px-2 py-1
+                   text-[12px] font-medium text-[var(--color-text-disabled)]
+                   hover:text-[var(--color-text-weak)] transition-colors duration-150 cursor-pointer
+                   border-0 bg-transparent"
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 1v2M8 13v2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M1 8h2M13 8h2M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/>
+          <circle cx="8" cy="8" r="3"/>
+        </svg>
+        Feature flags
+      </button>
+
+      {open && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '100%',
+            left: 8,
+            marginBottom: 6,
+            minWidth: 180,
+            background: 'var(--color-surface)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 8,
+            boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+            padding: '8px 0',
+            zIndex: 100,
+          }}
+        >
+          <div style={{
+            padding: '4px 12px 8px',
+            fontSize: 11,
+            fontWeight: 600,
+            color: 'var(--color-text-disabled)',
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+          }}>
+            Feature flags
+          </div>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--color-text)',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-background-medium)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <input
+              type="checkbox"
+              checked={bulkCreation}
+              onChange={e => setBulkCreation(e.target.checked)}
+              style={{ accentColor: 'var(--color-icon)', width: 14, height: 14 }}
+            />
+            Bulk-creation
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── ServiceSecondaryNav ────────────────────────────────────────────────────────
 
 const MIN_WIDTH = 182;
@@ -435,6 +521,7 @@ const MAX_WIDTH = 260;
 
 export default function ServiceSecondaryNav({ activeItem, onSelect, role, width = MIN_WIDTH, onResize }) {
   const sharedProps = { activeItem, onSelect };
+  const { bulkCreation, setBulkCreation } = useFeatureFlags();
 
   return (
     <aside
@@ -473,16 +560,7 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
             Create queue
           </button>
         )}
-        <button
-          type="button"
-          className="flex items-center gap-1.5 w-full px-2 py-1
-                     text-[12px] font-medium text-[var(--color-text-disabled)]
-                     hover:text-[var(--color-text-weak)] transition-colors duration-150 cursor-pointer
-                     border-0 bg-transparent"
-        >
-          <MegaphoneIcon />
-          Give feedback
-        </button>
+        <FeatureFlagFlyout bulkCreation={bulkCreation} setBulkCreation={setBulkCreation} />
       </div>
 
       {onResize && (

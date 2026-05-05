@@ -1,7 +1,7 @@
 import { useVersion } from '../contexts/VersionContext';
 
-const VERSIONS = ['mvp', 'ea', 'vision'];
-const LABELS = { mvp: 'MVP', ea: 'EA', vision: 'Vision' };
+const VERSIONS = ['ea-mvp', 'ea-ideal', 'vision'];
+const LABELS = { 'ea-mvp': 'EA-MVP', 'ea-ideal': 'EA-Ideal', vision: 'Vision' };
 
 export default function VersionToggle() {
   const { version, setVersion } = useVersion();
