@@ -57,13 +57,15 @@ const total  = data.ticketsByCategory.reduce((s, d) => s + d.value, 0);
 
 | Version | Style | Default |
 |---|---|---|
-| MVP | Pill toggle (segmented control) | This month |
+| MVP | **Hidden** (no toggle) | This month (hardcoded) |
 | EA | Filter button with flyout menu (`PeriodFilterButton`) | Last 3 months |
 | Vision | Pill toggle (segmented control) | This month |
 
 ```
 OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months']
 ```
+
+Condition: `version === 'vision'` shows pill toggle; `version === 'ea'` shows filter button.
 
 ---
 
@@ -76,29 +78,51 @@ OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months']
 {!hideTabs && activeTab === 'Overview' && version === 'vision' && <> ... </>}
 ```
 
-### OverviewMVP — 3 draggable charts
+---
 
-`OverviewMVP({ data, total, eaData })` — shares chart components with EA.
+## OverviewMVP
 
-| id | Chart | Component | Data source | Layout |
+`OverviewMVP({ data, total, eaData })`
+
+### KPI strip
+4 cards in a `repeat(4, 1fr)` grid with `marginTop: 24` and `marginBottom: 24`.
+Filtered from `data.kpis` by label: **Total Tickets**, **SLA Compliance**, **Resolved by AI**, **MTTA**.
+(MTTR is excluded; `data.kpis` still contains all 5.)
+
+### Chart grid — 5 draggable cards (4-col grid, `cols=4`)
+
+| id | Chart | Component | Data source | Layout (4-col) |
 |---|---|---|---|---|
-| `bar` | Ticket volume by topic | `DeflectionByCategory` | `eaData.deflectionByCategory` | x:0 w:6 |
-| `resolution` | Avg resolution time by topic | `BarChartCard` | `eaData.resolutionTime` | x:6 w:6 |
-| `backlog` | Backlog growth — created vs actioned | `BacklogGrowthCard` | `eaData.backlogGrowth` | x:0 w:12 |
+| `mvp-deflection` | Resolved vs. escalated by topics | `DeflectionByCategory` (blueScale) | `eaData.deflectionByCategory` | x:0 w:2 |
+| `mvp-agent-table` | Agent workload & SLA health | `AgentWorkloadTableCard` | `eaData.agentSlaHealth` + `TEAM_DATA` | x:2 w:2 |
+| `mvp-channel-intake` | Ticket intake vs. resolved by channel | `ChannelIntakeResolvedCard` | `eaData.channelIntakeResolved` | x:0 w:2 |
+| `mvp-sla-priority` | SLA compliance by priority | `SlaPriorityCard` | `eaData.slaByPriority` | x:2 w:2 |
+| `mvp-backlog` | Backlog growth — created vs actioned | `BacklogGrowthCard` (blueScale) | `eaData.backlogGrowth` | x:0 w:4 |
 
-### OverviewEA — 5 draggable charts
+---
+
+## OverviewEA
 
 `OverviewEA({ data, total, eaData })`
 
-| id | Chart | Component | Data source | Layout |
-|---|---|---|---|---|
-| `ea-deflection` | Ticket volume by topic | `DeflectionByCategory` | `eaData.deflectionByCategory` | x:0 w:6 |
-| `ea-resolution` | Avg resolution time by topic | `BarChartCard` | `eaData.resolutionTime` | x:6 w:6 |
-| `ea-intake` | Ticket intake by channel | `DonutChartCard` | `eaData.intakeChannels` | x:0 w:6 |
-| `ea-agent-workload` | Agent workload & SLA health | `AgentWorkloadCard` | `eaData.agentSlaHealth` + `TEAM_DATA` | x:6 w:6 |
-| `ea-backlog` | Backlog growth — created vs actioned | `BacklogGrowthCard` | `eaData.backlogGrowth` | x:0 w:12 |
+### KPI strip
+5 cards `repeat(5, 1fr)`, all from `data.kpis`.
 
-### Vision — bespoke non-draggable layout
+### Chart grid — 5 draggable cards (4-col grid, `cols=4`)
+
+| id | Chart | Component | Data source | Layout (4-col) |
+|---|---|---|---|---|
+| `ea-deflection` | Resolved vs. escalated by topics | `DeflectionByCategory` (blueScale) | `eaData.deflectionByCategory` | x:0 w:2 |
+| `ea-resolution` | Avg resolution time by topic | `BarChartCard` | `eaData.resolutionTime` | x:2 w:2 |
+| `ea-intake` | Ticket intake by channel | `DonutChartCard` | `eaData.intakeChannels` (recolored) | x:0 w:2 |
+| `ea-agent-workload` | Agent workload & SLA health | `AgentWorkloadCard` | `eaData.agentSlaHealth` + `TEAM_DATA` | x:2 w:2 |
+| `ea-backlog` | Backlog growth — created vs actioned | `BacklogGrowthCard` (blueScale) | `eaData.backlogGrowth` | x:0 w:4 |
+
+**Intake donut colors**: `intakeChannels` sorted descending by value, colors overridden to `--color-chart-blue-green-fill-1/4/7`.
+
+---
+
+## Vision — bespoke non-draggable layout
 
 | Row | Content |
 |---|---|
@@ -110,59 +134,82 @@ OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months']
 
 ---
 
-## Custom EA/MVP chart components (in DashboardView.jsx)
+## Custom chart components (in DashboardView.jsx)
 
-### `DeflectionByCategory({ eaData })`
-Vertical stacked bar chart — 8 ticket topics on X axis (angled -25°), ticket count on Y axis.
-Three stacked segments per bar:
-- **AI deflected** — `var(--selected-background-strong)` (blue)
-- **Escalated to agent** — `var(--danger-background-strong)` (red)
-- **Open** — `var(--warning-background-strong)` (amber)
+### `DeflectionByCategory({ eaData, blueScale = false })`
+Vertical stacked bar chart — 8 ticket topics on X axis (angled -25°).
+Three stacked segments:
+- **Resolved by AI** (`deflected` dataKey) — hot-pink-1 (blueScale) or `--selected-background-strong`
+- **Escalated** (`escalated` dataKey) — blue-green-4 (blueScale) or `--danger-background-strong`
+- **Unresolved** (`open` dataKey) — blue-green-7 (blueScale) or `--warning-background-strong`
 
-Data: `eaData.deflectionByCategory` — `[{ category, deflected, escalated, open }]` (8 items)
-Legend on right side with sublabels.
+Card title: "Resolved vs. escalated by topics". Legend on right with sublabels.
 
-### `BacklogGrowthCard({ data })`
-Stacked area chart showing ticket throughput over time.
-Three series:
-- **Created** — `var(--warning-background-strong)` (dashed amber line, 6% fill)
-- **AI actioned** — `var(--selected-background-strong)` (blue stacked area, 35% fill)
-- **Agent actioned** — `var(--success-background-strong)` (green stacked area, 35% fill)
+### `BacklogGrowthCard({ data, blueScale = false })`
+Stacked area chart. Three series:
+- **Created** — blue-green-7 dashed line (blueScale) or `--warning-background-strong`
+- **AI actioned** — hot-pink-1 stacked area (blueScale) or `--selected-background-strong`
+- **Agent actioned** — blue-green-4 stacked area (blueScale) or `--success-background-strong`
 
-AI actioned + Agent actioned stack together (`stackId="resolved"`).
-Tooltip shows all 3 values plus "Total resolved" sum.
-Data: `eaData.backlogGrowth` — `[{ month, created, aiActioned, agentActioned }]`
-Legend on right side with square swatches.
+### `AgentWorkloadCard({ eaData })` (EA only — sparklines)
+6 agent rows: avatar, name, sparkline, SLA badge. Danger threshold: `SLA_DANGER_THRESHOLD = 85`.
+Tooltip via `createPortal`.
 
-### `AgentWorkloadCard({ eaData })` + `AgentWorkloadRow({ agent, teamAgent })`
-Compact card with 6 agent rows. Each row:
-- Avatar circle (26px, agent color, white initials)
-- Agent name (13px, 110px truncated)
-- Sparkline area chart (32px tall, no axes) from `TEAM_DATA.agents[].daily`
-- SLA % badge — green pill for healthy, red pill for < `SLA_DANGER_THRESHOLD` (85)
+### `AgentWorkloadTableCard({ eaData })` (MVP only — table)
+4-column table inside `ChartCardShell`:
+- **Name** (avatar 28px + text, flex-fill)
+- **Assigned** (120px, centered) — `TEAM_DATA.agents[n].daily[TEAM_DATA.todayIndex]`
+- **Resolved** (120px, centered) — `TEAM_DATA.agents[n].resolvedThisWeek`
+- **SLA** (120px, centered) — color-coded badge: ≥90% green, 70–89% amber, <70% red
 
-Agents below threshold get danger-colored sparkline + red badge.
-Tooltip renders via `createPortal` to `document.body` to escape `overflow: hidden` on the grid slot. Shows: agent name, open count, resolved count, SLA health %, CSAT.
+### `ChannelIntakeResolvedCard({ eaData })` (MVP only)
+Grouped `BarChartCard`:
+- **Intake** — `--color-chart-blue-green-fill-7`
+- **Resolved by AI** — `--color-chart-hot-pink-fill-1`
 
-Data join: iterates `eaData.agentSlaHealth` (sorted by SLA desc), looks up `TEAM_DATA.agents` by name for daily array.
+Data: `eaData.channelIntakeResolved` — `[{ channel, intake, resolved }]` (3 items: Portal, Email, Slack)
 
-### `PeriodFilterButton({ value, onChange })`
-EA-only filter button replacing the pill toggle. Shows filter icon + selected period + chevron.
-Clicking opens a flyout menu with checkmark on active option. Options from `OVERVIEW_PERIODS`.
+### `SlaPriorityCard({ eaData })` (MVP only)
+Horizontal `BarChart` (layout="vertical"), 4 priority bars.
+Each bar uses blue-green fill scale by index: `--color-chart-blue-green-fill-{i*2+1}` → fill-1/3/5/7 for P1–P4.
+`LabelList` shows `%` value to the right of each bar.
+Data: `eaData.slaByPriority` — `[{ priority, compliance }]` (P1 Critical → P4 Low)
 
-### `SlaBrechesCard({ eaData })` (currently hidden in EA)
-Bar chart with `ReferenceArea` highlights for breach weeks. Not currently used in any visible layout but still defined.
+### `PeriodFilterButton({ value, onChange })` (EA only)
+Filter button with flyout menu. Options from `OVERVIEW_PERIODS`.
 
 ---
 
-## Team tab — Vision only
+## Draggable chart grid
 
-`TeamTab()` — only rendered for Vision version.
+`DraggableChartGrid({ items })` wraps `react-grid-layout` (from `react-grid-layout/legacy`).
+Each item: `{ id, layout: { x, y, w, h, minH, minW }, chart: <JSX> }`.
 
-- `AgentDropdown` toggles between aggregate (All Agents) and per-agent mode.
-- KPI strip: 4 cards — switches between aggregate and per-agent values.
-- Horizontally scrollable workload timeline: `AreaChart` per agent, danger highlight above capacity (`WL_THRESHOLD = 34`), portal tooltip on hover.
-- Data: `TEAM_DATA` from `src/data/dashboard.js` (not period-keyed).
+**4-column grid** (`cols=4`), `rowHeight=34`, `margin=[24,16]`, `compactType="vertical"`.
+
+Column snap points:
+| w | Visual width |
+|---|---|
+| 1 | 25% |
+| 2 | 50% |
+| 3 | 75% |
+| 4 | 100% |
+
+Each grid slot has `overflow: hidden` — tooltips that escape must use `createPortal`.
+
+---
+
+## Color language
+
+| Meaning | Token |
+|---|---|
+| AI resolved / AI actioned | `--color-chart-hot-pink-fill-1` |
+| Escalated / agent actioned | `--color-chart-blue-green-fill-4` |
+| Open / unresolved / created (dashed) | `--color-chart-blue-green-fill-7` |
+| Agent handled (resolution time) | `--color-chart-blue-green-fill-1` |
+| Intake (channel chart) | `--color-chart-blue-green-fill-7` |
+| SLA priority bars (P1→P4) | `--color-chart-blue-green-fill-1/3/5/7` |
+| Intake donut (by volume, largest→smallest) | `--color-chart-blue-green-fill-1/4/7` |
 
 ---
 
@@ -173,12 +220,12 @@ Bar chart with `ReferenceArea` highlights for breach weeks. Not currently used i
 **Queue keys**: `'all'` | `'it'` | `'hr'`
 **Period keys**: `'This week'` | `'This month'` | `'Last 3 months'`
 
-Each `[queueId][timePeriod]` object:
-
+Each object:
 ```js
 {
   kpis: [{ label, value, trend, trendGood, spark[], description }],  // 5 items
-  ticketsByCategory: [{ name, value, color }],   // 3 items (all/hr) or 4 (it)
+  // KPI labels: 'SLA Compliance', 'Total Tickets', 'Resolved by AI', 'MTTR', 'MTTA'
+  ticketsByCategory: [{ name, value, color }],
   backlogTrend: [{ month, count, created, resolved }],
   weeklyVolume: [{ day, Deflected, Resolved }],
   automationCoverage: { total, aiResolved, ruleBased },
@@ -187,29 +234,24 @@ Each `[queueId][timePeriod]` object:
 
 ### `EA_OVERVIEW_DATA` — `[timePeriod]`
 
-**Period keys**: `'This week'` | `'This month'` | `'Last 3 months'`
-
 Each period object:
-
 ```js
 {
-  resolutionTime:        [{ topic, aiDeflected, agentHandled }],     // 8 items (by topic)
-  intakeChannels:        [{ name, value, color }],                   // 3 items: Portal / Email / Slack
+  resolutionTime:        [{ topic, aiDeflected, agentHandled }],      // 8 topics
+  intakeChannels:        [{ name, value, color }],                    // Portal / Email / Slack
   teamWorkloadBySla:     [{ week, resolved, breaches }],
-  slaBreachWeeks:        string[],                                   // [] for This week
-  deflectedVsEscalated:  [{ name, value, color }],                  // 3 items (legacy, kept in data)
-  deflectionByCategory:  [{ category, deflected, escalated, open }], // 8 items (by topic)
-  agentSlaHealth:        [{ name, initials, color, slaHealth }],     // 6 agents, sorted by SLA desc
+  slaBreachWeeks:        string[],
+  deflectedVsEscalated:  [{ name, value, color }],                   // legacy, kept in data
+  deflectionByCategory:  [{ category, deflected, escalated, open }], // 8 topics
+  agentSlaHealth:        [{ name, initials, color, slaHealth }],      // 6 agents, sorted SLA desc
   csatTrend:             [{ week, score, teamAvg }],
   backlogGrowth:         [{ month, created, aiActioned, agentActioned }],
+  channelIntakeResolved: [{ channel, intake, resolved }],             // 3 channels (MVP charts)
+  slaByPriority:         [{ priority, compliance }],                  // 4 priorities P1–P4 (MVP charts)
 }
 ```
 
-**8 ticket topics** (shared between `deflectionByCategory` and `resolutionTime`):
-Access & Auth, Hardware, Network, Software, Onboarding, Email & Comms, Printing, Other
-
 ### `TEAM_DATA` (period-agnostic)
-
 ```js
 {
   todayIndex: 32,
@@ -232,68 +274,24 @@ Access & Auth, Hardware, Network, Software, Onboarding, Email & Comms, Printing,
 | `KB_PERFORMANCE` | Vision cards | `{ deflectionRate, articlesPublished, searchHitRate, topArticles[] }` |
 | `QUEUE_OPTIONS` | Tab bar, `QueueDropdown` | `[{ id, label }]` — all / it / hr |
 
-### Color constants (used in chart data)
-
-```js
-const BLUE   = '#4273D1'; // --selected-background-strong
-const GREEN  = '#5DA182'; // --success-background-strong
-const AMBER  = '#ECBD85'; // --warning-background-strong
-const ROSE   = '#D43D5D'; // --danger-background-strong
-const PURPLE = '#7C5EA8'; // muted purple (no token)
-```
-
-### Color usage in charts
-
-| Meaning | Token / value |
-|---|---|
-| AI deflected / AI actioned | `var(--selected-background-strong)` (blue) |
-| Escalated to agent | `var(--danger-background-strong)` (red) |
-| Open / unresolved | `var(--warning-background-strong)` (amber) |
-| Agent handled / actioned | `var(--success-background-strong)` (green) |
-| Created (line) | `var(--warning-background-strong)` (amber, dashed) |
-
----
-
-## Chart card shell
-
-`ChartCardShell` (`src/components/charts/ChartCardShell.jsx`) wraps all chart cards:
-- Padding: `20px 24px 24px` (24px bottom)
-- Gap between title and body: `24px`
-- Body: `flex-direction: column; justify-content: flex-end` (anchors chart to bottom)
-- Optional: `filterCount`, `showSeeAll`, `showMore` footer elements
-
----
-
-## Draggable chart grid
-
-`DraggableChartGrid({ items })` wraps `react-grid-layout` (imported from `react-grid-layout/legacy`).
-Each item: `{ id, layout: { x, y, w, h, minH }, chart: <JSX> }`.
-12-column grid, `rowHeight: 34`, `compactType: "vertical"`.
-Each grid slot has `overflow: hidden` — tooltips that need to escape must use `createPortal`.
-
 ---
 
 ## How to extend
 
 ### Add a new chart to MVP or EA
-1. Add a new item to the `items` array in `OverviewMVP` or `OverviewEA` with a unique `id`, a `layout` object, and a `chart` JSX.
-2. If the chart needs new data, add the field to `EA_OVERVIEW_DATA` across all 3 periods (and `DASHBOARD_DATA` if queue-specific).
-3. For tooltips that may be clipped, use `createPortal(tooltip, document.body)` with a container ref for positioning.
+1. Add a new item to `items` in `OverviewMVP` or `OverviewEA` with unique `id`, `layout` (4-col units), and `chart` JSX.
+2. If new data is needed, add the field to `EA_OVERVIEW_DATA` across all 3 periods.
+3. For tooltips that may be clipped, use `createPortal(tooltip, document.body)`.
 
 ### Add a new time period
 1. Add the label to `OVERVIEW_PERIODS` in `DashboardView.jsx`.
-2. Add a matching key to every `DASHBOARD_DATA[queue]` object (all 3 queues) and to `EA_OVERVIEW_DATA`.
+2. Add a matching key to every `DASHBOARD_DATA[queue]` and `EA_OVERVIEW_DATA`.
 
 ### Add a new queue
 1. Add `{ id, label }` to `QUEUE_OPTIONS` in `dashboard.js`.
 2. Add a matching key with all 3 period variants to `DASHBOARD_DATA`.
 
-### Add a new ticket topic
-1. Update all `deflectionByCategory` and `resolutionTime` arrays in `EA_OVERVIEW_DATA` (all 3 periods).
-2. Update `TICKET_TOPICS` if used by Vision.
-
 ### Version-gate a new Overview chart
-Use the existing gate pattern; never gate by role when intent is version difference:
 ```jsx
 {(version === 'ea' || version === 'vision') && <NewChart />}
 ```
