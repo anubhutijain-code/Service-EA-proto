@@ -1390,17 +1390,18 @@ function AgentWorkloadTableCard({ eaData }) {
         <div style={{ width: COL_SLA,      textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>SLA</div>
       </div>
       {/* Data rows */}
-      {eaData.agentSlaHealth.map(agent => {
+      {eaData.agentSlaHealth.map((agent, i) => {
         const teamAgent  = TEAM_DATA.agents.find(a => a.name === agent.name);
         const assigned   = teamAgent ? teamAgent.daily[TEAM_DATA.todayIndex] : '—';
         const resolved   = teamAgent ? teamAgent.resolvedThisWeek : '—';
         const sla = agent.slaHealth;
         const badgeBg    = sla >= 90 ? 'var(--success-background)' : sla >= 70 ? 'var(--warning-background)' : 'var(--danger-background)';
         const badgeColor = sla >= 90 ? 'var(--success-text)'       : sla >= 70 ? 'var(--warning-text)'       : 'var(--danger-text)';
+        const avatarBg   = `var(--color-chart-blue-green-fill-${i + 1})`;
         return (
           <div key={agent.name} style={{ display: 'flex', alignItems: 'center', height: 44, gap: 10 }}>
             <div style={{
-              width: 28, height: 28, borderRadius: '50%', background: agent.color,
+              width: 28, height: 28, borderRadius: '50%', background: avatarBg,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 10, fontWeight: 600, color: '#fff', fontFamily: SFT, flexShrink: 0,
             }}>
