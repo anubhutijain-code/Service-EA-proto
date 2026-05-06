@@ -7,6 +7,7 @@ import SharePointIcon from './ui/SharePointIcon';
 import IntegrationCard from './IntegrationCard';
 import { GDRIVE_FOLDERS, formatRelativeTime } from '../data/knowledgeBase';
 import { SFT, LIGA } from '../constants/typography';
+import educationBooksImg from '../../assets/EducationBooks.png';
 
 export { GoogleDriveIcon, SharePointIcon };
 
@@ -91,7 +92,7 @@ export function KBMvpEmptyState({ onCreateClick }) {
       alignItems: 'center', justifyContent: 'center',
       padding: '0 32px 64px',
     }}>
-      <BooksIllustration />
+      <img src={educationBooksImg} alt="" style={{ width: 120, height: 'auto' }} />
       <div style={{ paddingTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', maxWidth: 400 }}>
           <p style={{

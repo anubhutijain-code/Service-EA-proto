@@ -255,21 +255,37 @@ export function formatRelativeTime(isoZ) {
 // ─── Google Drive sync flow data ───────────────────────────────────────────────
 
 export const GDRIVE_FOLDERS = [
-  { id: 'gdf-001', name: 'Customer Support Docs',   itemCount: 47 },
-  { id: 'gdf-002', name: 'Product Knowledge Base',  itemCount: 24 },
-  { id: 'gdf-003', name: 'Engineering Runbooks',    itemCount: 31 },
-  { id: 'gdf-004', name: 'HR Policies & Guides',    itemCount: 18 },
-  { id: 'gdf-005', name: 'Onboarding Materials',    itemCount: 12 },
-  { id: 'gdf-006', name: 'Legal & Compliance Docs', itemCount: 9  },
-  { id: 'gdf-007', name: 'content-internal',        itemCount: 23 },
-  { id: 'gdf-008', name: 'IT-policies',             itemCount: 16 },
-  { id: 'gdf-009', name: 'company-announcements',   itemCount: 12 },
-  { id: 'gdf-010', name: 'champion',                itemCount: 8  },
+  { id: 'gdf-001', name: 'Customer Support Docs',   itemCount: 47, type: 'folder' },
+  { id: 'gdf-002', name: 'Product Knowledge Base',  itemCount: 24, type: 'folder' },
+  { id: 'gdf-003', name: 'Engineering Runbooks',    itemCount: 31, type: 'doc' },
+  { id: 'gdf-004', name: 'HR Policies & Guides',    itemCount: 18, type: 'folder' },
+  { id: 'gdf-005', name: 'Onboarding Materials',    itemCount: 12, type: 'doc' },
+  { id: 'gdf-006', name: 'Legal & Compliance Docs', itemCount: 9,  type: 'folder' },
+  { id: 'gdf-007', name: 'content-internal',        itemCount: 23, type: 'folder' },
+  { id: 'gdf-008', name: 'IT-policies',             itemCount: 16, type: 'folder' },
+  { id: 'gdf-009', name: 'company-announcements',   itemCount: 12, type: 'folder' },
+  { id: 'gdf-010', name: 'champion',                itemCount: 8,  type: 'doc' },
 ];
 
 export const GOOGLE_ACCOUNTS = [
   { id: 'acc-001', email: 'hanyugong@asana.com',  name: 'Hanyu Gong', initials: 'HG', color: '#1AABBA' },
   { id: 'acc-002', email: 'hanyugong@gmail.com',  name: 'Hanyu Gong', initials: 'HG', color: '#4B8BFF' },
+];
+
+// Mock article titles to populate when syncing a folder
+export const GDRIVE_ARTICLE_TITLES = [
+  'Navigating the R&D Landscape: A Guide for New Team Members',
+  'VPN Setup and Troubleshooting Guide',
+  'How to Request Software Licenses',
+  'Password Reset Procedures & Best Practices',
+  'Remote Desktop Access Configuration',
+  'Expense Report Submission Guidelines',
+  'Company Holiday Calendar & PTO Policy',
+  'Slack Etiquette and Channel Guidelines',
+  'Data Retention and Backup Policies',
+  'Incident Response Playbook',
+  'New Hire Onboarding Checklist',
+  'Conference Room Booking Instructions',
 ];
 
 export const GDRIVE_FOLDER_DEFAULTS = {

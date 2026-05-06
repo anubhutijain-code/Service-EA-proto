@@ -1,0 +1,129 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+@use "asana/web/ui/scss/tokens/border_radius/border_radius_tokens" as BorderRadiusTokens;
+
+.NewKBArticleIndex {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: ColorTokens.$background-weak;
+}
+
+.NewKBArticleIndex-header {
+  flex-shrink: 0;
+  padding: SpacingTokens.$spacing-32 SpacingTokens.$spacing-24 0;
+  border-bottom: 1px solid ColorTokens.$border;
+}
+
+.NewKBArticleIndex-breadcrumb {
+  margin-bottom: SpacingTokens.$spacing-12;
+  align-items: center;
+}
+
+.NewKBArticleIndex-breadcrumbLink {
+  cursor: pointer;
+
+  &:hover {
+    color: ColorTokens.$text;
+  }
+}
+
+.NewKBArticleIndex-titleRow {
+  display: flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-12;
+  margin-bottom: SpacingTokens.$spacing-12;
+}
+
+.NewKBArticleIndex-folderIcon {
+  width: SizingTokens.$sizing-40;
+  height: SizingTokens.$sizing-40;
+  border-radius: BorderRadiusTokens.$xlarge;
+  background: ColorTokens.$background-medium;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.NewKBArticleIndex-folderIconSvg {
+  width: SizingTokens.$sizing-20;
+  height: SizingTokens.$sizing-20;
+  fill: ColorTokens.$icon;
+}
+
+.NewKBArticleIndex-titleContent {
+  flex: 1;
+}
+
+.NewKBArticleIndex-titleWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-8;
+  border-radius: BorderRadiusTokens.$small;
+  cursor: text;
+  border: 2px solid transparent;
+  transition: background 0.12s;
+}
+
+.NewKBArticleIndex-titleWrapper--focused {
+  border-color: ColorTokens.$selected-background-strong;
+}
+
+.NewKBArticleIndex-titleWrapper--hovered {
+  background: ColorTokens.$background-medium;
+}
+
+// Title input styled to match Heading h2 visuals — no typography token exists
+// for inputs, so font properties are set manually here.
+.NewKBArticleIndex-titleInput {
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  padding: SpacingTokens.$spacing-4 SpacingTokens.$spacing-8;
+  color: ColorTokens.$text;
+  width: 400px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: 0.38px;
+}
+
+.NewKBArticleIndex-pencilIcon {
+  flex-shrink: 0;
+  margin-right: SpacingTokens.$spacing-8;
+  width: SizingTokens.$sizing-16;
+  height: SizingTokens.$sizing-16;
+}
+
+.NewKBArticleIndex-pencilIconPath {
+  stroke: ColorTokens.$icon;
+}
+
+.NewKBArticleIndex-privacyIndicator {
+  flex-shrink: 0;
+}
+
+.NewKBArticleIndex-privacyIcon {
+  width: SizingTokens.$sizing-16;
+  height: SizingTokens.$sizing-16;
+  fill: ColorTokens.$icon;
+}
+
+.NewKBArticleIndex-columnHeaders {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: ColorTokens.$background-weak;
+  border-bottom: 1px solid ColorTokens.$border;
+}
+
+.NewKBArticleIndex-emptyBody {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

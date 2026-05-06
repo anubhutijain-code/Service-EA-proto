@@ -1,13 +1,21 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from './ui/Avatar';
 import { StatusChip } from '../ui';
 import RightPanelOverlay from './RightPanelOverlay';
-import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate, formatRelativeTime, GDRIVE_FOLDER_DEFAULTS } from '../data/knowledgeBase';
+import { KB_PROJECTS, KB_ARTICLES, KB_LEARNINGS, INTEGRATION_CONFIG, formatDate, formatRelativeTime, GDRIVE_FOLDER_DEFAULTS, GDRIVE_ARTICLE_TITLES } from '../data/knowledgeBase';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, LIGA } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
+import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { KBEmptyState, KBMvpEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal, SyncedFolderRow } from './GoogleDriveSyncFlow';
+import ArticleRow from './ArticleRow';
+import AddArticleModal from './AddArticleModal';
+import { HStack } from 'asana/web/ui/stack/h_stack';
+import { InlineText } from 'asana/web/ui/typography/inline_text';
+import { ColorlessPill } from 'asana/web/ui/pills/colorless_pill';
+import { useServices } from '../contexts/ServicesContext';
+import './_new_kb_article_index.scss';
 
 // ─── Filter config ────────────────────────────────────────────────────────────
 const KB_FILTER_FIELDS = [
@@ -722,6 +730,7 @@ const articleCountByProject = Object.fromEntries(
 function KBLandingPage({ isAgent }) {
   const navigate = useNavigate();
   const { version } = useVersion();
+  const { bulkCreation } = useFeatureFlags();
   const [search, setSearch] = useState('');
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -783,8 +792,8 @@ function KBLandingPage({ isAgent }) {
         </div>
 
         {syncedFolders.length === 0 ? (
-          version === 'mvp'
-            ? <KBMvpEmptyState onCreateClick={() => setCreateModalOpen(true)} />
+          version === 'ea-mvp'
+            ? <KBMvpEmptyState onCreateClick={() => bulkCreation ? setCreateModalOpen(true) : navigate('/knowledge-base/new')} />
             : <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
         ) : (
           <div style={{ flex: 1, overflowY: 'auto', background: 'var(--background-weak)' }}>
@@ -962,6 +971,263 @@ function KBLandingPage({ isAgent }) {
   );
 }
 
+// ─── NewKBArticleIndex ────────────────────────────────────────────────────────
+
+function NewKBArticleIndex() {
+  const navigate = useNavigate();
+  const services = useServices();
+  const [kbName, setKbName] = useState(() => localStorage.getItem('kb_new_name') ?? '');
+  const [focused, setFocused] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const titleRef = useRef(null);
+  const [articles, setArticles] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kb_new_articles')) ?? [];
+      return saved.map(a => ({ ...a, loading: false }));
+    } catch { return []; }
+  });
+  const [addModalOpen, setAddModalOpen] = useState(false);
+
+  // Persist articles and name to localStorage
+  useEffect(() => { localStorage.setItem('kb_new_articles', JSON.stringify(articles)); }, [articles]);
+  useEffect(() => { localStorage.setItem('kb_new_name', kbName); }, [kbName]);
+
+  useEffect(() => { titleRef.current?.focus(); }, []);
+
+  function handleArticleAdded(item) {
+    const now = Date.now();
+    if (item.type === 'doc') {
+      // Single article for a doc
+      const id = `new-${now}`;
+      setArticles(prev => [...prev, {
+        id, loading: true, title: item.name, source: item.name,
+        author: 'N/A', category: 'IT Policies', status: 'Synced',
+        updatedAt: new Date().toISOString(),
+      }]);
+      setTimeout(() => {
+        setArticles(prev => prev.map(a => a.id === id ? { ...a, loading: false } : a));
+      }, 5000);
+    } else {
+      // Multiple articles for a folder — use itemCount capped at a reasonable number
+      const count = Math.min(item.itemCount ?? 4, 6);
+      const usedTitles = articles.map(a => a.title);
+      const availableTitles = GDRIVE_ARTICLE_TITLES.filter(t => !usedTitles.includes(t));
+      const newArticles = [];
+      for (let i = 0; i < count; i++) {
+        const id = `new-${now}-${i}`;
+        const title = availableTitles[i] ?? `${item.name} — Article ${i + 1}`;
+        newArticles.push({
+          id, loading: true, title, source: item.name,
+          author: 'N/A', category: 'IT Policies', status: 'Synced',
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      setArticles(prev => [...prev, ...newArticles]);
+      // Resolve each row with a staggered delay
+      newArticles.forEach((a, i) => {
+        setTimeout(() => {
+          setArticles(prev => prev.map(r => r.id === a.id ? { ...r, loading: false } : r));
+        }, 3000 + i * 800);
+      });
+    }
+  }
+
+  const hasArticles = articles.length > 0;
+
+  const titleWrapperCx = [
+    'NewKBArticleIndex-titleWrapper',
+    focused && 'NewKBArticleIndex-titleWrapper--focused',
+    !focused && hovered && 'NewKBArticleIndex-titleWrapper--hovered',
+  ].filter(Boolean).join(' ');
+
+  return (
+    <div className="NewKBArticleIndex">
+      <div className="NewKBArticleIndex-header">
+        {/* Breadcrumb */}
+        <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
+          <span
+            className="NewKBArticleIndex-breadcrumbLink"
+            onClick={() => navigate('/knowledge-base')}
+          >
+            <InlineText size="small" color="weak">Knowledge Bases</InlineText>
+          </span>
+          <InlineText size="small" color="disabled">›</InlineText>
+          <InlineText size="small" color="default">{kbName || 'New knowledge base'}</InlineText>
+        </HStack>
+
+        {/* Title row */}
+        <div className="NewKBArticleIndex-titleRow">
+          <div className="NewKBArticleIndex-folderIcon">
+            <svg viewBox="0 0 20 20" className="NewKBArticleIndex-folderIconSvg">
+              <path d="M2 5a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/>
+            </svg>
+          </div>
+          <div className="NewKBArticleIndex-titleContent">
+            <div
+              className={titleWrapperCx}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              onClick={() => titleRef.current?.focus()}
+            >
+              <input
+                ref={titleRef}
+                value={kbName}
+                onChange={e => setKbName(e.target.value)}
+                placeholder="Untitled knowledge base"
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); titleRef.current?.blur(); } }}
+                className="NewKBArticleIndex-titleInput"
+              />
+              {!focused && hovered && (
+                <svg viewBox="0 0 16 16" fill="none" className="NewKBArticleIndex-pencilIcon">
+                  <path d="M11.13 1.87a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12L5.88 13.12 2 14l.88-3.88 8.25-8.25z"
+                    className="NewKBArticleIndex-pencilIconPath" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M9.5 3.5l3 3" className="NewKBArticleIndex-pencilIconPath" strokeWidth="1.3" strokeLinecap="round"/>
+                </svg>
+              )}
+            </div>
+          </div>
+          {/* Privacy indicator */}
+          <div className="NewKBArticleIndex-privacyIndicator">
+            <ColorlessPill services={services}>
+              <svg viewBox="0 0 16 16" className="NewKBArticleIndex-privacyIcon">
+                <path d="M2 14V4h5V2h7v12H2zm1-1h3V5H3v8zm4 0h6V3H7v10zM8.5 5h1v1h-1V5zm0 2h1v1h-1V7zm0 2h1v1h-1V9zm2-4h1v1h-1V5zm0 2h1v1h-1V7zm0 2h1v1h-1V9zM4 6h1v1H4V6zm0 2h1v1H4V8zm0 2h1v1H4v-1z"/>
+              </svg>
+              <InlineText overflow="truncate">Public to workspace</InlineText>
+            </ColorlessPill>
+          </div>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '10px 24px',
+        background: 'var(--background-weak)',
+      }}>
+        {/* Left: ButtonGroup */}
+        <div style={{ display: 'flex', isolation: 'isolate' }}>
+          <button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            style={{
+              height: 28, padding: '0 8px',
+              display: 'flex', alignItems: 'center', gap: 4,
+              border: '1px solid var(--border)', borderRadius: '6px 0 0 6px',
+              background: 'var(--surface)', cursor: 'pointer',
+              fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text)',
+              marginRight: -1, zIndex: 2, ...LIGA,
+            }}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M8 3v10M3 8h10"/>
+            </svg>
+            Add article
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            style={{
+              height: 28, padding: '0 6px',
+              display: 'flex', alignItems: 'center',
+              border: '1px solid var(--border)', borderRadius: '0 6px 6px 0',
+              background: 'var(--surface)', cursor: 'pointer',
+              zIndex: 1,
+            }}
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+              <path d="M3 4.5l3 3 3-3" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Right: Filter / Sort / Search */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          opacity: hasArticles ? 1 : 0.4,
+          pointerEvents: hasArticles ? 'auto' : 'none',
+        }}>
+          <button
+            type="button"
+            style={{
+              height: 28, padding: '0 8px',
+              display: 'flex', alignItems: 'center', gap: 4,
+              border: 'none', borderRadius: 6, background: 'transparent',
+              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
+              cursor: 'pointer', ...LIGA,
+            }}
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M1 2h10M3 6h6M5 10h2"/>
+            </svg>
+            Filter
+          </button>
+          <button
+            type="button"
+            style={{
+              height: 28, padding: '0 8px',
+              display: 'flex', alignItems: 'center', gap: 4,
+              border: 'none', borderRadius: 6, background: 'transparent',
+              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
+              cursor: 'pointer', ...LIGA,
+            }}
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M2 3h3M7 3h3M4 9h3M1 6h2M9 6h2M3.5 1.5v3M5.5 7.5v3M10 4.5v3"/>
+            </svg>
+            Sort
+          </button>
+          <div style={{ width: 1, height: 20, background: 'var(--border)', flexShrink: 0 }} />
+          <button
+            type="button"
+            style={{
+              width: 28, height: 28,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: 'none', borderRadius: 6, background: 'transparent',
+              cursor: 'pointer', padding: 0,
+            }}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <circle cx="7" cy="7" r="5"/><path d="M12 12l-2.5-2.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Column headers */}
+      <div className="NewKBArticleIndex-columnHeaders">
+        <div className={`${COL} w-[44px] shrink-0 justify-center`}>#</div>
+        <div className={`${COL} flex-1 min-w-0`}>Name</div>
+        <div className={`${COL} w-[120px] shrink-0`}>Status</div>
+        <div className={`${COL} w-[120px] shrink-0`}>Source</div>
+        <div className={`${COL} w-[130px] shrink-0`}>Tickets resolved</div>
+        <div className={`${COL} w-[150px] shrink-0`}>Created by</div>
+        <div className={`${COL} w-[130px] shrink-0`}>Last updated</div>
+      </div>
+
+      {/* Article list or empty body */}
+      {hasArticles ? (
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {articles.map((a, i) => (
+            <ArticleRow key={a.id} article={a} loading={a.loading} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="NewKBArticleIndex-emptyBody">
+          <InlineText color="disabled">No articles yet</InlineText>
+        </div>
+      )}
+
+      <AddArticleModal
+        open={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onArticleAdded={handleArticleAdded}
+      />
+    </div>
+  );
+}
+
 // ─── KnowledgeBaseView ─────────────────────────────────────────────────────────
 
 export default function KnowledgeBaseView({ role }) {
@@ -984,6 +1250,10 @@ export default function KnowledgeBaseView({ role }) {
 
   if (!projectId) {
     return <KBLandingPage isAgent={isAgent} />;
+  }
+
+  if (projectId === 'new') {
+    return <NewKBArticleIndex />;
   }
 
   if (!project) {
