@@ -1324,7 +1324,7 @@ function DraggableChartGrid({ items }) {
 
 // ─── MVP Overview — reusable-chart composition ─────────────────────────────────
 // Uses the 4 canonical chart components from ./charts. Only rendered when
-// useVersion() returns 'mvp'; EA/Vision keep the bespoke Overview above.
+// useVersion() returns 'ea-mvp'; EA-Ideal/Vision keep the bespoke Overview above.
 
 const C_DEFLECTED = 'var(--chart-blue-green-fill-6)';
 const C_ESCALATED = 'var(--chart-red-fill-5)';
@@ -1972,9 +1972,9 @@ const OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
-  const [queueId, setQueueId] = useState(version === 'mvp' ? 'it' : 'all');
+  const [queueId, setQueueId] = useState(version === 'ea-mvp' ? 'it' : 'all');
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [timePeriod, setTimePeriod] = useState(version === 'ea' ? 'Last 3 months' : 'This month');
+  const [timePeriod, setTimePeriod] = useState(version === 'ea-ideal' ? 'Last 3 months' : 'This month');
 
   const data = DASHBOARD_DATA[queueId][timePeriod];
   const eaData = EA_OVERVIEW_DATA[timePeriod];
@@ -2017,7 +2017,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
                     transition: 'color 0.2s, box-shadow 0.2s',
                   }}>{tab}</button>
               ))
-            : (version === 'mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
+            : (version === 'ea-mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
                 <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
                   onMouseEnter={e => {
                     e.currentTarget.style.color = 'var(--text)';
@@ -2058,17 +2058,17 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
           </div>
         )}
         {/* ── EA period filter button ────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'ea-ideal' && (
           <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
             <PeriodFilterButton value={timePeriod} onChange={setTimePeriod} />
           </div>
         )}
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'ea-mvp' && (
           <OverviewMVP data={data} total={total} eaData={eaData} />
         )}
-        {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'ea-ideal' && (
           <OverviewEA data={data} total={total} eaData={eaData} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'vision' && (
