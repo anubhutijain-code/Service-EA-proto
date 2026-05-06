@@ -1248,14 +1248,60 @@ function GridItemWrapper({ children }) {
   );
 }
 
+const GRID_COLS = 4;
+
 function DraggableChartGrid({ items }) {
   const [layout, setLayout] = useState(
     () => items.map(it => ({ i: it.id, ...it.layout }))
   );
+
+  function handleResizeStop(newLayout, _oldItem, resizedItem) {
+    // Find all items on the same row as the resized item
+    const rowItems = newLayout
+      .filter(item => item.y === resizedItem.y)
+      .sort((a, b) => a.x - b.x);
+
+    if (rowItems.length <= 1) {
+      setLayout(newLayout);
+      return;
+    }
+
+    // Redistribute widths: items before resized keep their w,
+    // items after resized take remaining space equally
+    const updated = newLayout.map(item => ({ ...item }));
+    const resizedIdx = rowItems.findIndex(item => item.i === resizedItem.i);
+    const spaceUsed = rowItems.slice(0, resizedIdx + 1).reduce((sum, item) => sum + item.w, 0);
+    const remaining = GRID_COLS - spaceUsed;
+    const itemsAfter = rowItems.slice(resizedIdx + 1);
+
+    if (itemsAfter.length > 0) {
+      const perItem = Math.max(1, Math.floor(remaining / itemsAfter.length));
+      let cursor = spaceUsed;
+      itemsAfter.forEach((rowItem, idx) => {
+        const target = updated.find(l => l.i === rowItem.i);
+        target.x = cursor;
+        target.w = idx === itemsAfter.length - 1
+          ? Math.max(1, GRID_COLS - cursor)
+          : perItem;
+        cursor += target.w;
+      });
+    } else {
+      // Resized item is the last in the row — expand it to fill
+      const target = updated.find(l => l.i === resizedItem.i);
+      const usedByOthers = rowItems
+        .filter(item => item.i !== resizedItem.i)
+        .reduce((sum, item) => sum + item.w, 0);
+      target.w = Math.max(1, GRID_COLS - usedByOthers);
+    }
+
+    setLayout(updated);
+  }
+
   return (
     <DndGrid
       layout={layout}
       onLayoutChange={setLayout}
+      onResizeStop={handleResizeStop}
       cols={4}
       rowHeight={GRID_ROW_H}
       margin={GRID_MARGIN}
@@ -1368,8 +1414,8 @@ function ResolvedVsEscalatedCard({ eaData }) {
       title="Resolved vs. escalated by topic"
       data={chartData}
       xKey="topic"
-      seriesA={{ key: 'resolved',  label: 'Resolved',  sublabel: 'tickets', color: 'var(--chart-2)' }}
-      seriesB={{ key: 'escalated', label: 'Escalated', sublabel: 'tickets', color: 'var(--chart-5)' }}
+      seriesA={{ key: 'resolved',  label: 'Resolved',  color: 'var(--chart-2)' }}
+      seriesB={{ key: 'escalated', label: 'Escalated', color: 'var(--chart-5)' }}
       angledLabels
     />
   );
@@ -1438,8 +1484,8 @@ function ChannelIntakeResolvedCard({ eaData }) {
       title="Ticket intake vs. resolved by channel"
       data={eaData.channelIntakeResolved}
       xKey="channel"
-      seriesA={{ key: 'intake',   label: 'Intake',   sublabel: 'tickets', color: 'var(--color-chart-blue-green-fill-7)' }}
-      seriesB={{ key: 'resolved', label: 'Resolved by AI', sublabel: 'tickets', color: 'var(--color-chart-hot-pink-fill-1)' }}
+      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-green-fill-7)' }}
+      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-hot-pink-fill-1)' }}
     />
   );
 }
@@ -1874,8 +1920,8 @@ function OverviewEA({ data, total, eaData }) {
           title="Avg resolution time by topic"
           data={eaData.resolutionTime}
           xKey="topic"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--color-chart-hot-pink-fill-1)' }}
-          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--color-chart-blue-green-fill-1)' }}
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-hot-pink-fill-1)' }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', color: 'var(--color-chart-blue-green-fill-1)' }}
           angledLabels
         />
       ),
