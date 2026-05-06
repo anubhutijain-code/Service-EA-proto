@@ -217,6 +217,7 @@ export default function AsanaService() {
   }, []);
 
   useEffect(() => {
+    if (location.pathname !== '/') return;
     if (role === 'agent')            navigate('/my-tickets');
     else if (role === 'agent3')      navigate('/agent-home');
     else if (role === 'admin')       navigate('/dashboard');
