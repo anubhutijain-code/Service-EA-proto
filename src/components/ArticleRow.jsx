@@ -1,6 +1,6 @@
 import Avatar from './ui/Avatar';
 import { StatusChip } from '../ui';
-import GoogleDriveIcon from './ui/GoogleDriveIcon';
+import SourceIndicator from './ui/SourceIndicator';
 import { formatRelativeTime } from '../data/knowledgeBase';
 import { SFT, LIGA } from '../constants/typography';
 
@@ -24,26 +24,6 @@ function BookIcon() {
     <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="var(--text-disabled)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M2 2.5c1.5-.5 3-.5 6 1v10c-3-1.5-4.5-1.5-6-1V2.5zM14 2.5c-1.5-.5-3-.5-6 1v10c3-1.5 4.5-1.5 6-1V2.5z"/>
     </svg>
-  );
-}
-
-function SourceChip({ source }) {
-  if (!source || source === 'internal') {
-    return (
-      <span style={{ fontSize: 11, color: 'var(--text-disabled)', fontFamily: SFT, ...LIGA }}>Internal</span>
-    );
-  }
-  return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 4,
-      padding: '1px 6px', borderRadius: 4,
-      background: '#E8F0FF', fontSize: 11, fontWeight: 500, color: '#0066da', fontFamily: SFT,
-      whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 110,
-      ...LIGA,
-    }}>
-      <GoogleDriveIcon size={11} />
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{source}</span>
-    </span>
   );
 }
 
@@ -133,7 +113,7 @@ function LoadedRow({ article, index, onClick }) {
         <StatusChip sentiment={sentiment} size="sm">{article.status}</StatusChip>
       </div>
       <div className={`${CELL} w-[120px] shrink-0`}>
-        <SourceChip source={article.source} />
+        <SourceIndicator source={article.source} />
       </div>
       <div className={`${CELL} w-[130px] shrink-0`} style={typoMeta}>
         {article.ticketsResolved ?? 0}
