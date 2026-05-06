@@ -4,7 +4,7 @@ import './_deflection_volume_card.scss';
 import {
   PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer, Label,
   LineChart, Line, XAxis, YAxis, CartesianGrid,
-  BarChart, Bar, Legend,
+  BarChart, Bar, Legend, LabelList,
   AreaChart, Area,
   Treemap, ReferenceArea,
 } from 'recharts';
@@ -1248,15 +1248,61 @@ function GridItemWrapper({ children }) {
   );
 }
 
+const GRID_COLS = 4;
+
 function DraggableChartGrid({ items }) {
   const [layout, setLayout] = useState(
     () => items.map(it => ({ i: it.id, ...it.layout }))
   );
+
+  function handleResizeStop(newLayout, _oldItem, resizedItem) {
+    // Find all items on the same row as the resized item
+    const rowItems = newLayout
+      .filter(item => item.y === resizedItem.y)
+      .sort((a, b) => a.x - b.x);
+
+    if (rowItems.length <= 1) {
+      setLayout(newLayout);
+      return;
+    }
+
+    // Redistribute widths: items before resized keep their w,
+    // items after resized take remaining space equally
+    const updated = newLayout.map(item => ({ ...item }));
+    const resizedIdx = rowItems.findIndex(item => item.i === resizedItem.i);
+    const spaceUsed = rowItems.slice(0, resizedIdx + 1).reduce((sum, item) => sum + item.w, 0);
+    const remaining = GRID_COLS - spaceUsed;
+    const itemsAfter = rowItems.slice(resizedIdx + 1);
+
+    if (itemsAfter.length > 0) {
+      const perItem = Math.max(1, Math.floor(remaining / itemsAfter.length));
+      let cursor = spaceUsed;
+      itemsAfter.forEach((rowItem, idx) => {
+        const target = updated.find(l => l.i === rowItem.i);
+        target.x = cursor;
+        target.w = idx === itemsAfter.length - 1
+          ? Math.max(1, GRID_COLS - cursor)
+          : perItem;
+        cursor += target.w;
+      });
+    } else {
+      // Resized item is the last in the row — expand it to fill
+      const target = updated.find(l => l.i === resizedItem.i);
+      const usedByOthers = rowItems
+        .filter(item => item.i !== resizedItem.i)
+        .reduce((sum, item) => sum + item.w, 0);
+      target.w = Math.max(1, GRID_COLS - usedByOthers);
+    }
+
+    setLayout(updated);
+  }
+
   return (
     <DndGrid
       layout={layout}
       onLayoutChange={setLayout}
-      cols={12}
+      onResizeStop={handleResizeStop}
+      cols={4}
       rowHeight={GRID_ROW_H}
       margin={GRID_MARGIN}
       containerPadding={[0, 0]}
@@ -1276,9 +1322,9 @@ function DraggableChartGrid({ items }) {
   );
 }
 
-// ─── EA-MVP Overview — reusable-chart composition ───────────────────────────────
+// ─── MVP Overview — reusable-chart composition ─────────────────────────────────
 // Uses the 4 canonical chart components from ./charts. Only rendered when
-// useVersion() returns 'ea-mvp'; EA-Ideal/Vision keep the bespoke Overview above.
+// useVersion() returns 'mvp'; EA/Vision keep the bespoke Overview above.
 
 const C_DEFLECTED = 'var(--chart-blue-green-fill-6)';
 const C_ESCALATED = 'var(--chart-red-fill-5)';
@@ -1342,40 +1388,177 @@ function DeflectionVolumeCard({ data }) {
   );
 }
 
+// ─── MVP-only chart components ────────────────────────────────────────────────
+
+function TopicDonutCard() {
+  const total = TICKET_TOPICS.reduce((s, t) => s + t.count, 0);
+  const donutData = TICKET_TOPICS.map((t, i) => ({ name: t.name, value: t.count, color: TOPIC_BLUES[i] }));
+  return (
+    <DonutChartCard
+      title="Ticket topics"
+      data={donutData}
+      centerLabel={total}
+      centerSublabel="tickets"
+    />
+  );
+}
+
+function ResolvedVsEscalatedCard({ eaData }) {
+  const chartData = eaData.deflectionByCategory.map(d => ({
+    topic: d.category,
+    resolved: d.deflected,
+    escalated: d.escalated,
+  }));
+  return (
+    <BarChartCard
+      title="Resolved vs. escalated by topic"
+      data={chartData}
+      xKey="topic"
+      seriesA={{ key: 'resolved',  label: 'Resolved',  color: 'var(--chart-2)' }}
+      seriesB={{ key: 'escalated', label: 'Escalated', color: 'var(--chart-5)' }}
+      angledLabels
+    />
+  );
+}
+
+const COL_ASSIGNED = 120;
+const COL_RESOLVED = 120;
+const COL_SLA      = 120;
+
+function AgentWorkloadTableCard({ eaData }) {
+  return (
+    <ChartCardShell title="Agent workload & SLA health">
+      {/* Header row */}
+      <div style={{ display: 'flex', alignItems: 'center', paddingBottom: 8, borderBottom: '1px solid var(--border)', marginBottom: 2 }}>
+        <div style={{ flex: 1, fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Name</div>
+        <div style={{ width: COL_ASSIGNED, textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Assigned</div>
+        <div style={{ width: COL_RESOLVED, textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Resolved</div>
+        <div style={{ width: COL_SLA,      textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>SLA</div>
+      </div>
+      {/* Data rows */}
+      {eaData.agentSlaHealth.map((agent, i) => {
+        const teamAgent  = TEAM_DATA.agents.find(a => a.name === agent.name);
+        const assigned   = teamAgent ? teamAgent.daily[TEAM_DATA.todayIndex] : '—';
+        const resolved   = teamAgent ? teamAgent.resolvedThisWeek : '—';
+        const sla = agent.slaHealth;
+        const badgeBg    = sla >= 90 ? 'var(--success-background)' : sla >= 70 ? 'var(--warning-background)' : 'var(--danger-background)';
+        const badgeColor = sla >= 90 ? 'var(--success-text)'       : sla >= 70 ? 'var(--warning-text)'       : 'var(--danger-text)';
+        const avatarBg   = `var(--color-chart-blue-green-fill-${i + 1})`;
+        return (
+          <div key={agent.name} style={{ display: 'flex', alignItems: 'center', height: 44, gap: 10 }}>
+            <div style={{
+              width: 28, height: 28, borderRadius: '50%', background: avatarBg,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 10, fontWeight: 600, color: '#fff', fontFamily: SFT, flexShrink: 0,
+            }}>
+              {agent.initials}
+            </div>
+            <div style={{ flex: 1, fontSize: 13, color: 'var(--text)', fontFamily: SFT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {agent.name}
+            </div>
+            <div style={{ width: COL_ASSIGNED, textAlign: 'center', fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
+              {assigned}
+            </div>
+            <div style={{ width: COL_RESOLVED, textAlign: 'center', fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
+              {resolved}
+            </div>
+            <div style={{ width: COL_SLA, flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+              <span style={{
+                fontSize: 12, fontWeight: 600, fontFamily: SFT,
+                padding: '2px 8px', borderRadius: 4,
+                background: badgeBg, color: badgeColor,
+              }}>
+                {sla}%
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </ChartCardShell>
+  );
+}
+
+function ChannelIntakeResolvedCard({ eaData }) {
+  return (
+    <BarChartCard
+      title="Ticket intake vs. resolved by channel"
+      data={eaData.channelIntakeResolved}
+      xKey="channel"
+      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-green-fill-7)' }}
+      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-hot-pink-fill-1)' }}
+    />
+  );
+}
+
+function SlaPriorityCard({ eaData }) {
+  return (
+    <ChartCardShell title="SLA compliance by priority">
+      <ResponsiveContainer width="100%" height={260}>
+        <BarChart data={eaData.slaByPriority} layout="vertical" margin={{ top: 4, right: 48, bottom: 0, left: 8 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+          <XAxis type="number" domain={[0, 100]} tick={TICK} axisLine={false} tickLine={false} tickFormatter={v => `${v}%`} />
+          <YAxis type="category" dataKey="priority" tick={{ ...TICK, fontSize: 11 }} axisLine={false} tickLine={false} width={100} />
+          <RechartsTooltip
+            content={({ active, payload, label }) => {
+              if (!active || !payload?.length) return null;
+              return (
+                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+                  <div style={{ color: 'var(--text-weak)', marginBottom: 2 }}>{label}</div>
+                  <div style={{ fontWeight: 500 }}>{payload[0].value}% within SLA</div>
+                </div>
+              );
+            }}
+            cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }}
+          />
+          <Bar dataKey="compliance" name="SLA compliance" radius={[0, 3, 3, 0]} maxBarSize={28}>
+            {eaData.slaByPriority.map((_, i) => (
+              <Cell key={i} fill={`var(--color-chart-blue-green-fill-${i * 2 + 1})`} />
+            ))}
+            <LabelList dataKey="compliance" position="right" formatter={v => `${v}%`} style={{ fontSize: 11, fill: 'var(--text-weak)', fontFamily: SFT }} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartCardShell>
+  );
+}
+
 function OverviewMVP({ data, total, eaData }) {
+  const MVP_KPIS = ['Total Tickets', 'SLA Compliance', 'Resolved by AI', 'MTTA'];
+  const filteredKpis = data.kpis.filter(k => MVP_KPIS.includes(k.label));
 
   const items = [
     {
-      id: 'bar',
-      layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: <DeflectionByCategory eaData={eaData} />,
+      id: 'mvp-deflection',
+      layout: { x: 0, y: 0, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: <DeflectionByCategory eaData={eaData} blueScale />,
     },
     {
-      id: 'resolution',
-      layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
-      chart: (
-        <BarChartCard
-          title="Avg resolution time by topic"
-          data={eaData.resolutionTime}
-          xKey="topic"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--selected-background-strong)'  }}
-          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--success-background-strong)' }}
-          angledLabels
-        />
-      ),
+      id: 'mvp-agent-table',
+      layout: { x: 2, y: 0, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: <AgentWorkloadTableCard eaData={eaData} />,
     },
     {
-      id: 'backlog',
-      layout: { x: 0, y: 8, w: 12, h: 8, minH: 5 },
-      chart: <BacklogGrowthCard data={eaData.backlogGrowth} />,
+      id: 'mvp-channel-intake',
+      layout: { x: 0, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: <ChannelIntakeResolvedCard eaData={eaData} />,
+    },
+    {
+      id: 'mvp-sla-priority',
+      layout: { x: 2, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: <SlaPriorityCard eaData={eaData} />,
+    },
+    {
+      id: 'mvp-backlog',
+      layout: { x: 0, y: 16, w: 4, h: 8, minH: 5, minW: 1 },
+      chart: <BacklogGrowthCard data={eaData.backlogGrowth} blueScale />,
     },
   ];
 
   return (
     <>
-      {/* Row 1 — 5-col KPI strip, not draggable */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-        {data.kpis.map((k, i) => (
+      {/* KPI strip — 4 cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24, marginTop: 24 }}>
+        {filteredKpis.map((k, i) => (
           <DashboardKpiCard key={i} {...k} />
         ))}
       </div>
@@ -1499,7 +1682,11 @@ function BacklogGrowthTooltip({ active, payload, label }) {
   );
 }
 
-function BacklogGrowthCard({ data }) {
+function BacklogGrowthCard({ data, blueScale = false }) {
+  const createdColor       = blueScale ? 'var(--color-chart-blue-green-fill-7)' : 'var(--warning-background-strong)';
+  const aiActionedColor    = blueScale ? 'var(--color-chart-hot-pink-fill-1)' : 'var(--selected-background-strong)';
+  const agentActionedColor = blueScale ? 'var(--color-chart-blue-green-fill-4)' : 'var(--success-background-strong)';
+
   return (
     <ChartCardShell title="Backlog growth — created vs actioned">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
@@ -1510,23 +1697,23 @@ function BacklogGrowthCard({ data }) {
               <XAxis dataKey="month" tick={TICK} axisLine={false} tickLine={false} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1 }} />
-              <Area type="monotone" dataKey="created" name="Created" stroke="var(--warning-background-strong)" fill="var(--warning-background-strong)" fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
-              <Area type="monotone" dataKey="aiActioned" name="AI actioned" stroke="var(--selected-background-strong)" fill="var(--selected-background-strong)" fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
-              <Area type="monotone" dataKey="agentActioned" name="Agent actioned" stroke="var(--success-background-strong)" fill="var(--success-background-strong)" fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+              <Area type="monotone" dataKey="created" name="Created" stroke={createdColor} fill={createdColor} fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
+              <Area type="monotone" dataKey="aiActioned" name="AI actioned" stroke={aiActionedColor} fill={aiActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+              <Area type="monotone" dataKey="agentActioned" name="Agent actioned" stroke={agentActionedColor} fill={agentActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'center', flexShrink: 0, width: 140 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--warning-background-strong)', flexShrink: 0 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: createdColor, flexShrink: 0 }} />
             <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Created</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--selected-background-strong)', flexShrink: 0 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: aiActionedColor, flexShrink: 0 }} />
             <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>AI actioned</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--success-background-strong)', flexShrink: 0 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: agentActionedColor, flexShrink: 0 }} />
             <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Agent actioned</span>
           </div>
         </div>
@@ -1641,9 +1828,13 @@ function AgentWorkloadCard({ eaData }) {
 
 // ─── EA Overview ──────────────────────────────────────────────────────────────
 
-function DeflectionByCategory({ eaData }) {
+function DeflectionByCategory({ eaData, blueScale = false }) {
+  const deflectedColor = blueScale ? 'var(--color-chart-hot-pink-fill-1)' : 'var(--selected-background-strong)';
+  const escalatedColor = blueScale ? 'var(--color-chart-blue-green-fill-4)' : 'var(--danger-background-strong)';
+  const openColor      = blueScale ? 'var(--color-chart-blue-green-fill-7)' : 'var(--warning-background-strong)';
+
   return (
-    <ChartCardShell title="Ticket volume by topic">
+    <ChartCardShell title="Resolved vs. escalated by topics">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
@@ -1669,32 +1860,32 @@ function DeflectionByCategory({ eaData }) {
                   </div>
                 );
               }} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
-              <Bar dataKey="deflected" name="AI deflected" fill="var(--selected-background-strong)" stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
-              <Bar dataKey="escalated" name="Escalated to agent" fill="var(--danger-background-strong)" stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
-              <Bar dataKey="open" name="Open" fill="var(--warning-background-strong)" stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="deflected" name="Resolved by AI" fill={deflectedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="escalated" name="Escalated" fill={escalatedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="open" name="Unresolved" fill={openColor} stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} />
             </BarChart>
           </ResponsiveContainer>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'center', flexShrink: 0, width: 160 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--selected-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: deflectedColor, flexShrink: 0, marginTop: 3 }} />
             <div>
-              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>AI deflected</div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Resolved by AI</div>
               <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Resolved without agent</div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--danger-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: escalatedColor, flexShrink: 0, marginTop: 3 }} />
             <div>
-              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Escalated to agent</div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Escalated</div>
               <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Required human help</div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--warning-background-strong)', flexShrink: 0, marginTop: 3 }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: openColor, flexShrink: 0, marginTop: 3 }} />
             <div>
-              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Open</div>
-              <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Unresolved tickets</div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Unresolved</div>
+              <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Still open</div>
             </div>
           </div>
         </div>
@@ -1703,52 +1894,60 @@ function DeflectionByCategory({ eaData }) {
   );
 }
 
+const EA_INTAKE_COLORS = [
+  'var(--color-chart-blue-green-fill-1)',
+  'var(--color-chart-blue-green-fill-4)',
+  'var(--color-chart-blue-green-fill-7)',
+];
+
 function OverviewEA({ data, total, eaData }) {
+  const intakeData   = [...eaData.intakeChannels]
+    .sort((a, b) => b.value - a.value)
+    .map((d, i) => ({ ...d, color: EA_INTAKE_COLORS[i] }));
+  const intakeTotal  = intakeData.reduce((s, d) => s + d.value, 0);
+
   const items = [
     {
       id: 'ea-deflection',
-      layout: { x: 0, y: 0, w: 6, h: 8, minH: 5 },
-      chart: <DeflectionByCategory eaData={eaData} />,
+      layout: { x: 0, y: 0, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: <DeflectionByCategory eaData={eaData} blueScale />,
     },
     {
       id: 'ea-resolution',
-      layout: { x: 6, y: 0, w: 6, h: 8, minH: 5 },
+      layout: { x: 2, y: 0, w: 2, h: 8, minH: 5, minW: 1 },
       chart: (
         <BarChartCard
           title="Avg resolution time by topic"
           data={eaData.resolutionTime}
           xKey="topic"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  sublabel: 'Avg hours', color: 'var(--selected-background-strong)'  }}
-          seriesB={{ key: 'agentHandled', label: 'Agent handled', sublabel: 'Avg hours', color: 'var(--success-background-strong)' }}
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-hot-pink-fill-1)' }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', color: 'var(--color-chart-blue-green-fill-1)' }}
           angledLabels
         />
       ),
     },
     {
       id: 'ea-backlog',
-      layout: { x: 0, y: 16, w: 12, h: 8, minH: 5 },
-      chart: <BacklogGrowthCard data={eaData.backlogGrowth} />,
+      layout: { x: 0, y: 16, w: 4, h: 8, minH: 5, minW: 1 },
+      chart: <BacklogGrowthCard data={eaData.backlogGrowth} blueScale />,
     },
     {
       id: 'ea-intake',
-      layout: { x: 0, y: 8, w: 6, h: 8, minH: 5 },
-      chart: (() => {
-        const intakeTotal = eaData.intakeChannels.reduce((s, d) => s + d.value, 0);
-        return (
-          <DonutChartCard
-            title="Ticket intake by channel"
-            data={eaData.intakeChannels}
-            valueKey="value"
-            nameKey="name"
-            centerLabel={intakeTotal}
-            centerSublabel="tickets"
-          />
-        );
-      })(),
+      layout: { x: 0, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
+      chart: (
+        <DonutChartCard
+          title="Ticket intake by channel"
+          data={intakeData}
+          valueKey="value"
+          nameKey="name"
+          centerLabel={intakeTotal}
+          centerSublabel="tickets"
+        />
+      ),
     },
     {
       id: 'ea-agent-workload',
-      layout: { x: 6, y: 8, w: 6, h: 8, minH: 5 },
+      layout: { x: 2, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
       chart: <AgentWorkloadCard eaData={eaData} />,
     },
   ];
@@ -1768,14 +1967,14 @@ function OverviewEA({ data, total, eaData }) {
 // ─── DashboardView ─────────────────────────────────────────────────────────────
 
 const DASH_TABS_FULL = ['Overview', 'Team'];
-const DASH_TABS_EA_MVP  = ['Overview'];
+const DASH_TABS_MVP  = ['Overview'];
 const OVERVIEW_PERIODS = ['This week', 'This month', 'Last 3 months'];
 
 export default function DashboardView({ initialTab = 'Overview', hideTabs = false }) {
   const { version } = useVersion();
-  const [queueId, setQueueId] = useState(version === 'ea-mvp' ? 'it' : 'all');
+  const [queueId, setQueueId] = useState(version === 'mvp' ? 'it' : 'all');
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [timePeriod, setTimePeriod] = useState(version === 'ea-ideal' ? 'Last 3 months' : 'This month');
+  const [timePeriod, setTimePeriod] = useState(version === 'ea' ? 'Last 3 months' : 'This month');
 
   const data = DASHBOARD_DATA[queueId][timePeriod];
   const eaData = EA_OVERVIEW_DATA[timePeriod];
@@ -1818,7 +2017,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
                     transition: 'color 0.2s, box-shadow 0.2s',
                   }}>{tab}</button>
               ))
-            : (version === 'ea-mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
+            : (version === 'mvp' ? QUEUE_OPTIONS.filter(q => q.id !== 'all') : QUEUE_OPTIONS).map((q, i) => (
                 <button key={q.id} type="button" onClick={() => setQueueId(q.id)}
                   onMouseEnter={e => {
                     e.currentTarget.style.color = 'var(--text)';
@@ -1842,7 +2041,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
         )}
 
         {/* ── Period toggle — Overview tab only ────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version !== 'ea-ideal' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'vision' && (
           <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
             <div style={{ display: 'flex', background: 'var(--background-medium)', borderRadius: 8, padding: 3, gap: 2 }}>
               {OVERVIEW_PERIODS.map(p => (
@@ -1859,17 +2058,17 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
           </div>
         )}
         {/* ── EA period filter button ────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version === 'ea-ideal' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
           <div style={{ display: 'flex', alignItems: 'center', padding: '16px 0', marginBottom: 8 }}>
             <PeriodFilterButton value={timePeriod} onChange={setTimePeriod} />
           </div>
         )}
 
         {/* ── Overview Tab ─────────────────────────────────────────────────── */}
-        {!hideTabs && activeTab === 'Overview' && version === 'ea-mvp' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'mvp' && (
           <OverviewMVP data={data} total={total} eaData={eaData} />
         )}
-        {!hideTabs && activeTab === 'Overview' && version === 'ea-ideal' && (
+        {!hideTabs && activeTab === 'Overview' && version === 'ea' && (
           <OverviewEA data={data} total={total} eaData={eaData} />
         )}
         {!hideTabs && activeTab === 'Overview' && version === 'vision' && (

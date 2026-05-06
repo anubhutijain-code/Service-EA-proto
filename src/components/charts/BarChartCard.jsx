@@ -44,19 +44,14 @@ function ValueLabel({ x, y, width, value }) {
   );
 }
 
-function LegendItem({ color, label, sublabel }) {
+function LegendItem({ color, label }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <span style={{
         width: 12, height: 12, borderRadius: 3, background: color,
-        flexShrink: 0, marginTop: 3,
+        flexShrink: 0,
       }} />
-      <div>
-        <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>{label}</div>
-        {sublabel && (
-          <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>{sublabel}</div>
-        )}
-      </div>
+      <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>{label}</div>
     </div>
   );
 }
@@ -106,8 +101,8 @@ export default function BarChartCard({
           display: 'flex', flexDirection: 'column', gap: 14,
           justifyContent: 'center', flexShrink: 0, width: 140,
         }}>
-          <LegendItem color={colorA} label={seriesA.label} sublabel={seriesA.sublabel} />
-          <LegendItem color={colorB} label={seriesB.label} sublabel={seriesB.sublabel} />
+          <LegendItem color={colorA} label={seriesA.label} />
+          <LegendItem color={colorB} label={seriesB.label} />
         </div>
       </div>
     </ChartCardShell>
