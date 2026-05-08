@@ -1524,7 +1524,28 @@ function SlaPriorityCard({ eaData }) {
 
 function OverviewMVP({ data, total, eaData }) {
   const MVP_KPIS = ['Total Tickets', 'SLA Compliance', 'Resolved by AI', 'MTTA'];
-  const filteredKpis = data.kpis.filter(k => MVP_KPIS.includes(k.label));
+  const filteredKpis = MVP_KPIS.map(label => data.kpis.find(k => k.label === label)).filter(Boolean);
+
+  const intakeData  = [...eaData.intakeChannels]
+    .sort((a, b) => b.value - a.value)
+    .map((d, i) => ({ ...d, color: EA_INTAKE_COLORS[i] }));
+  const intakeTotal = intakeData.reduce((s, d) => s + d.value, 0);
+
+  const totalKpi   = filteredKpis.find(k => k.label === 'Total Tickets');
+  const slaKpi     = filteredKpis.find(k => k.label === 'SLA Compliance');
+  const aiKpi      = filteredKpis.find(k => k.label === 'Resolved by AI');
+  const mttaKpi    = filteredKpis.find(k => k.label === 'MTTA');
+  const totalCount = parseInt(totalKpi?.value || '0');
+  const slaCount   = Math.floor(totalCount * (parseFloat(slaKpi?.value || '0') / 100));
+  const aiCount    = Math.floor(totalCount * (parseFloat(aiKpi?.value || '0') / 100));
+  const escalated  = totalCount - aiCount;
+
+  const hoverDetails = {
+    'Total Tickets':  `${totalCount} requests created, ${totalKpi?.secondary}`,
+    'SLA Compliance': `${slaCount} requests resolved within deadline`,
+    'Resolved by AI': `${aiCount} requests resolved by AI without agent involvement`,
+    'MTTA':           `${escalated} requests get agent responses within ${mttaKpi?.value}`,
+  };
 
   const items = [
     {
@@ -1538,13 +1559,27 @@ function OverviewMVP({ data, total, eaData }) {
       chart: <AgentWorkloadTableCard eaData={eaData} />,
     },
     {
+      id: 'mvp-intake-donut',
+      layout: { x: 0, y: 8, w: 1, h: 8, minH: 5, minW: 1 },
+      chart: (
+        <DonutChartCard
+          title="Ticket intake by channel"
+          data={intakeData}
+          valueKey="value"
+          nameKey="name"
+          centerLabel={intakeTotal}
+          centerSublabel="tickets"
+        />
+      ),
+    },
+    {
       id: 'mvp-channel-intake',
-      layout: { x: 0, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
+      layout: { x: 1, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
       chart: <ChannelIntakeResolvedCard eaData={eaData} />,
     },
     {
       id: 'mvp-sla-priority',
-      layout: { x: 2, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
+      layout: { x: 3, y: 8, w: 1, h: 8, minH: 5, minW: 1 },
       chart: <SlaPriorityCard eaData={eaData} />,
     },
     {
@@ -1559,7 +1594,7 @@ function OverviewMVP({ data, total, eaData }) {
       {/* KPI strip — 4 cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24, marginBottom: 24, marginTop: 24 }}>
         {filteredKpis.map((k, i) => (
-          <DashboardKpiCard key={i} {...k} />
+          <DashboardKpiCard key={i} {...k} secondary={null} hoverDetail={hoverDetails[k.label]} />
         ))}
       </div>
 
@@ -1570,43 +1605,36 @@ function OverviewMVP({ data, total, eaData }) {
 
 // ─── Dashboard KPI Card ───────────────────────────────────────────────────────
 
-function DashboardKpiCard({ label, value, secondary, trend, trendGood, description }) {
+function DashboardKpiCard({ label, value, secondary, trend, trendGood, description, hoverDetail }) {
   const [tipVisible, setTipVisible] = useState(false);
+  const tooltipContent = hoverDetail || description;
   return (
     <div
       style={{ position: 'relative' }}
       onMouseEnter={() => setTipVisible(true)}
       onMouseLeave={() => setTipVisible(false)}
     >
-      {tipVisible && (
+      {tipVisible && tooltipContent && (
         <div style={{
           position: 'absolute',
           bottom: 'calc(100% + 8px)',
           left: '50%',
           transform: 'translateX(-50%)',
-          background: 'var(--color-inverse-background-strong)',
-          color: 'var(--color-inverse-text)',
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          color: 'var(--text)',
           fontFamily: SFT,
           fontSize: 12,
           lineHeight: '18px',
-          padding: '6px 10px',
+          padding: '8px 12px',
           borderRadius: 6,
-          maxWidth: 220,
-          textAlign: 'center',
+          maxWidth: 260,
+          whiteSpace: 'normal',
           pointerEvents: 'none',
-          zIndex: 'var(--z-tooltip)',
+          zIndex: 10,
+          boxShadow: 'var(--shadow-md)',
         }}>
-          {description}
-          <span style={{
-            position: 'absolute',
-            top: '100%',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 0, height: 0,
-            borderLeft: '5px solid transparent',
-            borderRight: '5px solid transparent',
-            borderTop: '5px solid var(--color-inverse-background-strong)',
-          }} />
+          {tooltipContent}
         </div>
       )}
       <div style={{

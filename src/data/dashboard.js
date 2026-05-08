@@ -314,10 +314,10 @@ export const DASHBOARD_DATA = {
     'This month': {
       kpis: [
         { label: 'SLA Compliance',  value: '91%',    secondary: null,            secondaryLabel: null,         trend: '+1% vs last month',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [86,87,88,88,89,90,91] },
-        { label: 'Total Tickets',   value: '142',    secondary: '13 SLA breached', secondaryLabel: 'SLA breached', trend: '+8 vs last month', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
+        { label: 'Total Tickets',   value: '142',    secondary: '23 SLA breached', secondaryLabel: 'SLA breached', trend: '+8 vs last month', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
         { label: 'Resolved by AI', value: '52%',    secondary: null,            secondaryLabel: null,         trend: '+8% vs last month',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
         { label: 'MTTR',            value: '1.8 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.4 hrs vs last month', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '28 min', secondary: null,            secondaryLabel: null,         trend: '–5 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'MTTA',            value: '31 min', secondary: null,            secondaryLabel: null,         trend: '–5 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Access Mgmt', value: 124, color: BLUE  },
