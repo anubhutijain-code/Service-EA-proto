@@ -1688,7 +1688,7 @@ function BacklogGrowthCard({ data, blueScale = false }) {
   const agentActionedColor = blueScale ? 'var(--color-chart-blue-green-fill-4)' : 'var(--success-background-strong)';
 
   return (
-    <ChartCardShell title="Backlog growth — created vs actioned">
+    <ChartCardShell title="Overall trend">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
@@ -1698,8 +1698,8 @@ function BacklogGrowthCard({ data, blueScale = false }) {
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1 }} />
               <Area type="monotone" dataKey="created" name="Created" stroke={createdColor} fill={createdColor} fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
-              <Area type="monotone" dataKey="aiActioned" name="AI actioned" stroke={aiActionedColor} fill={aiActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
-              <Area type="monotone" dataKey="agentActioned" name="Agent actioned" stroke={agentActionedColor} fill={agentActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+              <Area type="monotone" dataKey="aiActioned" name="Resolved by AI" stroke={aiActionedColor} fill={aiActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
+              <Area type="monotone" dataKey="agentActioned" name="Resolved by agent" stroke={agentActionedColor} fill={agentActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -1710,11 +1710,11 @@ function BacklogGrowthCard({ data, blueScale = false }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: aiActionedColor, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>AI actioned</span>
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Resolved by AI</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: agentActionedColor, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Agent actioned</span>
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Resolved by agent</span>
           </div>
         </div>
       </div>

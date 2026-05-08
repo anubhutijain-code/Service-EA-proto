@@ -150,6 +150,15 @@ function SettingsRouteWrapper() {
   return <SettingsView queueId={queueId} />;
 }
 
+// ── Coming soon placeholder ────────────────────────────────────────────────────
+function ComingSoon() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', width: '100%' }}>
+      <span style={{ fontSize: 14, color: 'var(--text-disabled)', fontFamily: 'var(--font-sans, system-ui)' }}>Coming soon</span>
+    </div>
+  );
+}
+
 // ── Version gate for /settings ────────────────────────────────────────────────
 function SettingsIndexWrapper() {
   const { version } = useVersion();
@@ -200,9 +209,7 @@ export default function AsanaService() {
   const location = useLocation();
   const { mode: activeMode, serviceNav: activeServiceNav, workItem: workActiveItem } =
     getRouteState(location.pathname);
-  // Read version directly from localStorage — useVersion() would return the context
-  // default ('vision') here because AsanaService is the component that renders VersionProvider.
-  const version = localStorage.getItem('protoVersion') || 'vision';
+  const { version } = useVersion();
 
   const [role, setRole] = useState('admin2');
 
@@ -326,7 +333,6 @@ export default function AsanaService() {
   const mainLeft = sidebarOpen ? (secondaryVisible ? 64 + secondaryNavWidth : 64) : 0;
 
   return (
-    <VersionProvider>
     <FeatureFlagProvider>
     {/* Fixed root — truly viewport-locked, no flex-chain height dependencies */}
     <div className="fixed inset-0 overflow-hidden" style={{ background: 'var(--surface)' }}>
@@ -395,7 +401,7 @@ export default function AsanaService() {
             <InboxView defaultTab="Activity" />
           } />
           <Route path="/tickets" element={
-            <TicketsDashboard
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <TicketsDashboard
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -404,7 +410,7 @@ export default function AsanaService() {
             />
           } />
           <Route path="/tickets/:ticketId" element={
-            <TicketsRouteWrapper
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <TicketsRouteWrapper
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -413,14 +419,14 @@ export default function AsanaService() {
             />
           } />
           <Route path="/hr-tickets" element={
-            <HRTicketsDashboard
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <HRTicketsDashboard
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
             />
           } />
           <Route path="/hr-tickets/:ticketId" element={
-            <HRTicketsRouteWrapper
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <HRTicketsRouteWrapper
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
@@ -435,8 +441,12 @@ export default function AsanaService() {
             <CreateQueueWizard onDone={() => navigate('/tickets')} />
           } />
           <Route path="/dashboard" element={<DashboardView />} />
-          <Route path="/optimize" element={<OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
-          <Route path="/optimize-v2" element={<OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />} />
+          <Route path="/optimize" element={
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+          } />
+          <Route path="/optimize-v2" element={
+            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+          } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
           <Route path="/settings" element={<SettingsIndexWrapper />} />
           <Route path="/my-queue" element={
@@ -551,6 +561,5 @@ export default function AsanaService() {
 
     </div>
     </FeatureFlagProvider>
-    </VersionProvider>
   );
 }

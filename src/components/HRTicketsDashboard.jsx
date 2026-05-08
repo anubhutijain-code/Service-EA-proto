@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useVersion } from '../contexts/VersionContext';
 import Pill from './Pill';
 import StatCard from './StatCard';
 import { HR_STATS, HR_TABS, HR_TICKETS, filterHRTickets } from '../data/tickets';
@@ -180,6 +181,7 @@ function TableRow({ ticket, onClick, onMoreAction }) {
 
 export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusChange, onGoToLinkedITTicket, deepLinkTicketId, onDeepLinkHandled, onURLBack = null, initialTab = 'All Cases' }) {
   const navigate = useNavigate();
+  const { version } = useVersion();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState([]);
@@ -201,8 +203,10 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
 
   useEffect(() => {
     if (!deepLinkTicketId) return;
-    const found = allTickets.find(t => t.id === deepLinkTicketId);
-    if (found) setSelectedTicket(found);
+    if (!hideDetail) {
+      const found = allTickets.find(t => t.id === deepLinkTicketId);
+      if (found) setSelectedTicket(found);
+    }
     onDeepLinkHandled?.();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deepLinkTicketId]);
@@ -216,7 +220,9 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
     onHRCaseStatusChange?.(selectedTicket.id, itTicketId, newStatus);
   }
 
-  if (selectedTicket) {
+  const hideDetail = version === 'ea-mvp' || version === 'ea-ideal';
+
+  if (selectedTicket && !hideDetail) {
     return (
       <TicketDetailView
         ticket={selectedTicket}
@@ -325,7 +331,7 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
           <div style={{ minWidth: '100%', width: 'max-content' }}>
             <TableHeader />
             {rows.length > 0
-              ? rows.map(t => <TableRow key={t.id} ticket={t} onClick={() => navigate(`/hr-tickets/${t.id}`)} onMoreAction={handleMoreAction} />)
+              ? rows.map(t => <TableRow key={t.id} ticket={t} onClick={() => { if (!hideDetail) navigate(`/hr-tickets/${t.id}`); }} onMoreAction={handleMoreAction} />)
               : (
                 <div
                   className="flex items-center justify-center py-16 w-full text-sm text-text-disabled"
