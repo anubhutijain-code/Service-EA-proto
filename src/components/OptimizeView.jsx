@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { OPTIMIZE_GAPS } from '../data/optimize';
+import { useVersion } from '../contexts/VersionContext';
 
 // ─── Category config ───────────────────────────────────────────────────────────
 
@@ -669,6 +670,7 @@ function OptimizeOverview({ onTabSelect, statuses }) {
 // ─── OptimizeView ─────────────────────────────────────────────────────────────
 
 export default function OptimizeView({ onNavigateToTicket }) {
+  const { version } = useVersion();
   const [activeTab, setActiveTab] = useState('content');
   const [selectedItem, setSelectedItem] = useState(null);
   const [statuses, setStatuses] = useState({});
@@ -790,23 +792,25 @@ export default function OptimizeView({ onNavigateToTicket }) {
       </div>
 
       {/* ── Right: detail or overview ─────────────────────────────────────────── */}
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        {selectedItemInCurrentTab ? (
-          <GapDetailPanel
-            item={selectedItemInCurrentTab}
-            tabConfig={tab}
-            status={statuses[selectedItemInCurrentTab.id]}
-            onStatusChange={handleStatusChange}
-            onClose={() => setSelectedItem(null)}
-            onTicketClick={onNavigateToTicket}
-          />
-        ) : (
-          <OptimizeOverview
-            onTabSelect={handleTabSelectFromOverview}
-            statuses={statuses}
-          />
-        )}
-      </div>
+      {(version !== 'ea-mvp' && version !== 'ea-ideal') && (
+        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          {selectedItemInCurrentTab ? (
+            <GapDetailPanel
+              item={selectedItemInCurrentTab}
+              tabConfig={tab}
+              status={statuses[selectedItemInCurrentTab.id]}
+              onStatusChange={handleStatusChange}
+              onClose={() => setSelectedItem(null)}
+              onTicketClick={onNavigateToTicket}
+            />
+          ) : (
+            <OptimizeOverview
+              onTabSelect={handleTabSelectFromOverview}
+              statuses={statuses}
+            />
+          )}
+        </div>
+      )}
 
     </div>
   );

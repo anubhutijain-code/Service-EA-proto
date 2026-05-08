@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useVersion } from '../contexts/VersionContext';
 import Pill from './Pill';
 import StatCard from './StatCard';
 import { STATS, TABS, filterTickets, HR_TICKETS } from '../data/tickets';
@@ -176,6 +177,7 @@ function TableRow({ ticket, onClick, onMoreAction }) {
 
 export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTicket = () => {}, deepLinkTicketId = null, onDeepLinkHandled = () => {}, onURLBack = null, linkedHRTickets = {}, onLinkHRTicket = () => {}, onGoToLinkedHRTicket, initialTab = 'My Tickets' }) {
   const navigate = useNavigate();
+  const { version } = useVersion();
   const { dispatch } = useAppStore();
   const tickets = useTickets();
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -195,8 +197,10 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
   // Auto-open a ticket navigated to from the HR ticket banner
   useEffect(() => {
     if (!deepLinkTicketId) return;
-    const found = tickets.find(t => t.id === deepLinkTicketId);
-    if (found) setSelectedTicket(found);
+    if (!hideDetail) {
+      const found = tickets.find(t => t.id === deepLinkTicketId);
+      if (found) setSelectedTicket(found);
+    }
     onDeepLinkHandled();
   }, [deepLinkTicketId]);
 
@@ -349,7 +353,9 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
     onCreateHRTicket(hrTicket);
   }
 
-  if (selectedTicket) {
+  const hideDetail = version === 'ea-mvp' || version === 'ea-ideal';
+
+  if (selectedTicket && !hideDetail) {
     return (
       <TicketDetailView
         ticket={selectedTicket}
@@ -475,7 +481,7 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
                   <TableRow
                     key={t.id}
                     ticket={t}
-                    onClick={() => navigate(`/tickets/${t.id}`)}
+                    onClick={() => { if (!hideDetail) navigate(`/tickets/${t.id}`); }}
                     onMoreAction={handleMoreAction}
                   />
                 ))

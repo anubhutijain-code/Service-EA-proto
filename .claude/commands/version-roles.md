@@ -8,11 +8,12 @@ update this file to match.
 
 ## Versions
 
-Managed by `src/contexts/VersionContext.jsx`.
-- Three versions: **EA-MVP**, **EA-Ideal**, **Vision**
+Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.jsx` (above `AsanaService`) so all components including `AsanaService` can use `useVersion()`.
+- Three versions: **EA-MVP** (`ea-mvp`), **EA-Ideal** (`ea-ideal`), **Vision** (`vision`)
 - Default (localStorage fallback): `'vision'`
 - Hook: `const { version, setVersion } = useVersion()`
-- Version toggle in the UI (VersionSwitcher component) persists to `localStorage('protoVersion')`
+- Version toggle (`VersionToggle` component, bottom-right) persists to `localStorage('protoVersion')`
+- **Migration**: old values `'mvp'` → `'ea-mvp'`, `'ea'` → `'ea-ideal'` are auto-migrated on load in `VersionContext.jsx`
 
 ### Feature flags per version
 
@@ -23,6 +24,10 @@ Managed by `src/contexts/VersionContext.jsx`.
 | admin2: Overview (Home) nav item | ✗ | ✗ | ✓ |
 | admin2: My Tickets nav item | ✗ | ✗ | ✓ |
 | admin2: AI Deflections (Requests) nav item | ✗ | ✗ | ✓ |
+| IT queue (`/tickets`, `/tickets/:id`) | ✗ | ✗ | ✓ |
+| HR queue (`/hr-tickets`, `/hr-tickets/:id`) | ✗ | ✗ | ✓ |
+| Optimize page (`/optimize`) | ✗ | ✗ | ✓ |
+| Optimize V2 page (`/optimize-v2`) | ✗ | ✗ | ✓ |
 | *(add new flags here as they are introduced)* | | | |
 
 **Gate pattern:**
@@ -32,7 +37,11 @@ const { version } = useVersion();
 {version === 'vision' && <AssetsNavItem />}
 // show in EA-Ideal + Vision
 {(version === 'ea-ideal' || version === 'vision') && <SomeEAFeature />}
+// hide in EA-MVP + EA-Ideal (show "Coming soon" placeholder instead)
+{(version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <FullFeature />}
 ```
+
+`ComingSoon` is a local component in `AsanaService.jsx` that renders "Coming soon" centered in the content area.
 
 Never gate by role when the intent is a version difference, and vice versa.
 
