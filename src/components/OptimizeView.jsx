@@ -792,7 +792,7 @@ export default function OptimizeView({ onNavigateToTicket }) {
       </div>
 
       {/* ── Right: detail or overview ─────────────────────────────────────────── */}
-      {(version !== 'ea-mvp' && version !== 'ea-ideal') && (
+      {(version !== 'ea' && version !== 'ga') && (
         <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {selectedItemInCurrentTab ? (
             <GapDetailPanel

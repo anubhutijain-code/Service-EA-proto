@@ -220,7 +220,7 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
     onHRCaseStatusChange?.(selectedTicket.id, itTicketId, newStatus);
   }
 
-  const hideDetail = version === 'ea-mvp' || version === 'ea-ideal';
+  const hideDetail = version === 'ea' || version === 'ga';
 
   if (selectedTicket && !hideDetail) {
     return (

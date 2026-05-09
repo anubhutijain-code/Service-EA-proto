@@ -792,7 +792,7 @@ function KBLandingPage({ isAgent }) {
         </div>
 
         {syncedFolders.length === 0 ? (
-          version === 'ea-mvp'
+          version === 'ea'
             ? <KBMvpEmptyState onCreateClick={() => bulkCreation ? setCreateModalOpen(true) : navigate('/knowledge-base/new')} />
             : <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
         ) : (
