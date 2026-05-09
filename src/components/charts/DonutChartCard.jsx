@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer,
 } from 'recharts';
@@ -13,13 +14,14 @@ const DEFAULT_COLORS = [
   'var(--chart-neutral)',
 ];
 
-function CustomTooltip({ active, payload }) {
+function CustomTooltip({ active, payload, total, showPercent }) {
   if (!active || !payload?.length) return null;
   const p = payload[0];
+  const pct = showPercent && total ? ` (${Math.round(p.value / total * 100)}%)` : '';
   return (
     <div style={{
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
+      border: '1px solid var(--color-border)',
       borderRadius: 6,
       padding: '8px 10px',
       fontSize: 12, fontFamily: SFT, color: 'var(--text)',
@@ -27,7 +29,7 @@ function CustomTooltip({ active, payload }) {
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span style={{ width: 8, height: 8, borderRadius: 2, background: p.payload.color ?? p.color, display: 'inline-block' }} />
-        <span>{p.name}: {p.value}</span>
+        <span>{p.name}: {p.value}{pct}</span>
       </div>
     </div>
   );
@@ -57,13 +59,17 @@ export default function DonutChartCard({
   filterCount,
   showSeeAll = false,
   showMore = false,
+  showPercent = false,
   style,
 }) {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
   const palette = colors ?? DEFAULT_COLORS;
   const slices = data.map((d, i) => ({
     ...d,
     color: d.color ?? palette[i % palette.length],
   }));
+  const total = slices.reduce((sum, s) => sum + (s[valueKey] ?? 0), 0);
+  const opacity = i => hoveredIndex === null || hoveredIndex === i ? 1 : 0.2;
 
   return (
     <ChartCardShell
@@ -88,10 +94,14 @@ export default function DonutChartCard({
                 strokeWidth={2}
                 startAngle={90}
                 endAngle={-270}
+                onMouseEnter={(_, i) => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex(null)}
               >
-                {slices.map((s, i) => <Cell key={i} fill={s.color} />)}
+                {slices.map((s, i) => (
+                  <Cell key={i} fill={s.color} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />
+                ))}
               </Pie>
-              <RechartsTooltip content={<CustomTooltip />} />
+              <RechartsTooltip content={<CustomTooltip total={total} showPercent={showPercent} />} wrapperStyle={{ zIndex: 10 }} />
             </PieChart>
           </ResponsiveContainer>
           {centerLabel != null && (

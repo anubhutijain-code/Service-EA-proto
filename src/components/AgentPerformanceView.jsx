@@ -104,9 +104,9 @@ function KpiCard({ label, value, suffix, better }) {
         background: 'var(--background-weak)',
         borderRadius: 10,
         padding: '18px 20px',
-        border: '1px solid var(--border)',
-        boxShadow: hov ? 'var(--elevation-md)' : 'var(--elevation-sm)',
-        transition: 'box-shadow 0.15s',
+        border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+        boxShadow: hov ? 'var(--shadow-md)' : 'none',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
       }}
     >
       <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: '0 0 8px', lineHeight: '16px' }}>{label}</p>
@@ -121,12 +121,18 @@ function KpiCard({ label, value, suffix, better }) {
 // ── Trend chart ────────────────────────────────────────────────────────────────
 
 function TrendChart({ title, dataKey, teamKey, data, color, unit, domain }) {
+  const [hov, setHov] = useState(false);
   return (
-    <div style={{
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
       background: 'var(--background-weak)',
-      border: '1px solid var(--border)',
+      border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
       borderRadius: 8,
       padding: '16px 20px 12px',
+      boxShadow: hov ? 'var(--shadow-md)' : 'none',
+      transition: 'box-shadow 0.15s, border-color 0.15s',
     }}>
       <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, margin: '0 0 4px', letterSpacing: '-0.2px' }}>{title}</p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
@@ -139,12 +145,12 @@ function TrendChart({ title, dataKey, teamKey, data, color, unit, domain }) {
       </div>
       <ResponsiveContainer width="100%" height={100}>
         <LineChart data={data} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
           <XAxis dataKey="label" tick={TICK} axisLine={false} tickLine={false} />
           <YAxis tick={TICK} axisLine={false} tickLine={false} domain={domain} tickFormatter={v => unit ? `${v}${unit}` : v} />
           <RechartsTooltip
             formatter={(val, name) => [`${val}${unit ?? ''}`, name === dataKey ? 'Me' : 'Team avg']}
-            contentStyle={{ fontSize: 12, fontFamily: SFT, border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)' }}
+            contentStyle={{ fontSize: 12, fontFamily: SFT, border: '1px solid var(--color-border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)' }}
             labelStyle={{ color: 'var(--text-weak)', marginBottom: 4 }}
           />
           <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={{ r: 3, fill: color }} activeDot={{ r: 4 }} />
@@ -161,7 +167,7 @@ function StarRating({ value }) {
   return (
     <div style={{ display: 'flex', gap: 2 }}>
       {[1, 2, 3, 4, 5].map(i => (
-        <svg key={i} viewBox="0 0 12 12" width="11" height="11" fill={i <= value ? 'var(--warning-background-strong)' : 'var(--border)'}>
+        <svg key={i} viewBox="0 0 12 12" width="11" height="11" fill={i <= value ? 'var(--warning-background-strong)' : 'var(--color-border)'}>
           <path d="M6 1l1.3 2.6L10 4.1 8 6.1l.5 2.9L6 7.6 3.5 9 4 6.1 2 4.1l2.7-.5L6 1z"/>
         </svg>
       ))}
@@ -178,12 +184,12 @@ function TableHeader() {
   return (
     <div style={{
       display: 'grid', gridTemplateColumns: COL_WIDTHS,
-      borderBottom: '1px solid var(--border)',
+      borderBottom: '1px solid var(--color-border)',
     }}>
       {cols.map((h, i) => (
         <div key={h} style={{
           padding: '0 16px', height: 36, display: 'flex', alignItems: 'center',
-          borderRight: i < cols.length - 1 ? '1px solid var(--border)' : 'none',
+          borderRight: i < cols.length - 1 ? '1px solid var(--color-border)' : 'none',
         }}>
           <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT }}>{h}</span>
         </div>
@@ -207,7 +213,7 @@ function TicketRow({ ticket, last }) {
       onMouseLeave={() => setHov(false)}
       style={{
         display: 'grid', gridTemplateColumns: COL_WIDTHS,
-        borderBottom: last ? 'none' : '1px solid var(--border)',
+        borderBottom: last ? 'none' : '1px solid var(--color-border)',
         background: hov ? 'var(--background-medium)' : 'transparent',
         transition: 'background 0.1s', cursor: 'pointer',
       }}
@@ -215,7 +221,7 @@ function TicketRow({ ticket, last }) {
       {cells.map((cell, i) => (
         <div key={i} style={{
           padding: '0 16px', height: 48, display: 'flex', alignItems: 'center',
-          borderRight: i < cells.length - 1 ? '1px solid var(--border)' : 'none',
+          borderRight: i < cells.length - 1 ? '1px solid var(--color-border)' : 'none',
           overflow: 'hidden',
         }}>
           {cell}
@@ -273,7 +279,7 @@ export default function AgentPerformanceView() {
       {/* Recently resolved — flat table with column dividers */}
       <div>
         <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', margin: '0 0 10px', fontFamily: SFT, letterSpacing: '-0.2px' }}>Recently resolved</p>
-        <div style={{ borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ borderTop: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)' }}>
           <TableHeader />
           {tickets.map((t, i) => (
             <TicketRow key={t.id} ticket={t} last={i === tickets.length - 1} />

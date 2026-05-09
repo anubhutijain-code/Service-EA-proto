@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SFT } from '../../constants/typography';
 
 function FilterIcon() {
@@ -14,7 +15,7 @@ export function FilterChip({ count = 1 }) {
       display: 'inline-flex', alignItems: 'center', gap: 6,
       height: 24, padding: '0 10px',
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
+      border: '1px solid var(--color-border)',
       borderRadius: 999,
       fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT,
     }}>
@@ -37,7 +38,7 @@ export function SeeAllButton() {
     <button type="button" style={{
       height: 28, padding: '0 12px',
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
+      border: '1px solid var(--color-border)',
       borderRadius: 6,
       fontSize: 12, color: 'var(--text)', fontFamily: SFT, fontWeight: 400,
       cursor: 'pointer',
@@ -56,19 +57,24 @@ export default function ChartCardShell({
   style,
   bodyStyle,
 }) {
+  const [hov, setHov] = useState(false);
   return (
-    <div style={{
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
       borderRadius: 10,
       padding: '20px 24px 24px',
-      boxShadow: 'var(--elevation-sm)',
       display: 'flex',
       flexDirection: 'column',
       gap: 24,
       height: '100%',
       boxSizing: 'border-box',
       ...style,
+      border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+      boxShadow: hov ? 'var(--shadow-md)' : 'none',
+      transition: 'box-shadow 0.15s, border-color 0.15s',
     }}>
       {title && (
         <p style={{

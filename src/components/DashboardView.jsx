@@ -12,6 +12,7 @@ import { DASHBOARD_DATA, QUEUE_OPTIONS, TICKET_RESOLUTION_BY_TYPE, KB_PERFORMANC
 import { SFT } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
 import { BarChartCard, DonutChartCard, AreaChartCard, MetricCard, ChartCardShell } from './charts';
+import Avatar from './ui/Avatar';
 import { ReactGridLayout as GridLayout, WidthProvider } from 'react-grid-layout/legacy';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
@@ -19,7 +20,7 @@ import 'react-resizable/css/styles.css';
 const TICK = { fontSize: 11, fill: 'var(--text-disabled)', fontFamily: SFT };
 const CARD = {
   background: 'var(--background-weak)',
-  border: '1px solid var(--border)',
+  border: '1px solid var(--color-border)',
   borderRadius: 8,
 };
 
@@ -73,8 +74,17 @@ function TrendDown({ color = 'currentColor', size = 10 }) {
 // ─── Shared helpers ────────────────────────────────────────────────────────────
 
 function ChartCard({ title, subtitle, children, style }) {
+  const [hov, setHov] = useState(false);
   return (
-    <div style={{ ...CARD, padding: '20px 24px', ...style }}>
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        ...CARD, padding: '20px 24px', ...style,
+        border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+        boxShadow: hov ? 'var(--shadow-md)' : 'none',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
+      }}>
       <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 2px' }}>{title}</p>
       {subtitle && <p style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, margin: '0 0 16px' }}>{subtitle}</p>}
       {children}
@@ -117,9 +127,9 @@ function KpiCard({ label, value, trend, trendGood, spark = [] }) {
         background: 'var(--background-weak)',
         borderRadius: 10,
         padding: '18px 20px',
-        border: '1px solid var(--border)',
-        boxShadow: hov ? 'var(--shadow-md)' : 'var(--shadow-sm)',
-        transition: 'box-shadow 0.15s',
+        border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+        boxShadow: hov ? 'var(--shadow-md)' : 'none',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
       }}>
       <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: '0 0 8px', lineHeight: '16px' }}>{label}</p>
       <p style={{ fontFamily: '"SF Pro Display"', fontSize: 48, fontWeight: 400, color: 'var(--text)', lineHeight: '56px', letterSpacing: '0.35px', margin: '0 0 6px', fontFeatureSettings: "'liga' off, 'clig' off" }}>{value}</p>
@@ -181,7 +191,7 @@ function TopicVolumeCard() {
     <div style={{ ...CARD, display: 'flex', height: 480, overflow: 'hidden' }}>
 
       {/* ── Left: treemap ──────────────────────────────────────────────── */}
-      <div style={{ flex: '0 0 60%', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ flex: '0 0 60%', borderRight: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: '14px 20px 8px', flexShrink: 0 }}>
           <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 1px' }}>Ticket topics</p>
           <p style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Volume by category · this month</p>
@@ -209,7 +219,7 @@ function TopicVolumeCard() {
           {TICKET_TOPICS.map((topic, i) => (
             <div key={topic.name} style={{
               flex: 1, display: 'flex', alignItems: 'center', gap: 8,
-              borderBottom: i < TICKET_TOPICS.length - 1 ? '1px solid var(--border)' : 'none',
+              borderBottom: i < TICKET_TOPICS.length - 1 ? '1px solid var(--color-border)' : 'none',
               minHeight: 0,
             }}>
               <span style={{ width: 86, fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -283,7 +293,7 @@ function PeriodFilterButton({ value, onChange }) {
       {open && (
         <div style={{
           position: 'absolute', top: 'calc(100% + 4px)', left: 0,
-          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          background: 'var(--background-weak)', border: '1px solid var(--color-border)',
           borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
           zIndex: 50, minWidth: 160, paddingBlock: 4,
         }}>
@@ -337,7 +347,7 @@ function QueueDropdown({ value, onChange }) {
         style={{
           height: 30, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 5,
           fontSize: 12, fontFamily: SFT, fontWeight: 500, color: 'var(--text)',
-          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          background: 'var(--background-weak)', border: '1px solid var(--color-border)',
           borderRadius: 6, cursor: 'pointer', transition: 'background 0.1s',
         }}>
         {label}<ChevronDownIcon />
@@ -345,7 +355,7 @@ function QueueDropdown({ value, onChange }) {
       {open && (
         <div style={{
           position: 'absolute', top: '100%', right: 0, marginTop: 4,
-          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          background: 'var(--background-weak)', border: '1px solid var(--color-border)',
           borderRadius: 8, boxShadow: 'var(--shadow-md)', zIndex: 30, minWidth: 150, paddingBlock: 4,
         }}>
           {QUEUE_OPTIONS.map(opt => (
@@ -496,14 +506,14 @@ function DashIntegrationsCard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 11, color: 'var(--text-disabled)', fontFamily: SFT }}>Connected</span>
           {CONNECTED_INTEGRATIONS.map(int => (
-            <div key={int.id} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 4px', borderRadius: 20, background: 'var(--background-medium)', border: '1px solid var(--border)' }}>
+            <div key={int.id} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 4px', borderRadius: 20, background: 'var(--background-medium)', border: '1px solid var(--color-border)' }}>
               {DASH_LOGO[int.id]}
               <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text)', fontFamily: SFT }}>{int.name}</span>
             </div>
           ))}
         </div>
       </div>
-      <div style={{ background: 'var(--background-medium)', padding: '14px 20px 20px', borderTop: '1px solid var(--border)' }}>
+      <div style={{ background: 'var(--background-medium)', padding: '14px 20px 20px', borderTop: '1px solid var(--color-border)' }}>
         <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, margin: '0 0 12px' }}>Recommended integrations</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           {RECOMMENDED_INTEGRATIONS.map(item => <DashRecommendedTile key={item.id} item={item} />)}
@@ -516,7 +526,7 @@ function DashIntegrationsCard() {
 // ─── Ticket Resolution by Type ─────────────────────────────────────────────────
 
 const COL  = 'text-xs font-medium text-text-weak px-2 py-2 text-left whitespace-nowrap flex items-center';
-const divStyle = { borderRight: '1px solid var(--border)' };
+const divStyle = { borderRight: '1px solid var(--color-border)' };
 
 function TicketResolutionTable() {
   const rows = TICKET_RESOLUTION_BY_TYPE;
@@ -529,7 +539,7 @@ function TicketResolutionTable() {
 
       <div style={{ padding: '0 24px' }}>
       {/* Column headers — no background */}
-      <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--color-border)' }}>
         <div className={COL} style={{ ...divStyle, flex: 1 }}>Ticket Type</div>
         <div className={`${COL} w-[110px] text-right`} style={divStyle}>Total</div>
         <div className={`${COL} w-[110px] text-right`} style={divStyle}>AI Self-Service</div>
@@ -542,7 +552,7 @@ function TicketResolutionTable() {
       {rows.map((row, i) => (
         <div key={i}
           className="group flex items-stretch w-full bg-background-weak hover:bg-background-medium transition-colors"
-          style={{ borderBottom: '1px solid var(--border)' }}>
+          style={{ borderBottom: '1px solid var(--color-border)' }}>
           <div className="px-2 flex flex-col justify-center" style={{ flex: 1, ...divStyle, paddingTop: 8, paddingBottom: 8, minHeight: 52 }}>
             <p style={{ fontSize: 14, color: 'var(--text)', fontFamily: SFT, margin: 0, lineHeight: '22px' }}>{row.type}</p>
             {row.insight && (
@@ -627,7 +637,7 @@ function KBImpactPill({ impact }) {
 function KBInsightRow({ insight, divider }) {
   const catStyle = KB_CAT_STYLES[insight.category] ?? { bg: 'var(--background-medium)', color: 'var(--text-weak)' };
   return (
-    <div style={{ padding: '13px 0', borderBottom: divider ? '1px solid var(--border)' : 'none' }}>
+    <div style={{ padding: '13px 0', borderBottom: divider ? '1px solid var(--color-border)' : 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5, flexWrap: 'wrap' }}>
         <span style={{ fontSize: 11, fontWeight: 500, fontFamily: SFT, padding: '2px 7px', borderRadius: 4, background: catStyle.bg, color: catStyle.color, flexShrink: 0 }}>
           {insight.category}
@@ -652,7 +662,7 @@ function KBPerformanceCard() {
         <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Article views, ticket deflections, and content gaps</p>
       </div>
       <div style={{ padding: '0 24px' }}>
-        <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--border)' }}>
+        <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--color-border)' }}>
           <div className={COL} style={{ ...divStyle, flex: 1 }}>Article</div>
           <div className={`${COL} w-[110px] text-right`} style={divStyle}>Views</div>
           <div className={`${COL} w-[110px] text-right`} style={divStyle}>Deflections</div>
@@ -661,7 +671,7 @@ function KBPerformanceCard() {
         {kb.topArticles.map((a, i) => (
           <div key={i}
             className="group flex items-stretch w-full bg-background-weak hover:bg-background-medium transition-colors"
-            style={{ borderBottom: '1px solid var(--border)' }}>
+            style={{ borderBottom: '1px solid var(--color-border)' }}>
             <div className="px-4 flex items-center" style={{ flex: 1, ...divStyle, minHeight: 52 }}>
               <span style={{ fontSize: 14, color: 'var(--text)', fontFamily: SFT }}>{a.title}</span>
             </div>
@@ -753,7 +763,7 @@ function WorkloadPortalTooltip({ tooltip }) {
       <p style={{ color: open >= WL_THRESHOLD ? 'var(--danger-text)' : 'var(--text)', margin: '0 0 8px', fontWeight: 600, fontSize: 13 }}>
         {open} open
       </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--color-border)', paddingTop: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
           <span style={{ fontSize: 11, color: 'var(--text-weak)' }}>Resolved (wk)</span>
           <span style={{ fontSize: 11, color: 'var(--text)', fontWeight: 500 }}>{agent.resolvedThisWeek}</span>
@@ -786,9 +796,9 @@ function TeamKpiCard({ label, value }) {
         background: 'var(--background-weak)',
         borderRadius: 10,
         padding: '18px 20px',
-        border: '1px solid var(--border)',
-        boxShadow: hov ? 'var(--shadow-md)' : 'var(--shadow-sm)',
-        transition: 'box-shadow 0.15s',
+        border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+        boxShadow: hov ? 'var(--shadow-md)' : 'none',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
       }}>
       <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: '0 0 8px', lineHeight: '16px' }}>{label}</p>
       <p style={{ fontFamily: '"SF Pro Display"', fontSize: 48, fontWeight: 400, color: 'var(--text)', lineHeight: '56px', letterSpacing: '0.35px', margin: 0, fontFeatureSettings: "'liga' off, 'clig' off" }}>{value}</p>
@@ -810,7 +820,7 @@ function AgentDropdown({ agents, selectedAgent, onChange }) {
         style={{
           height: 30, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 5,
           fontSize: 12, fontFamily: SFT, fontWeight: 500, color: 'var(--text)',
-          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          background: 'var(--background-weak)', border: '1px solid var(--color-border)',
           borderRadius: 6, cursor: 'pointer', transition: 'background 0.1s',
         }}>
         {label}<ChevronDownIcon />
@@ -818,7 +828,7 @@ function AgentDropdown({ agents, selectedAgent, onChange }) {
       {open && (
         <div style={{
           position: 'absolute', top: '100%', left: 0, marginTop: 4,
-          background: 'var(--background-weak)', border: '1px solid var(--border)',
+          background: 'var(--background-weak)', border: '1px solid var(--color-border)',
           borderRadius: 8, boxShadow: 'var(--shadow-md)', zIndex: 30, minWidth: 180, paddingBlock: 4,
         }}>
           {options.map(opt => (
@@ -889,11 +899,11 @@ function TeamTab() {
       <div style={{ ...CARD, border: 'none', display: 'flex', overflow: 'hidden' }}>
 
         {/* Left column — agent names/badges (does not scroll) */}
-        <div style={{ width: 200, flexShrink: 0, borderRight: '1px solid var(--border)' }}>
+        <div style={{ width: 200, flexShrink: 0, borderRight: '1px solid var(--color-border)' }}>
           {/* Header cell matching date header height */}
           <div style={{
             height: 32, background: 'white',
-            borderBottom: '1px solid var(--border)',
+            borderBottom: '1px solid var(--color-border)',
             display: 'flex', alignItems: 'center', padding: '0 10px',
             fontSize: 12, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT,
           }}>Agent</div>
@@ -901,7 +911,7 @@ function TeamTab() {
           {visibleAgents.map((agent, i) => (
             <div key={agent.id} style={{
               height: chartHeight,
-              borderBottom: i < visibleAgents.length - 1 ? '1px solid var(--border)' : 'none',
+              borderBottom: i < visibleAgents.length - 1 ? '1px solid var(--color-border)' : 'none',
               display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px',
             }}>
               <div style={{
@@ -932,7 +942,7 @@ function TeamTab() {
 
             {/* Date header */}
             <div style={{
-              height: 32, borderBottom: '1px solid var(--border)',
+              height: 32, borderBottom: '1px solid var(--color-border)',
               background: 'white', position: 'relative',
             }}>
               {WEEK_STARTS.map(ws => (
@@ -957,7 +967,7 @@ function TeamTab() {
             {visibleAgents.map((agent, i) => (
               <div key={agent.id} style={{
                 height: chartHeight,
-                borderBottom: i < visibleAgents.length - 1 ? '1px solid var(--border)' : 'none',
+                borderBottom: i < visibleAgents.length - 1 ? '1px solid var(--color-border)' : 'none',
                 overflow: 'hidden',
               }}>
                 <AreaChart
@@ -1073,12 +1083,12 @@ function LeaderboardTab() {
       </div>
 
       {/* Table */}
-      <div style={{ background: 'var(--background-weak)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ background: 'var(--background-weak)', border: '1px solid var(--color-border)', borderRadius: 8, overflow: 'hidden' }}>
         {/* Header */}
         <div style={{
           display: 'grid', gridTemplateColumns: '48px 1fr 100px 80px 80px 80px 120px',
           padding: '0 20px', height: 36, alignItems: 'center',
-          borderBottom: '1px solid var(--border)', background: 'var(--surface)',
+          borderBottom: '1px solid var(--color-border)', background: 'var(--surface)',
         }}>
           <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT }}>#</span>
           <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT }}>Agent</span>
@@ -1137,7 +1147,7 @@ function LbRow({ agent, rank, rankStyle, last }) {
       style={{
         display: 'grid', gridTemplateColumns: '48px 1fr 100px 80px 80px 80px 120px',
         padding: '0 20px', height: 52, alignItems: 'center',
-        borderBottom: last ? 'none' : '1px solid var(--border)',
+        borderBottom: last ? 'none' : '1px solid var(--color-border)',
         background: agent.isMe
           ? 'rgba(71, 134, 255, 0.06)'
           : hov ? 'var(--background-medium)' : 'transparent',
@@ -1218,13 +1228,6 @@ function GridItemWrapper({ children }) {
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
     >
-      {/* Shadow layer — outside overflow:hidden so it isn't clipped */}
-      <div style={{
-        position: 'absolute', inset: 0, borderRadius: 10,
-        boxShadow: hov ? 'var(--elevation-md)' : 'var(--elevation-sm)',
-        transition: 'box-shadow 0.15s',
-        pointerEvents: 'none', zIndex: 2,
-      }} />
       {/* Content — overflow:hidden clips chart overflow within the slot */}
       <div style={{ height: '100%', overflow: 'hidden', borderRadius: 10, position: 'relative' }}>
         <div
@@ -1236,7 +1239,7 @@ function GridItemWrapper({ children }) {
             opacity: hov ? 1 : 0, transition: 'opacity 0.15s',
             color: 'var(--text-disabled)',
             background: 'var(--surface)',
-            border: '1px solid var(--border)',
+            border: '1px solid var(--color-border)',
             lineHeight: 0,
           }}
         >
@@ -1326,7 +1329,7 @@ function DraggableChartGrid({ items }) {
 // Uses the 4 canonical chart components from ./charts. Only rendered when
 // useVersion() returns 'ea-mvp'; EA-Ideal/Vision keep the bespoke Overview above.
 
-const C_DEFLECTED = 'var(--chart-blue-green-fill-6)';
+const C_DEFLECTED = 'var(--chart-blue-fill-6)';
 const C_ESCALATED = 'var(--chart-red-fill-5)';
 const AREA_TICK   = { fontSize: 10, fill: 'var(--color-text-disabled)', fontFamily: SFT };
 
@@ -1421,48 +1424,48 @@ function ResolvedVsEscalatedCard({ eaData }) {
   );
 }
 
-const COL_ASSIGNED = 120;
-const COL_RESOLVED = 120;
-const COL_SLA      = 120;
+const COL_ASSIGNED    = 80;
+const COL_IN_PROGRESS = 100;
+const COL_RESOLVED    = 80;
+const COL_SLA         = 80;
 
 function AgentWorkloadTableCard({ eaData }) {
   return (
     <ChartCardShell title="Agent workload & SLA health">
       {/* Header row */}
-      <div style={{ display: 'flex', alignItems: 'center', paddingBottom: 8, borderBottom: '1px solid var(--border)', marginBottom: 2 }}>
-        <div style={{ flex: 1, fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Name</div>
-        <div style={{ width: COL_ASSIGNED, textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Assigned</div>
-        <div style={{ width: COL_RESOLVED, textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Resolved</div>
-        <div style={{ width: COL_SLA,      textAlign: 'center', fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>SLA</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 8, borderBottom: '1px solid var(--color-border)', marginBottom: 2 }}>
+        <div style={{ width: 28, flexShrink: 0 }} />
+        <div style={{ flex: 1, fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, textAlign: 'left' }}>Agent</div>
+        <div style={{ width: COL_ASSIGNED,    fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Open</div>
+        <div style={{ width: COL_IN_PROGRESS, fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>In progress</div>
+        <div style={{ width: COL_RESOLVED,    fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Resolved</div>
+        <div style={{ width: COL_SLA,         fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>SLA</div>
       </div>
       {/* Data rows */}
       {eaData.agentSlaHealth.map((agent, i) => {
         const teamAgent  = TEAM_DATA.agents.find(a => a.name === agent.name);
-        const assigned   = teamAgent ? teamAgent.daily[TEAM_DATA.todayIndex] : '—';
+        const open       = teamAgent ? teamAgent.daily[TEAM_DATA.todayIndex] : '—';
+        const inProgress = agent.inProgress ?? '—';
         const resolved   = teamAgent ? teamAgent.resolvedThisWeek : '—';
         const sla = agent.slaHealth;
         const badgeBg    = sla >= 90 ? 'var(--success-background)' : sla >= 70 ? 'var(--warning-background)' : 'var(--danger-background)';
         const badgeColor = sla >= 90 ? 'var(--success-text)'       : sla >= 70 ? 'var(--warning-text)'       : 'var(--danger-text)';
-        const avatarBg   = `var(--color-chart-blue-green-fill-${i + 1})`;
         return (
           <div key={agent.name} style={{ display: 'flex', alignItems: 'center', height: 44, gap: 10 }}>
-            <div style={{
-              width: 28, height: 28, borderRadius: '50%', background: avatarBg,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 10, fontWeight: 600, color: '#fff', fontFamily: SFT, flexShrink: 0,
-            }}>
-              {agent.initials}
-            </div>
+            <Avatar name={agent.name} size={28} />
             <div style={{ flex: 1, fontSize: 13, color: 'var(--text)', fontFamily: SFT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {agent.name}
             </div>
-            <div style={{ width: COL_ASSIGNED, textAlign: 'center', fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
-              {assigned}
+            <div style={{ width: COL_ASSIGNED,    fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
+              {open}
             </div>
-            <div style={{ width: COL_RESOLVED, textAlign: 'center', fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
+            <div style={{ width: COL_IN_PROGRESS, fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
+              {inProgress}
+            </div>
+            <div style={{ width: COL_RESOLVED,    fontSize: 13, color: 'var(--text)', fontFamily: SFT, flexShrink: 0 }}>
               {resolved}
             </div>
-            <div style={{ width: COL_SLA, flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+            <div style={{ width: COL_SLA, flexShrink: 0 }}>
               <span style={{
                 fontSize: 12, fontWeight: 600, fontFamily: SFT,
                 padding: '2px 8px', borderRadius: 4,
@@ -1484,25 +1487,27 @@ function ChannelIntakeResolvedCard({ eaData }) {
       title="Ticket intake vs. resolved by channel"
       data={eaData.channelIntakeResolved}
       xKey="channel"
-      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-green-fill-7)' }}
-      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-hot-pink-fill-1)' }}
+      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-fill-7)' }}
+      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-indigo-fill-1)' }}
     />
   );
 }
 
 function SlaPriorityCard({ eaData }) {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const opacity = i => hoveredIndex === null || hoveredIndex === i ? 1 : 0.2;
   return (
     <ChartCardShell title="SLA compliance by priority">
       <ResponsiveContainer width="100%" height={260}>
-        <BarChart data={eaData.slaByPriority} layout="vertical" margin={{ top: 4, right: 48, bottom: 0, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+        <BarChart data={eaData.slaByPriority} layout="vertical" margin={{ top: 4, right: 48, bottom: 0, left: 8 }} onMouseLeave={() => setHoveredIndex(null)}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" horizontal={false} />
           <XAxis type="number" domain={[0, 100]} tick={TICK} axisLine={false} tickLine={false} tickFormatter={v => `${v}%`} />
           <YAxis type="category" dataKey="priority" tick={{ ...TICK, fontSize: 11 }} axisLine={false} tickLine={false} width={100} />
           <RechartsTooltip
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
-                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+                <div style={{ background: 'var(--surface)', border: '1px solid var(--color-border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
                   <div style={{ color: 'var(--text-weak)', marginBottom: 2 }}>{label}</div>
                   <div style={{ fontWeight: 500 }}>{payload[0].value}% within SLA</div>
                 </div>
@@ -1510,9 +1515,9 @@ function SlaPriorityCard({ eaData }) {
             }}
             cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }}
           />
-          <Bar dataKey="compliance" name="SLA compliance" radius={[0, 3, 3, 0]} maxBarSize={28}>
+          <Bar dataKey="compliance" name="SLA compliance" radius={[0, 3, 3, 0]} maxBarSize={28} onMouseEnter={(_, i) => setHoveredIndex(i)}>
             {eaData.slaByPriority.map((_, i) => (
-              <Cell key={i} fill={`var(--color-chart-blue-green-fill-${i * 2 + 1})`} />
+              <Cell key={i} fill={`var(--color-chart-blue-fill-${i * 2 + 1})`} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />
             ))}
             <LabelList dataKey="compliance" position="right" formatter={v => `${v}%`} style={{ fontSize: 11, fill: 'var(--text-weak)', fontFamily: SFT }} />
           </Bar>
@@ -1569,6 +1574,7 @@ function OverviewMVP({ data, total, eaData }) {
           nameKey="name"
           centerLabel={intakeTotal}
           centerSublabel="tickets"
+          showPercent
         />
       ),
     },
@@ -1621,7 +1627,7 @@ function DashboardKpiCard({ label, value, secondary, trend, trendGood, descripti
           left: '50%',
           transform: 'translateX(-50%)',
           background: 'var(--surface)',
-          border: '1px solid var(--border)',
+          border: '1px solid var(--color-border)',
           color: 'var(--text)',
           fontFamily: SFT,
           fontSize: 12,
@@ -1638,8 +1644,11 @@ function DashboardKpiCard({ label, value, secondary, trend, trendGood, descripti
         </div>
       )}
       <div style={{
-        background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 10, padding: '20px 24px', boxShadow: 'var(--elevation-sm)',
+        background: 'var(--surface)',
+        border: tipVisible ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+        borderRadius: 10, padding: '20px 24px',
+        boxShadow: tipVisible ? 'var(--shadow-md)' : 'none',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
         display: 'flex', flexDirection: 'column', gap: 4, height: '100%', boxSizing: 'border-box',
       }}>
         <div style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT }}>{label}</div>
@@ -1664,7 +1673,7 @@ function SlaBrechesCard({ eaData }) {
     <ChartCardShell title="SLA breaches by week" filterCount={1} showMore>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={eaData.teamWorkloadBySla} margin={{ top: 16, right: 8, bottom: 0, left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
           <XAxis dataKey="week" tick={TICK} axisLine={false} tickLine={false} />
           <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
           <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
@@ -1695,7 +1704,7 @@ function BacklogGrowthTooltip({ active, payload, label }) {
   const ai = payload.find(p => p.dataKey === 'aiActioned')?.value ?? 0;
   const agent = payload.find(p => p.dataKey === 'agentActioned')?.value ?? 0;
   return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--color-border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
       <div style={{ color: 'var(--text-weak)', marginBottom: 4 }}>{label}</div>
       {payload.map(p => (
         <div key={p.dataKey} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1703,7 +1712,7 @@ function BacklogGrowthTooltip({ active, payload, label }) {
           <span>{p.name}: {p.value}</span>
         </div>
       ))}
-      <div style={{ marginTop: 4, color: 'var(--text-weak)', borderTop: '1px solid var(--border)', paddingTop: 4 }}>
+      <div style={{ marginTop: 4, color: 'var(--text-weak)', borderTop: '1px solid var(--color-border)', paddingTop: 4 }}>
         Total resolved: {ai + agent}
       </div>
     </div>
@@ -1711,9 +1720,9 @@ function BacklogGrowthTooltip({ active, payload, label }) {
 }
 
 function BacklogGrowthCard({ data, blueScale = false }) {
-  const createdColor       = blueScale ? 'var(--color-chart-blue-green-fill-7)' : 'var(--warning-background-strong)';
-  const aiActionedColor    = blueScale ? 'var(--color-chart-hot-pink-fill-1)' : 'var(--selected-background-strong)';
-  const agentActionedColor = blueScale ? 'var(--color-chart-blue-green-fill-4)' : 'var(--success-background-strong)';
+  const createdColor       = blueScale ? 'var(--color-chart-blue-fill-7)' : 'var(--warning-background-strong)';
+  const aiActionedColor    = blueScale ? 'var(--color-chart-indigo-fill-1)' : 'var(--selected-background-strong)';
+  const agentActionedColor = blueScale ? 'var(--color-chart-blue-fill-4)' : 'var(--success-background-strong)';
 
   return (
     <ChartCardShell title="Overall trend">
@@ -1721,10 +1730,10 @@ function BacklogGrowthCard({ data, blueScale = false }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
               <XAxis dataKey="month" tick={TICK} axisLine={false} tickLine={false} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
-              <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1 }} />
+              <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--color-border)', strokeWidth: 1 }} />
               <Area type="monotone" dataKey="created" name="Created" stroke={createdColor} fill={createdColor} fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
               <Area type="monotone" dataKey="aiActioned" name="Resolved by AI" stroke={aiActionedColor} fill={aiActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
               <Area type="monotone" dataKey="agentActioned" name="Resolved by agent" stroke={agentActionedColor} fill={agentActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
@@ -1821,7 +1830,7 @@ function AgentWorkloadRow({ agent, teamAgent }) {
             <YAxis hide domain={[0, 'auto']} />
             <RechartsTooltip
               content={<AgentSparkTooltip agentName={agent.name} slaHealth={agent.slaHealth} csat={teamAgent?.csat ?? '–'} containerRef={sparkRef} />}
-              cursor={{ stroke: 'var(--border)', strokeWidth: 1 }}
+              cursor={{ stroke: 'var(--color-border)', strokeWidth: 1 }}
               isAnimationActive={false}
             />
             <Area type="monotone" dataKey="open" stroke={areaColor} fill={areaColor} fillOpacity={0.2} strokeWidth={1.5} dot={false} isAnimationActive={false} />
@@ -1857,17 +1866,19 @@ function AgentWorkloadCard({ eaData }) {
 // ─── EA Overview ──────────────────────────────────────────────────────────────
 
 function DeflectionByCategory({ eaData, blueScale = false }) {
-  const deflectedColor = blueScale ? 'var(--color-chart-hot-pink-fill-1)' : 'var(--selected-background-strong)';
-  const escalatedColor = blueScale ? 'var(--color-chart-blue-green-fill-4)' : 'var(--danger-background-strong)';
-  const openColor      = blueScale ? 'var(--color-chart-blue-green-fill-7)' : 'var(--warning-background-strong)';
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const deflectedColor = blueScale ? 'var(--color-chart-indigo-fill-1)' : 'var(--selected-background-strong)';
+  const escalatedColor = blueScale ? 'var(--color-chart-blue-fill-4)' : 'var(--danger-background-strong)';
+  const openColor      = blueScale ? 'var(--color-chart-blue-fill-7)' : 'var(--warning-background-strong)';
+  const opacity = i => hoveredIndex === null || hoveredIndex === i ? 1 : 0.2;
 
   return (
     <ChartCardShell title="Resolved vs. escalated by topics">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={eaData.deflectionByCategory} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <BarChart data={eaData.deflectionByCategory} margin={{ top: 8, right: 8, bottom: 0, left: -16 }} onMouseLeave={() => setHoveredIndex(null)}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
               <XAxis dataKey="category" tick={{ ...TICK, fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" height={48} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={({ active, payload, label }) => {
@@ -1877,7 +1888,7 @@ function DeflectionByCategory({ eaData, blueScale = false }) {
                 const open = payload.find(p => p.dataKey === 'open')?.value ?? 0;
                 const total = deflected + escalated + open;
                 return (
-                  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
+                  <div style={{ background: 'var(--surface)', border: '1px solid var(--color-border)', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: SFT, color: 'var(--text)', boxShadow: 'var(--shadow-md)' }}>
                     <div style={{ color: 'var(--text-weak)', marginBottom: 4 }}>{label} — {total} total</div>
                     {payload.map(p => (
                       <div key={p.dataKey} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1888,9 +1899,15 @@ function DeflectionByCategory({ eaData, blueScale = false }) {
                   </div>
                 );
               }} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
-              <Bar dataKey="deflected" name="Resolved by AI" fill={deflectedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
-              <Bar dataKey="escalated" name="Escalated" fill={escalatedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} />
-              <Bar dataKey="open" name="Unresolved" fill={openColor} stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="deflected" name="Resolved by AI" fill={deflectedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+                {eaData.deflectionByCategory.map((_, i) => <Cell key={i} fill={deflectedColor} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
+              </Bar>
+              <Bar dataKey="escalated" name="Escalated" fill={escalatedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+                {eaData.deflectionByCategory.map((_, i) => <Cell key={i} fill={escalatedColor} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
+              </Bar>
+              <Bar dataKey="open" name="Unresolved" fill={openColor} stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+                {eaData.deflectionByCategory.map((_, i) => <Cell key={i} fill={openColor} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1923,9 +1940,9 @@ function DeflectionByCategory({ eaData, blueScale = false }) {
 }
 
 const EA_INTAKE_COLORS = [
-  'var(--color-chart-blue-green-fill-1)',
-  'var(--color-chart-blue-green-fill-4)',
-  'var(--color-chart-blue-green-fill-7)',
+  'var(--color-chart-blue-fill-1)',
+  'var(--color-chart-blue-fill-4)',
+  'var(--color-chart-blue-fill-7)',
 ];
 
 function OverviewEA({ data, total, eaData }) {
@@ -1948,8 +1965,8 @@ function OverviewEA({ data, total, eaData }) {
           title="Avg resolution time by topic"
           data={eaData.resolutionTime}
           xKey="topic"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-hot-pink-fill-1)' }}
-          seriesB={{ key: 'agentHandled', label: 'Agent handled', color: 'var(--color-chart-blue-green-fill-1)' }}
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-indigo-fill-1)' }}
+          seriesB={{ key: 'agentHandled', label: 'Agent handled', color: 'var(--color-chart-blue-fill-1)' }}
           angledLabels
         />
       ),
@@ -1970,6 +1987,7 @@ function OverviewEA({ data, total, eaData }) {
           nameKey="name"
           centerLabel={intakeTotal}
           centerSublabel="tickets"
+          showPercent
         />
       ),
     },
@@ -2024,7 +2042,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
 
         {/* ── Tab bar (hidden in workload mode) ───────────────────────────── */}
         {!hideTabs && (
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)' }}>
           {version === 'vision'
             ? DASH_TABS_FULL.map((tab, i) => (
                 <button key={tab} type="button" onClick={() => setActiveTab(tab)}
@@ -2116,7 +2134,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
               <ChartCard title="Ticket Backlog Trend" subtitle="6-month trend">
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={data.backlogTrend} margin={{ top: 4, right: 8, bottom: 0, left: -16 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
                     <XAxis dataKey="month" tick={TICK} axisLine={false} tickLine={false} />
                     <YAxis tick={TICK} axisLine={false} tickLine={false} width={38} />
                     <RechartsTooltip content={<CustomTooltip />} />
