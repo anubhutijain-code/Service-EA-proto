@@ -2064,17 +2064,24 @@ function HeatmapDetailPanel({ selected, onClose }) {
         <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, marginTop: 4 }}>total requests</div>
       </div>
 
-      {/* Breakdown bars */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* Stacked bar — full width = total */}
+      <div>
+        <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', gap: 1 }}>
+          {rows.map(row => (
+            <div key={row.label} style={{ width: `${(row.count / value) * 100}%`, background: row.color, transition: 'width 0.3s ease' }} />
+          ))}
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {rows.map(row => (
-          <div key={row.label}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+          <div key={row.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ width: 8, height: 8, borderRadius: 2, background: row.color, flexShrink: 0 }} />
               <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>{row.label}</span>
-              <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text)', fontFamily: SFT }}>{row.count}</span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: 'var(--background-medium)', overflow: 'hidden' }}>
-              <div style={{ height: '100%', borderRadius: 3, background: row.color, width: `${(row.count / value) * 100}%`, transition: 'width 0.3s ease' }} />
-            </div>
+            <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text)', fontFamily: SFT }}>{row.count}</span>
           </div>
         ))}
       </div>
