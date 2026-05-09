@@ -170,7 +170,7 @@ function TreemapContent(props) {
       )}
       {width > 52 && height > 44 && (
         <text x={x + 9} y={y + 32} fill={textFill} fontSize={10} opacity={0.8} fontFamily={SFT} style={{ userSelect: 'none' }}>
-          {count} tickets
+          {count} requests
         </text>
       )}
       {width > 52 && height > 58 && (
@@ -193,7 +193,7 @@ function TopicVolumeCard() {
       {/* ── Left: treemap ──────────────────────────────────────────────── */}
       <div style={{ flex: '0 0 60%', borderRight: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: '14px 20px 8px', flexShrink: 0 }}>
-          <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 1px' }}>Ticket topics</p>
+          <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 1px' }}>Request topics</p>
           <p style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Volume by category · this month</p>
         </div>
         <div style={{ flex: 1, minHeight: 0, padding: '0 16px 16px' }}>
@@ -213,7 +213,7 @@ function TopicVolumeCard() {
       <div style={{ flex: '0 0 40%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: '14px 20px 8px', flexShrink: 0 }}>
           <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 1px' }}>7-day trend</p>
-          <p style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Daily ticket volume per topic</p>
+          <p style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Daily request volume per topic</p>
         </div>
         <div style={{ flex: 1, padding: '0 16px', display: 'flex', flexDirection: 'column' }}>
           {TICKET_TOPICS.map((topic, i) => (
@@ -386,7 +386,7 @@ function DonutCenter({ viewBox, total }) {
   return (
     <text textAnchor="middle" dominantBaseline="middle">
       <tspan x={cx} y={cy - 7} fontSize="20" fontWeight="700" fill="var(--text)" fontFamily={SFT}>{total}</tspan>
-      <tspan x={cx} y={cy + 11} fontSize="10" fill="var(--text-disabled)" fontFamily={SFT}>tickets</tspan>
+      <tspan x={cx} y={cy + 11} fontSize="10" fill="var(--text-disabled)" fontFamily={SFT}>requests</tspan>
     </text>
   );
 }
@@ -396,7 +396,7 @@ function DonutCenter({ viewBox, total }) {
 function AutomationCoverageCard({ data }) {
   const pct = Math.round((data.aiResolved + data.ruleBased) / data.total * 100);
   return (
-    <ChartCard title="Automation Coverage" subtitle="% tickets resolved by AI or rules">
+    <ChartCard title="Automation Coverage" subtitle="% requests resolved by AI or rules">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <AiGradientIcon />
@@ -533,14 +533,14 @@ function TicketResolutionTable() {
   return (
     <div style={{ ...CARD, overflow: 'hidden' }}>
       <div style={{ padding: '20px 24px 16px' }}>
-        <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 3px' }}>Ticket Resolution by Type</p>
-        <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Detailed breakdown of resolution methods by ticket category</p>
+        <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 3px' }}>Request Resolution by Type</p>
+        <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Detailed breakdown of resolution methods by request category</p>
       </div>
 
       <div style={{ padding: '0 24px' }}>
       {/* Column headers — no background */}
       <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--color-border)' }}>
-        <div className={COL} style={{ ...divStyle, flex: 1 }}>Ticket Type</div>
+        <div className={COL} style={{ ...divStyle, flex: 1 }}>Request Type</div>
         <div className={`${COL} w-[110px] text-right`} style={divStyle}>Total</div>
         <div className={`${COL} w-[110px] text-right`} style={divStyle}>AI Self-Service</div>
         <div className={`${COL} w-[110px] text-right`} style={divStyle}>AI-Assisted</div>
@@ -659,7 +659,7 @@ function KBPerformanceCard() {
     <div style={{ ...CARD, overflow: 'hidden' }}>
       <div style={{ padding: '20px 24px 16px' }}>
         <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', fontFamily: SFT, lineHeight: '20px', letterSpacing: '-0.32px', fontFeatureSettings: "'liga' off, 'clig' off", margin: '0 0 3px' }}>Knowledge Base Performance</p>
-        <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Article views, ticket deflections, and content gaps</p>
+        <p style={{ fontSize: 12, color: 'var(--text-weak)', fontFamily: SFT, margin: 0 }}>Article views, request deflections, and content gaps</p>
       </div>
       <div style={{ padding: '0 24px' }}>
         <div className="flex items-center w-full" style={{ borderBottom: '1px solid var(--color-border)' }}>
@@ -869,7 +869,7 @@ function TeamTab() {
 
   const kpiCards = selectedAgentData
     ? [
-        { label: 'Open Tickets',   value: String(selectedAgentData.daily[todayIndex]) },
+        { label: 'Open Requests',   value: String(selectedAgentData.daily[todayIndex]) },
         { label: 'CSAT Score',     value: `${selectedAgentData.csat.toFixed(1)} / 5` },
         { label: 'Avg Resolution', value: selectedAgentData.avgResolution },
         { label: 'SLA Health',     value: `${selectedAgentData.slaHealth}%` },
@@ -1339,7 +1339,7 @@ function DeflectionVolumeCard({ data }) {
   return (
     <div className="DeflectionVolumeCard">
       <div className="DeflectionVolumeCard-header">
-        <h3 className="DeflectionVolumeCard-title">Tickets — deflected vs escalated</h3>
+        <h3 className="DeflectionVolumeCard-title">Requests — deflected vs escalated</h3>
         <div className="DeflectionVolumeCard-toggle">
           {['area', 'bar'].map(type => (
             <button
@@ -1398,10 +1398,10 @@ function TopicDonutCard() {
   const donutData = TICKET_TOPICS.map((t, i) => ({ name: t.name, value: t.count, color: TOPIC_BLUES[i] }));
   return (
     <DonutChartCard
-      title="Ticket topics"
+      title="Request topics"
       data={donutData}
       centerLabel={total}
-      centerSublabel="tickets"
+      centerSublabel="requests"
     />
   );
 }
@@ -1484,11 +1484,11 @@ function AgentWorkloadTableCard({ eaData }) {
 function ChannelIntakeResolvedCard({ eaData }) {
   return (
     <BarChartCard
-      title="Ticket intake vs. resolved by channel"
+      title="Resolution vs escalation by channel"
       data={eaData.channelIntakeResolved}
       xKey="channel"
-      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-fill-7)' }}
-      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-indigo-fill-1)' }}
+      seriesA={{ key: 'intake',   label: 'Intake',        color: 'var(--color-chart-blue-fill-5)' }}
+      seriesB={{ key: 'resolved', label: 'Resolved by AI', color: 'var(--color-chart-indigo-fill-2)' }}
     />
   );
 }
@@ -1528,7 +1528,7 @@ function SlaPriorityCard({ eaData }) {
 }
 
 function OverviewMVP({ data, total, eaData }) {
-  const MVP_KPIS = ['Total Tickets', 'SLA Compliance', 'Resolved by AI', 'MTTA'];
+  const MVP_KPIS = ['Total Requests', 'SLA Compliance', 'AI resolution rate', 'MTTA'];
   const filteredKpis = MVP_KPIS.map(label => data.kpis.find(k => k.label === label)).filter(Boolean);
 
   const intakeData  = [...eaData.intakeChannels]
@@ -1536,9 +1536,9 @@ function OverviewMVP({ data, total, eaData }) {
     .map((d, i) => ({ ...d, color: EA_INTAKE_COLORS[i] }));
   const intakeTotal = intakeData.reduce((s, d) => s + d.value, 0);
 
-  const totalKpi   = filteredKpis.find(k => k.label === 'Total Tickets');
+  const totalKpi   = filteredKpis.find(k => k.label === 'Total Requests');
   const slaKpi     = filteredKpis.find(k => k.label === 'SLA Compliance');
-  const aiKpi      = filteredKpis.find(k => k.label === 'Resolved by AI');
+  const aiKpi      = filteredKpis.find(k => k.label === 'AI resolution rate');
   const mttaKpi    = filteredKpis.find(k => k.label === 'MTTA');
   const totalCount = parseInt(totalKpi?.value || '0');
   const slaCount   = Math.floor(totalCount * (parseFloat(slaKpi?.value || '0') / 100));
@@ -1546,9 +1546,9 @@ function OverviewMVP({ data, total, eaData }) {
   const escalated  = totalCount - aiCount;
 
   const hoverDetails = {
-    'Total Tickets':  `${totalCount} requests created, ${totalKpi?.secondary}`,
+    'Total Requests':  `${totalCount} requests created, ${totalKpi?.secondary}`,
     'SLA Compliance': `${slaCount} requests resolved within deadline`,
-    'Resolved by AI': `${aiCount} requests resolved by AI without agent involvement`,
+    'AI resolution rate': `${aiCount} requests resolved by AI without agent involvement`,
     'MTTA':           `${escalated} requests get agent responses within ${mttaKpi?.value}`,
   };
 
@@ -1568,12 +1568,12 @@ function OverviewMVP({ data, total, eaData }) {
       layout: { x: 0, y: 8, w: 1, h: 8, minH: 5, minW: 1 },
       chart: (
         <DonutChartCard
-          title="Ticket intake by channel"
+          title="Request intake by channel"
           data={intakeData}
           valueKey="value"
           nameKey="name"
           centerLabel={intakeTotal}
-          centerSublabel="tickets"
+          centerSublabel="requests"
           showPercent
         />
       ),
@@ -1680,13 +1680,13 @@ function SlaBrechesCard({ eaData }) {
           {eaData.slaBreachWeeks.map(w => (
             <ReferenceArea key={w} x1={w} x2={w} fill="var(--danger-background)" fillOpacity={0.6} />
           ))}
-          <Bar dataKey="resolved" name="Tickets resolved" fill="var(--selected-background-strong)" radius={[3, 3, 0, 0]} maxBarSize={48} />
+          <Bar dataKey="resolved" name="Requests resolved" fill="var(--selected-background-strong)" radius={[3, 3, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--selected-background-strong)', display: 'inline-block', flexShrink: 0 }} />
-          <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Tickets resolved</span>
+          <span style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT }}>Requests resolved</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--danger-background)', display: 'inline-block', flexShrink: 0 }} />
@@ -1721,11 +1721,11 @@ function BacklogGrowthTooltip({ active, payload, label }) {
 
 function BacklogGrowthCard({ data, blueScale = false }) {
   const createdColor       = blueScale ? 'var(--color-chart-blue-fill-7)' : 'var(--warning-background-strong)';
-  const aiActionedColor    = blueScale ? 'var(--color-chart-indigo-fill-1)' : 'var(--selected-background-strong)';
+  const aiActionedColor    = blueScale ? 'var(--color-chart-indigo-fill-2)' : 'var(--selected-background-strong)';
   const agentActionedColor = blueScale ? 'var(--color-chart-blue-fill-4)' : 'var(--success-background-strong)';
 
   return (
-    <ChartCardShell title="Overall trend">
+    <ChartCardShell title="Request backlog trend">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
@@ -1734,7 +1734,7 @@ function BacklogGrowthCard({ data, blueScale = false }) {
               <XAxis dataKey="month" tick={TICK} axisLine={false} tickLine={false} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={<BacklogGrowthTooltip />} cursor={{ stroke: 'var(--color-border)', strokeWidth: 1 }} />
-              <Area type="monotone" dataKey="created" name="Created" stroke={createdColor} fill={createdColor} fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
+              <Area type="monotone" dataKey="created" name="Open" stroke={createdColor} fill={createdColor} fillOpacity={0.06} strokeWidth={2} strokeDasharray="4 3" dot={false} />
               <Area type="monotone" dataKey="aiActioned" name="Resolved by AI" stroke={aiActionedColor} fill={aiActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
               <Area type="monotone" dataKey="agentActioned" name="Resolved by agent" stroke={agentActionedColor} fill={agentActionedColor} fillOpacity={0.35} strokeWidth={2} stackId="resolved" dot={false} />
             </AreaChart>
@@ -1743,7 +1743,7 @@ function BacklogGrowthCard({ data, blueScale = false }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'center', flexShrink: 0, width: 140 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: createdColor, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Created</span>
+            <span style={{ fontSize: 12, color: 'var(--text)', fontFamily: SFT }}>Open</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: aiActionedColor, flexShrink: 0 }} />
@@ -1867,13 +1867,13 @@ function AgentWorkloadCard({ eaData }) {
 
 function DeflectionByCategory({ eaData, blueScale = false }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
-  const deflectedColor = blueScale ? 'var(--color-chart-indigo-fill-1)' : 'var(--selected-background-strong)';
-  const escalatedColor = blueScale ? 'var(--color-chart-blue-fill-4)' : 'var(--danger-background-strong)';
+  const deflectedColor = blueScale ? 'var(--color-chart-indigo-fill-2)' : 'var(--selected-background-strong)';
+  const escalatedColor = blueScale ? 'var(--color-chart-blue-fill-5)' : 'var(--danger-background-strong)';
   const openColor      = blueScale ? 'var(--color-chart-blue-fill-7)' : 'var(--warning-background-strong)';
   const opacity = i => hoveredIndex === null || hoveredIndex === i ? 1 : 0.2;
 
   return (
-    <ChartCardShell title="Resolved vs. escalated by topics">
+    <ChartCardShell title="Status by request types">
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={260}>
@@ -1905,7 +1905,7 @@ function DeflectionByCategory({ eaData, blueScale = false }) {
               <Bar dataKey="escalated" name="Escalated" fill={escalatedColor} stackId="a" radius={[0, 0, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
                 {eaData.deflectionByCategory.map((_, i) => <Cell key={i} fill={escalatedColor} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
               </Bar>
-              <Bar dataKey="open" name="Unresolved" fill={openColor} stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+              <Bar dataKey="open" name="Open" fill={openColor} stackId="a" radius={[3, 3, 0, 0]} maxBarSize={40} onMouseEnter={(_, i) => setHoveredIndex(i)}>
                 {eaData.deflectionByCategory.map((_, i) => <Cell key={i} fill={openColor} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
               </Bar>
             </BarChart>
@@ -1929,7 +1929,7 @@ function DeflectionByCategory({ eaData, blueScale = false }) {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: openColor, flexShrink: 0, marginTop: 3 }} />
             <div>
-              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Unresolved</div>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: SFT, lineHeight: '18px' }}>Open</div>
               <div style={{ fontSize: 11, color: 'var(--text-weak)', fontFamily: SFT, lineHeight: '14px' }}>Still open</div>
             </div>
           </div>
@@ -1965,7 +1965,7 @@ function OverviewEA({ data, total, eaData }) {
           title="Avg resolution time by topic"
           data={eaData.resolutionTime}
           xKey="topic"
-          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-indigo-fill-1)' }}
+          seriesA={{ key: 'aiDeflected',  label: 'AI deflected',  color: 'var(--color-chart-indigo-fill-2)' }}
           seriesB={{ key: 'agentHandled', label: 'Agent handled', color: 'var(--color-chart-blue-fill-1)' }}
           angledLabels
         />
@@ -1981,12 +1981,12 @@ function OverviewEA({ data, total, eaData }) {
       layout: { x: 0, y: 8, w: 2, h: 8, minH: 5, minW: 1 },
       chart: (
         <DonutChartCard
-          title="Ticket intake by channel"
+          title="Request intake by channel"
           data={intakeData}
           valueKey="value"
           nameKey="name"
           centerLabel={intakeTotal}
-          centerSublabel="tickets"
+          centerSublabel="requests"
           showPercent
         />
       ),
@@ -2131,7 +2131,7 @@ export default function DashboardView({ initialTab = 'Overview', hideTabs = fals
 
             {/* Row 2 — Backlog trend + Integrations */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 24, marginBottom: 24 }}>
-              <ChartCard title="Ticket Backlog Trend" subtitle="6-month trend">
+              <ChartCard title="Request Backlog Trend" subtitle="6-month trend">
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={data.backlogTrend} margin={{ top: 4, right: 8, bottom: 0, left: -16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
