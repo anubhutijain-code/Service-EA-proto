@@ -162,7 +162,7 @@ function ComingSoon() {
 // ── Version gate for /settings ────────────────────────────────────────────────
 function SettingsIndexWrapper() {
   const { version } = useVersion();
-  return (version === 'ea-mvp' || version === 'ea-ideal')
+  return (version === 'ea' || version === 'ga')
     ? <AdminSettingsView />
     : <SettingsLandingPage />;
 }
@@ -401,7 +401,7 @@ export default function AsanaService() {
             <InboxView defaultTab="Activity" />
           } />
           <Route path="/tickets" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <TicketsDashboard
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <TicketsDashboard
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -410,7 +410,7 @@ export default function AsanaService() {
             />
           } />
           <Route path="/tickets/:ticketId" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <TicketsRouteWrapper
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <TicketsRouteWrapper
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -419,14 +419,14 @@ export default function AsanaService() {
             />
           } />
           <Route path="/hr-tickets" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <HRTicketsDashboard
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <HRTicketsDashboard
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
             />
           } />
           <Route path="/hr-tickets/:ticketId" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <HRTicketsRouteWrapper
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <HRTicketsRouteWrapper
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
@@ -442,10 +442,10 @@ export default function AsanaService() {
           } />
           <Route path="/dashboard" element={<DashboardView />} />
           <Route path="/optimize" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/optimize-v2" element={
-            (version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
           <Route path="/settings" element={<SettingsIndexWrapper />} />

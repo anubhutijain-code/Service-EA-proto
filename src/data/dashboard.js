@@ -178,11 +178,11 @@ export const DASHBOARD_DATA = {
   all: {
     'This week': {
       kpis: [
-        { label: 'SLA Compliance',  value: '92%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [90,91,90,92,91,92,92] },
-        { label: 'Total Tickets',   value: '62',     secondary: '5 SLA breached', secondaryLabel: 'SLA breached', trend: '+4 vs last week',   trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '44%',    secondary: null,           secondaryLabel: null,         trend: '+3% vs last week',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '2.6 hrs',secondary: null,           secondaryLabel: null,         trend: '–0.2 hrs vs last week', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '41 min', secondary: null,           secondaryLabel: null,         trend: '–3 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '92%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [90,91,90,92,91,92,92] },
+        { label: 'Total Requests',   value: '62',     secondary: '5 SLA breached', secondaryLabel: 'SLA breached', trend: '+4 vs last week',   trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '44%',    secondary: null,           secondaryLabel: null,         trend: '+3% vs last week',    trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '2.6 hrs',secondary: null,           secondaryLabel: null,         trend: '–0.2 hrs vs last week', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '41 min', secondary: null,           secondaryLabel: null,         trend: '–3 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Service Requests', value: 72,  color: BLUE  },
@@ -207,11 +207,11 @@ export const DASHBOARD_DATA = {
     },
     'This month': {
       kpis: [
-        { label: 'SLA Compliance',  value: '94%',    secondary: null,            secondaryLabel: null,         trend: '+3% vs last month',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [88,89,90,91,92,93,94] },
-        { label: 'Total Tickets',   value: '248',    secondary: '18 SLA breached', secondaryLabel: 'SLA breached', trend: '+12 vs last month', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '46%',    secondary: null,            secondaryLabel: null,         trend: '+12% vs last month',   trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '2.4 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.5 hrs vs last month', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '38 min', secondary: null,            secondaryLabel: null,         trend: '–6 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '94%',    secondary: null,            secondaryLabel: null,         trend: '+3% vs last month',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [88,89,90,91,92,93,94] },
+        { label: 'Total Requests',   value: '248',    secondary: '18 SLA breached', secondaryLabel: 'SLA breached', trend: '+12 vs last month', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '46%',    secondary: null,            secondaryLabel: null,         trend: '+12% vs last month',   trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '2.4 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.5 hrs vs last month', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '38 min', secondary: null,            secondaryLabel: null,         trend: '–6 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Service Requests', value: 289, color: BLUE  },
@@ -237,11 +237,11 @@ export const DASHBOARD_DATA = {
     },
     'Last 3 months': {
       kpis: [
-        { label: 'SLA Compliance',  value: '91%',    secondary: null,            secondaryLabel: null,          trend: '+5% vs last quarter',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [84,85,87,88,89,90,91] },
-        { label: 'Total Tickets',   value: '724',    secondary: '52 SLA breached', secondaryLabel: 'SLA breached', trend: '+38 vs last quarter', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '46%',    secondary: null,            secondaryLabel: null,          trend: '+18% vs last quarter',   trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '2.4 hrs',secondary: null,            secondaryLabel: null,          trend: '–1.8 hrs vs last quarter', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '38 min', secondary: null,            secondaryLabel: null,          trend: '–18 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '91%',    secondary: null,            secondaryLabel: null,          trend: '+5% vs last quarter',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [84,85,87,88,89,90,91] },
+        { label: 'Total Requests',   value: '724',    secondary: '52 SLA breached', secondaryLabel: 'SLA breached', trend: '+38 vs last quarter', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '46%',    secondary: null,            secondaryLabel: null,          trend: '+18% vs last quarter',   trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '2.4 hrs',secondary: null,            secondaryLabel: null,          trend: '–1.8 hrs vs last quarter', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '38 min', secondary: null,            secondaryLabel: null,          trend: '–18 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Service Requests', value: 812, color: BLUE  },
@@ -283,11 +283,11 @@ export const DASHBOARD_DATA = {
   it: {
     'This week': {
       kpis: [
-        { label: 'SLA Compliance',  value: '89%',    secondary: null,            secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [88,88,89,88,89,89,89] },
-        { label: 'Total Tickets',   value: '36',     secondary: '3 SLA breached', secondaryLabel: 'SLA breached', trend: '+2 vs last week',  trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '50%',    secondary: null,            secondaryLabel: null,         trend: '+2% vs last week',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '2.0 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.1 hrs vs last week', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '30 min', secondary: null,            secondaryLabel: null,         trend: '–2 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '89%',    secondary: null,            secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [88,88,89,88,89,89,89] },
+        { label: 'Total Requests',   value: '36',     secondary: '3 SLA breached', secondaryLabel: 'SLA breached', trend: '+2 vs last week',  trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '50%',    secondary: null,            secondaryLabel: null,         trend: '+2% vs last week',    trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '2.0 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.1 hrs vs last week', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '30 min', secondary: null,            secondaryLabel: null,         trend: '–2 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Access Mgmt', value: 31, color: BLUE  },
@@ -313,11 +313,11 @@ export const DASHBOARD_DATA = {
     },
     'This month': {
       kpis: [
-        { label: 'SLA Compliance',  value: '91%',    secondary: null,            secondaryLabel: null,         trend: '+1% vs last month',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [86,87,88,88,89,90,91] },
-        { label: 'Total Tickets',   value: '142',    secondary: '23 SLA breached', secondaryLabel: 'SLA breached', trend: '+8 vs last month', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '52%',    secondary: null,            secondaryLabel: null,         trend: '+8% vs last month',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '1.8 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.4 hrs vs last month', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '31 min', secondary: null,            secondaryLabel: null,         trend: '–5 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '91%',    secondary: null,            secondaryLabel: null,         trend: '+1% vs last month',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [86,87,88,88,89,90,91] },
+        { label: 'Total Requests',   value: '142',    secondary: '23 SLA breached', secondaryLabel: 'SLA breached', trend: '+8 vs last month', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '52%',    secondary: null,            secondaryLabel: null,         trend: '+8% vs last month',    trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '1.8 hrs',secondary: null,            secondaryLabel: null,         trend: '–0.4 hrs vs last month', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '31 min', secondary: null,            secondaryLabel: null,         trend: '–5 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Access Mgmt', value: 124, color: BLUE  },
@@ -344,11 +344,11 @@ export const DASHBOARD_DATA = {
     },
     'Last 3 months': {
       kpis: [
-        { label: 'SLA Compliance',  value: '89%',    secondary: null,            secondaryLabel: null,          trend: '+4% vs last quarter',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [83,84,86,87,88,89,89] },
-        { label: 'Total Tickets',   value: '414',    secondary: '38 SLA breached', secondaryLabel: 'SLA breached', trend: '+22 vs last quarter', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '52%',    secondary: null,            secondaryLabel: null,          trend: '+14% vs last quarter',   trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '1.8 hrs',secondary: null,            secondaryLabel: null,          trend: '–1.3 hrs vs last quarter', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '28 min', secondary: null,            secondaryLabel: null,          trend: '–14 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '89%',    secondary: null,            secondaryLabel: null,          trend: '+4% vs last quarter',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [83,84,86,87,88,89,89] },
+        { label: 'Total Requests',   value: '414',    secondary: '38 SLA breached', secondaryLabel: 'SLA breached', trend: '+22 vs last quarter', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '52%',    secondary: null,            secondaryLabel: null,          trend: '+14% vs last quarter',   trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '1.8 hrs',secondary: null,            secondaryLabel: null,          trend: '–1.3 hrs vs last quarter', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '28 min', secondary: null,            secondaryLabel: null,          trend: '–14 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Access Mgmt', value: 348, color: BLUE  },
@@ -391,11 +391,11 @@ export const DASHBOARD_DATA = {
   hr: {
     'This week': {
       kpis: [
-        { label: 'SLA Compliance',  value: '95%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [94,94,95,94,95,95,95] },
-        { label: 'Total Tickets',   value: '26',     secondary: '1 SLA breached', secondaryLabel: 'SLA breached', trend: '+2 vs last week',  trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '36%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '3.4 hrs',secondary: null,           secondaryLabel: null,         trend: '–0.1 hrs vs last week', trendGood: true,description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '55 min', secondary: null,           secondaryLabel: null,         trend: '–2 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '95%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [94,94,95,94,95,95,95] },
+        { label: 'Total Requests',   value: '26',     secondary: '1 SLA breached', secondaryLabel: 'SLA breached', trend: '+2 vs last week',  trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '36%',    secondary: null,           secondaryLabel: null,         trend: '+1% vs last week',    trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '3.4 hrs',secondary: null,           secondaryLabel: null,         trend: '–0.1 hrs vs last week', trendGood: true,description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '55 min', secondary: null,           secondaryLabel: null,         trend: '–2 min vs last week', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Leave Requests', value: 17, color: BLUE   },
@@ -421,11 +421,11 @@ export const DASHBOARD_DATA = {
     },
     'This month': {
       kpis: [
-        { label: 'SLA Compliance',  value: '97%',    secondary: null,           secondaryLabel: null,         trend: '+5% vs last month',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [88,90,92,93,95,96,97] },
-        { label: 'Total Tickets',   value: '106',    secondary: '5 SLA breached', secondaryLabel: 'SLA breached', trend: '+4 vs last month', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '38%',    secondary: null,           secondaryLabel: null,         trend: '+4% vs last month',    trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '3.2 hrs',secondary: null,           secondaryLabel: null,         trend: '+0.2 hrs vs last month', trendGood: false, description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '52 min', secondary: null,           secondaryLabel: null,         trend: '–4 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '97%',    secondary: null,           secondaryLabel: null,         trend: '+5% vs last month',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [88,90,92,93,95,96,97] },
+        { label: 'Total Requests',   value: '106',    secondary: '5 SLA breached', secondaryLabel: 'SLA breached', trend: '+4 vs last month', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '38%',    secondary: null,           secondaryLabel: null,         trend: '+4% vs last month',    trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '3.2 hrs',secondary: null,           secondaryLabel: null,         trend: '+0.2 hrs vs last month', trendGood: false, description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '52 min', secondary: null,           secondaryLabel: null,         trend: '–4 min vs last month', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Leave Requests', value: 68, color: BLUE   },
@@ -452,11 +452,11 @@ export const DASHBOARD_DATA = {
     },
     'Last 3 months': {
       kpis: [
-        { label: 'SLA Compliance',  value: '95%',    secondary: null,           secondaryLabel: null,          trend: '+8% vs last quarter',    trendGood: true,  description: 'Tickets resolved within SLA deadline / total tickets this period.', spark: [86,88,90,92,93,94,95] },
-        { label: 'Total Tickets',   value: '310',    secondary: '14 SLA breached', secondaryLabel: 'SLA breached', trend: '+10 vs last quarter', trendGood: false, description: 'Total tickets created vs. SLA breaches this period.', spark: [] },
-        { label: 'Resolved by AI', value: '38%',    secondary: null,           secondaryLabel: null,          trend: '+10% vs last quarter',   trendGood: true,  description: 'Share of tickets resolved by AI without agent involvement.', spark: [] },
-        { label: 'MTTR',            value: '3.2 hrs',secondary: null,           secondaryLabel: null,          trend: '+0.6 hrs vs last quarter', trendGood: false, description: 'Mean time from ticket creation to resolution (all tickets).', spark: [] },
-        { label: 'MTTA',            value: '52 min', secondary: null,           secondaryLabel: null,          trend: '–12 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated tickets.', spark: [] },
+        { label: 'SLA Compliance',  value: '95%',    secondary: null,           secondaryLabel: null,          trend: '+8% vs last quarter',    trendGood: true,  description: 'Requests resolved within SLA deadline / total requests this period.', spark: [86,88,90,92,93,94,95] },
+        { label: 'Total Requests',   value: '310',    secondary: '14 SLA breached', secondaryLabel: 'SLA breached', trend: '+10 vs last quarter', trendGood: false, description: 'Total requests created vs. SLA breaches this period.', spark: [] },
+        { label: 'AI resolution rate', value: '38%',    secondary: null,           secondaryLabel: null,          trend: '+10% vs last quarter',   trendGood: true,  description: 'Share of requests resolved by AI without agent involvement.', spark: [] },
+        { label: 'MTTR',            value: '3.2 hrs',secondary: null,           secondaryLabel: null,          trend: '+0.6 hrs vs last quarter', trendGood: false, description: 'Mean time from request creation to resolution (all requests).', spark: [] },
+        { label: 'MTTA',            value: '52 min', secondary: null,           secondaryLabel: null,          trend: '–12 min vs last quarter', trendGood: true,  description: 'Mean time to first agent response on escalated requests.', spark: [] },
       ],
       ticketsByCategory: [
         { name: 'Leave Requests', value: 194, color: BLUE   },
@@ -744,4 +744,66 @@ export const TICKET_TOPICS = [
   { name: 'Email & Comms',  count: 112, sla: 66, spark: [14,12,16,18,14,16,12] },
   { name: 'Printing',       count:  87, sla: 73, spark: [8, 10,12, 9,11,10, 7] },
   { name: 'Other',          count:  64, sla: 78, spark: [6,  8, 7, 9, 8,10, 6] },
+];
+
+// ─── Topic trend heatmap data (12 weeks × 8 topics) ────────────────────────────
+// Used by TopicTrendHeatmap in the GA dashboard Overview tab.
+export const TOPIC_TREND = [
+  { label: 'W1',  'Access & Auth': 52, 'Hardware': 38, 'Network': 41, 'Software': 29, 'Onboarding': 22, 'Email & Comms': 18, 'Printing': 14, 'Other': 10 },
+  { label: 'W2',  'Access & Auth': 61, 'Hardware': 44, 'Network': 35, 'Software': 33, 'Onboarding': 28, 'Email & Comms': 21, 'Printing': 16, 'Other': 12 },
+  { label: 'W3',  'Access & Auth': 48, 'Hardware': 51, 'Network': 39, 'Software': 31, 'Onboarding': 24, 'Email & Comms': 19, 'Printing': 11, 'Other': 9  },
+  { label: 'W4',  'Access & Auth': 74, 'Hardware': 42, 'Network': 46, 'Software': 38, 'Onboarding': 31, 'Email & Comms': 24, 'Printing': 17, 'Other': 14 },
+  { label: 'W5',  'Access & Auth': 67, 'Hardware': 39, 'Network': 53, 'Software': 35, 'Onboarding': 19, 'Email & Comms': 22, 'Printing': 13, 'Other': 11 },
+  { label: 'W6',  'Access & Auth': 55, 'Hardware': 47, 'Network': 44, 'Software': 40, 'Onboarding': 26, 'Email & Comms': 28, 'Printing': 15, 'Other': 13 },
+  { label: 'W7',  'Access & Auth': 82, 'Hardware': 36, 'Network': 38, 'Software': 27, 'Onboarding': 34, 'Email & Comms': 17, 'Printing': 18, 'Other': 8  },
+  { label: 'W8',  'Access & Auth': 71, 'Hardware': 55, 'Network': 42, 'Software': 44, 'Onboarding': 29, 'Email & Comms': 31, 'Printing': 12, 'Other': 15 },
+  { label: 'W9',  'Access & Auth': 59, 'Hardware': 48, 'Network': 61, 'Software': 36, 'Onboarding': 22, 'Email & Comms': 20, 'Printing': 16, 'Other': 10 },
+  { label: 'W10', 'Access & Auth': 64, 'Hardware': 43, 'Network': 49, 'Software': 41, 'Onboarding': 27, 'Email & Comms': 25, 'Printing': 19, 'Other': 12 },
+  { label: 'W11', 'Access & Auth': 78, 'Hardware': 52, 'Network': 45, 'Software': 39, 'Onboarding': 32, 'Email & Comms': 23, 'Printing': 14, 'Other': 16 },
+  { label: 'W12', 'Access & Auth': 69, 'Hardware': 46, 'Network': 57, 'Software': 43, 'Onboarding': 25, 'Email & Comms': 29, 'Printing': 17, 'Other': 11 },
+];
+
+// ─── Daily topic trend data (31 days × 8 topics, May 2026) ────────────────────
+// May 1=Fri, weekday pattern: Mon–Fri higher, Sat–Sun lower.
+export const TOPIC_TREND_DAILY = [
+  // May 1–3 (Fri, Sat, Sun)
+  { 'Access & Auth':  9, 'Hardware':  7, 'Network':  8, 'Software':  5, 'Onboarding':  4, 'Email & Comms':  4, 'Printing': 3, 'Other': 2 },
+  { 'Access & Auth':  4, 'Hardware':  3, 'Network':  3, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  2, 'Printing': 1, 'Other': 1 },
+  { 'Access & Auth':  3, 'Hardware':  2, 'Network':  2, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  1, 'Printing': 1, 'Other': 1 },
+  // May 4–8 (Mon–Fri)
+  { 'Access & Auth': 14, 'Hardware': 10, 'Network': 11, 'Software':  8, 'Onboarding':  7, 'Email & Comms':  5, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 12, 'Hardware':  9, 'Network': 10, 'Software':  7, 'Onboarding':  5, 'Email & Comms':  6, 'Printing': 3, 'Other': 2 },
+  { 'Access & Auth': 16, 'Hardware': 11, 'Network':  9, 'Software':  9, 'Onboarding':  6, 'Email & Comms':  5, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 13, 'Hardware':  8, 'Network': 12, 'Software':  8, 'Onboarding':  7, 'Email & Comms':  4, 'Printing': 3, 'Other': 2 },
+  { 'Access & Auth': 11, 'Hardware': 10, 'Network': 10, 'Software':  6, 'Onboarding':  5, 'Email & Comms':  6, 'Printing': 4, 'Other': 3 },
+  // May 9–10 (Sat, Sun)
+  { 'Access & Auth':  4, 'Hardware':  3, 'Network':  4, 'Software':  2, 'Onboarding':  2, 'Email & Comms':  2, 'Printing': 1, 'Other': 1 },
+  { 'Access & Auth':  3, 'Hardware':  2, 'Network':  3, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  1, 'Printing': 1, 'Other': 1 },
+  // May 11–15 (Mon–Fri)
+  { 'Access & Auth': 15, 'Hardware': 12, 'Network': 10, 'Software':  9, 'Onboarding':  8, 'Email & Comms':  6, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 13, 'Hardware':  9, 'Network': 13, 'Software':  8, 'Onboarding':  6, 'Email & Comms':  5, 'Printing': 3, 'Other': 2 },
+  { 'Access & Auth': 18, 'Hardware': 13, 'Network': 11, 'Software': 10, 'Onboarding':  7, 'Email & Comms':  7, 'Printing': 5, 'Other': 3 },
+  { 'Access & Auth': 14, 'Hardware': 10, 'Network': 12, 'Software':  9, 'Onboarding':  8, 'Email & Comms':  5, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 12, 'Hardware':  8, 'Network':  9, 'Software':  7, 'Onboarding':  5, 'Email & Comms':  6, 'Printing': 3, 'Other': 2 },
+  // May 16–17 (Sat, Sun)
+  { 'Access & Auth':  5, 'Hardware':  4, 'Network':  3, 'Software':  3, 'Onboarding':  2, 'Email & Comms':  2, 'Printing': 1, 'Other': 1 },
+  { 'Access & Auth':  3, 'Hardware':  2, 'Network':  4, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  1, 'Printing': 1, 'Other': 1 },
+  // May 18–22 (Mon–Fri)
+  { 'Access & Auth': 16, 'Hardware': 11, 'Network': 14, 'Software': 10, 'Onboarding':  9, 'Email & Comms':  7, 'Printing': 5, 'Other': 3 },
+  { 'Access & Auth': 11, 'Hardware': 10, 'Network': 10, 'Software':  8, 'Onboarding':  6, 'Email & Comms':  5, 'Printing': 3, 'Other': 2 },
+  { 'Access & Auth': 19, 'Hardware': 14, 'Network': 12, 'Software': 11, 'Onboarding':  8, 'Email & Comms':  8, 'Printing': 5, 'Other': 4 },
+  { 'Access & Auth': 14, 'Hardware':  9, 'Network': 13, 'Software':  9, 'Onboarding':  7, 'Email & Comms':  6, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 12, 'Hardware': 11, 'Network': 10, 'Software':  8, 'Onboarding':  5, 'Email & Comms':  5, 'Printing': 3, 'Other': 2 },
+  // May 23–24 (Sat, Sun)
+  { 'Access & Auth':  4, 'Hardware':  3, 'Network':  3, 'Software':  2, 'Onboarding':  2, 'Email & Comms':  2, 'Printing': 1, 'Other': 1 },
+  { 'Access & Auth':  3, 'Hardware':  2, 'Network':  4, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  1, 'Printing': 1, 'Other': 1 },
+  // May 25–29 (Mon–Fri)
+  { 'Access & Auth': 17, 'Hardware': 12, 'Network': 13, 'Software': 10, 'Onboarding':  9, 'Email & Comms':  7, 'Printing': 5, 'Other': 4 },
+  { 'Access & Auth': 13, 'Hardware': 10, 'Network': 11, 'Software':  9, 'Onboarding':  6, 'Email & Comms':  6, 'Printing': 4, 'Other': 3 },
+  { 'Access & Auth': 15, 'Hardware': 11, 'Network': 14, 'Software': 10, 'Onboarding':  8, 'Email & Comms':  5, 'Printing': 4, 'Other': 2 },
+  { 'Access & Auth': 12, 'Hardware':  9, 'Network': 10, 'Software':  8, 'Onboarding':  7, 'Email & Comms':  6, 'Printing': 3, 'Other': 3 },
+  { 'Access & Auth': 10, 'Hardware':  8, 'Network':  9, 'Software':  7, 'Onboarding':  5, 'Email & Comms':  4, 'Printing': 3, 'Other': 2 },
+  // May 30–31 (Sat, Sun)
+  { 'Access & Auth':  4, 'Hardware':  3, 'Network':  3, 'Software':  2, 'Onboarding':  2, 'Email & Comms':  2, 'Printing': 1, 'Other': 1 },
+  { 'Access & Auth':  3, 'Hardware':  2, 'Network':  3, 'Software':  2, 'Onboarding':  1, 'Email & Comms':  1, 'Printing': 1, 'Other': 1 },
 ];

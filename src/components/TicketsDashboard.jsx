@@ -353,7 +353,7 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
     onCreateHRTicket(hrTicket);
   }
 
-  const hideDetail = version === 'ea-mvp' || version === 'ea-ideal';
+  const hideDetail = version === 'ea' || version === 'ga';
 
   if (selectedTicket && !hideDetail) {
     return (

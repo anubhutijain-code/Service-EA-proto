@@ -68,6 +68,7 @@ export default function BarChartCard({
   showSeeAll = false,
   showMore = false,
   angledLabels = false,
+  barGap = 1,
   style,
 }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
@@ -86,7 +87,7 @@ export default function BarChartCard({
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={height}>
-            <BarChart data={data} margin={{ top: 20, right: 8, bottom: angledLabels ? 0 : 8, left: -16 }} barGap={6} onMouseLeave={() => setHoveredIndex(null)}>
+            <BarChart data={data} margin={{ top: 20, right: 8, bottom: angledLabels ? 0 : 8, left: -16 }} barGap={barGap} onMouseLeave={() => setHoveredIndex(null)}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
               <XAxis dataKey={xKey} tick={angledLabels ? { ...TICK, fontSize: 10 } : TICK} axisLine={false} tickLine={false} {...(angledLabels ? { interval: 0, angle: -25, textAnchor: 'end', height: 48 } : {})} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />

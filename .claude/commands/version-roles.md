@@ -9,16 +9,16 @@ update this file to match.
 ## Versions
 
 Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.jsx` (above `AsanaService`) so all components including `AsanaService` can use `useVersion()`.
-- Three versions: **EA-MVP** (`ea-mvp`), **EA-Ideal** (`ea-ideal`), **Vision** (`vision`)
+- Three versions: **EA** (`ea`), **GA** (`ga`), **Vision** (`vision`)
 - Default (localStorage fallback): `'vision'`
 - Hook: `const { version, setVersion } = useVersion()`
 - Version toggle (`VersionToggle` component, bottom-right) persists to `localStorage('protoVersion')`
-- **Migration**: old values `'mvp'` → `'ea-mvp'`, `'ea'` → `'ea-ideal'` are auto-migrated on load in `VersionContext.jsx`
+- **Migration**: old values `'mvp'`/`'ea-mvp'` → `'ea'`, `'ea-ideal'` → `'ga'` are auto-migrated on load in `VersionContext.jsx`
 
 ### Feature flags per version
 
-| Feature | EA-MVP | EA-Ideal | Vision |
-|---------|--------|----------|--------|
+| Feature | EA | GA | Vision |
+|---------|----|----|--------|
 | Assets page | ✗ | ✗ | ✓ |
 | Playbooks / Automations page | ✗ | ✗ | ✓ |
 | admin2: Overview (Home) nav item | ✗ | ✗ | ✓ |
@@ -35,10 +35,10 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 const { version } = useVersion();
 // show only in Vision
 {version === 'vision' && <AssetsNavItem />}
-// show in EA-Ideal + Vision
-{(version === 'ea-ideal' || version === 'vision') && <SomeEAFeature />}
-// hide in EA-MVP + EA-Ideal (show "Coming soon" placeholder instead)
-{(version === 'ea-mvp' || version === 'ea-ideal') ? <ComingSoon /> : <FullFeature />}
+// show in GA + Vision
+{(version === 'ga' || version === 'vision') && <SomeGAFeature />}
+// hide in EA + GA (show "Coming soon" placeholder instead)
+{(version === 'ea' || version === 'ga') ? <ComingSoon /> : <FullFeature />}
 ```
 
 `ComingSoon` is a local component in `AsanaService.jsx` that renders "Coming soon" centered in the content area.
@@ -98,7 +98,7 @@ Remaining modes appear in an expandable More/Less toggle.
 
 ## How to add a new feature flag
 
-1. Decide which versions get it (EA-MVP / EA-Ideal / Vision).
+1. Decide which versions get it (EA / GA / Vision).
 2. Update the Feature flags table above.
 3. In `ServiceSecondaryNav.jsx`, import `useVersion` and add the conditional inside the relevant role nav function.
 4. Update this file's feature flag table.

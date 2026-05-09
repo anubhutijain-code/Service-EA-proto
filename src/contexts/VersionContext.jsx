@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 
-const VERSION_MIGRATION = { mvp: 'ea-mvp', ea: 'ea-ideal' };
+const VERSION_MIGRATION = { mvp: 'ea', 'ea-mvp': 'ea', 'ea-ideal': 'ga' };
 
 const VersionContext = createContext({ version: 'vision', setVersion: () => {} });
 
