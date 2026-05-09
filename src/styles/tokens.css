@@ -67,6 +67,24 @@
   --chart-neutral: #9ca3af;
   --chart-danger:  #d43d5d;
 
+  /* Avatar customization colors */
+  --color-avatar-none-background: #c5c5c5;         --color-avatar-none-text: #2b2b2b;
+  --color-avatar-red-background: #ff878a;           --color-avatar-red-text: #4f1a1d;
+  --color-avatar-orange-background: #fea06a;        --color-avatar-orange-text: #4b1f00;
+  --color-avatar-yellow-orange-background: #f7bd51; --color-avatar-yellow-orange-text: #3c2800;
+  --color-avatar-yellow-background: #f6d861;        --color-avatar-yellow-text: #352b00;
+  --color-avatar-yellow-green-background: #c3e684;  --color-avatar-yellow-green-text: #232f07;
+  --color-avatar-green-background: #85d7a2;         --color-avatar-green-text: #06321b;
+  --color-avatar-blue-green-background: #4ab8d1;    --color-avatar-blue-green-text: #00303a;
+  --color-avatar-aqua-background: #a1e7dd;          --color-avatar-aqua-text: #00312d;
+  --color-avatar-blue-background: #79abff;          --color-avatar-blue-text: #142b51;
+  --color-avatar-indigo-background: #b8acff;        --color-avatar-indigo-text: #2d2452;
+  --color-avatar-purple-background: #e39ef2;        --color-avatar-purple-text: #3f1f47;
+  --color-avatar-magenta-background: #faaee9;       --color-avatar-magenta-text: #461c3e;
+  --color-avatar-hot-pink-background: #ff95c9;      --color-avatar-hot-pink-text: #4a1a34;
+  --color-avatar-pink-background: #ffafc1;          --color-avatar-pink-text: #4e1929;
+  --color-avatar-cool-gray-background: #aaaaaa;     --color-avatar-cool-gray-text: #2b2b2b;
+
   /* Asana logo wordmark text */
   --asana-logo-text: #690031;
 

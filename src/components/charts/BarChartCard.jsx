@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, LabelList,
 } from 'recharts';
 import { SFT } from '../../constants/typography';
@@ -12,7 +13,7 @@ function CustomTooltip({ active, payload, label }) {
   return (
     <div style={{
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
+      border: '1px solid var(--color-border)',
       borderRadius: 6,
       padding: '8px 10px',
       fontSize: 12, fontFamily: SFT, color: 'var(--text)',
@@ -69,8 +70,10 @@ export default function BarChartCard({
   angledLabels = false,
   style,
 }) {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
   const colorA = seriesA.color ?? 'var(--selected-background-strong)';
   const colorB = seriesB.color ?? 'var(--success-background-strong)';
+  const opacity = i => hoveredIndex === null || hoveredIndex === i ? 1 : 0.2;
 
   return (
     <ChartCardShell
@@ -83,15 +86,17 @@ export default function BarChartCard({
       <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={height}>
-            <BarChart data={data} margin={{ top: 20, right: 8, bottom: angledLabels ? 0 : 8, left: -16 }} barGap={6}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <BarChart data={data} margin={{ top: 20, right: 8, bottom: angledLabels ? 0 : 8, left: -16 }} barGap={6} onMouseLeave={() => setHoveredIndex(null)}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
               <XAxis dataKey={xKey} tick={angledLabels ? { ...TICK, fontSize: 10 } : TICK} axisLine={false} tickLine={false} {...(angledLabels ? { interval: 0, angle: -25, textAnchor: 'end', height: 48 } : {})} />
               <YAxis tick={TICK} axisLine={false} tickLine={false} width={44} />
               <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--background-medium)', opacity: 0.5 }} />
-              <Bar dataKey={seriesA.key} name={seriesA.label} fill={colorA} radius={[3, 3, 0, 0]} maxBarSize={48}>
+              <Bar dataKey={seriesA.key} name={seriesA.label} fill={colorA} radius={[3, 3, 0, 0]} maxBarSize={48} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+                {data.map((_, i) => <Cell key={i} fill={colorA} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
                 <LabelList dataKey={seriesA.key} content={<ValueLabel />} />
               </Bar>
-              <Bar dataKey={seriesB.key} name={seriesB.label} fill={colorB} radius={[3, 3, 0, 0]} maxBarSize={48}>
+              <Bar dataKey={seriesB.key} name={seriesB.label} fill={colorB} radius={[3, 3, 0, 0]} maxBarSize={48} onMouseEnter={(_, i) => setHoveredIndex(i)}>
+                {data.map((_, i) => <Cell key={i} fill={colorB} fillOpacity={opacity(i)} style={{ transition: 'fill-opacity 0.15s' }} />)}
                 <LabelList dataKey={seriesB.key} content={<ValueLabel />} />
               </Bar>
             </BarChart>

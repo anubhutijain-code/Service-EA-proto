@@ -18,7 +18,7 @@ function CustomTooltip({ active, payload, label, formatValue }) {
   return (
     <div style={{
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
+      border: '1px solid var(--color-border)',
       borderRadius: 6,
       padding: '8px 10px',
       fontSize: 12, fontFamily: SFT, color: 'var(--text)',
@@ -99,7 +99,7 @@ export default function AreaChartCard({
         )}
         <ResponsiveContainer width="100%" height={height}>
           <AreaChart data={data} margin={{ top: 20, right: 16, bottom: 20, left: -8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
             <XAxis
               dataKey={xKey}
               tick={{ ...TICK, angle: -45, textAnchor: 'end' }}

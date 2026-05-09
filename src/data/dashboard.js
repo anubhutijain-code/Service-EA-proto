@@ -500,12 +500,12 @@ export const DASHBOARD_DATA = {
 // ─── EA_OVERVIEW_DATA — keyed by [timePeriod] ─────────────────────────────────
 
 const EA_AGENT_SLA_HEALTH = [
-  { name: 'Devon Walsh',   initials: 'DW', color: '#7C5EA8', slaHealth: 100 },
-  { name: 'Jamie Chen',    initials: 'JC', color: '#4273D1', slaHealth: 96  },
-  { name: 'Sana Okafor',   initials: 'SO', color: '#9DA09D', slaHealth: 91  },
-  { name: 'Priya Nair',    initials: 'PN', color: '#5DA182', slaHealth: 84  },
-  { name: 'Tom Reyes',     initials: 'TR', color: '#ECBD85', slaHealth: 79  },
-  { name: 'Marcus Rivera', initials: 'MR', color: '#D43D5D', slaHealth: 72  },
+  { name: 'Devon Walsh',   initials: 'DW', color: '#7C5EA8', slaHealth: 100, inProgress: 3  },
+  { name: 'Jamie Chen',    initials: 'JC', color: '#4273D1', slaHealth: 96,  inProgress: 9  },
+  { name: 'Sana Okafor',   initials: 'SO', color: '#9DA09D', slaHealth: 91,  inProgress: 13 },
+  { name: 'Priya Nair',    initials: 'PN', color: '#5DA182', slaHealth: 84,  inProgress: 16 },
+  { name: 'Tom Reyes',     initials: 'TR', color: '#ECBD85', slaHealth: 79,  inProgress: 11 },
+  { name: 'Marcus Rivera', initials: 'MR', color: '#D43D5D', slaHealth: 72,  inProgress: 8  },
 ];
 
 export const EA_OVERVIEW_DATA = {

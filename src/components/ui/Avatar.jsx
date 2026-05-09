@@ -1,12 +1,9 @@
-// ─── Avatar — initials or photo avatar ───────────────────────────────────────
-// Props:
-//   name      string — used for initials + bg color hash
-//   src       URL string — renders <img> when provided
-//   size      number in px (default: 28)
-//   bg        hex override for initials background
-//   className extra classes
+import { SFT } from '../../constants/typography';
 
-const DEFAULT_PALETTE = ['#d2c3ec', '#4573d2', '#5da283', '#8d84e8', '#f1bd6c', '#e88fa0'];
+const AVATAR_COLORS = [
+  'red', 'orange', 'yellow-orange', 'yellow', 'yellow-green', 'green',
+  'blue-green', 'aqua', 'blue', 'indigo', 'purple', 'magenta', 'hot-pink', 'pink', 'cool-gray',
+];
 
 export function getInitials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -21,8 +18,14 @@ function hashName(name) {
   return h;
 }
 
-export default function Avatar({ name = '', src, size = 28, bg, className = '' }) {
-  const style = { width: size, height: size, borderRadius: '50%', flexShrink: 0 };
+function getFontSize(size) {
+  if (size >= 120) return 48;
+  if (size >= 48) return 16;
+  return 12;
+}
+
+export default function Avatar({ name = '', src, size = 28, colorName, className = '' }) {
+  const circleStyle = { width: size, height: size, borderRadius: '50%', flexShrink: 0 };
 
   if (src) {
     return (
@@ -30,22 +33,26 @@ export default function Avatar({ name = '', src, size = 28, bg, className = '' }
         src={src}
         alt={name || 'avatar'}
         className={`object-cover ${className}`}
-        style={style}
+        style={circleStyle}
       />
     );
   }
 
   const initials = getInitials(name);
-  const bgColor  = bg ?? DEFAULT_PALETTE[hashName(name) % DEFAULT_PALETTE.length];
-  const fontSize = Math.round(size * 0.4);
+  const color = colorName ?? AVATAR_COLORS[hashName(name) % AVATAR_COLORS.length];
+  const bg = `var(--color-avatar-${color}-background)`;
+  const fg = `var(--color-avatar-${color}-text)`;
+  const fontSize = getFontSize(size);
 
   return (
     <div
-      className={`inline-flex items-center justify-center font-medium text-white shrink-0 ${className}`}
-      style={{ ...style, background: bgColor, fontSize }}
+      className={className}
+      style={{ ...circleStyle, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
       aria-label={name || 'avatar'}
     >
-      {initials}
+      <span style={{ fontSize, fontFamily: SFT, fontWeight: 400, color: fg, lineHeight: 1, userSelect: 'none' }}>
+        {initials}
+      </span>
     </div>
   );
 }

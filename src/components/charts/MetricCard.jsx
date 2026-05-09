@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SFT, SFD } from '../../constants/typography';
 import { FilterChip } from './ChartCardShell';
 
@@ -8,13 +9,15 @@ export default function MetricCard({
   filterCount,
   style,
 }) {
+  const [hov, setHov] = useState(false);
   return (
-    <div style={{
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
       background: 'var(--surface)',
-      border: '1px solid var(--border)',
       borderRadius: 10,
       padding: '20px 24px',
-      boxShadow: 'var(--elevation-sm)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -22,6 +25,9 @@ export default function MetricCard({
       gap: 12,
       minHeight: 160,
       ...style,
+      border: hov ? '1px solid var(--color-border-strong)' : '1px solid var(--color-border)',
+      boxShadow: hov ? 'var(--shadow-md)' : 'none',
+      transition: 'box-shadow 0.15s, border-color 0.15s',
     }}>
       <p style={{
         fontSize: 14, fontWeight: 500, color: 'var(--text)',
