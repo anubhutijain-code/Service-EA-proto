@@ -444,13 +444,20 @@ function Toggle({ value, onChange }) {
 // ─── Source chip (in table cell) ───────────────────────────────────────────────
 
 function SourceChip({ type }) {
-  if (type === 'internal') {
+  const cfg = INTEGRATION_CONFIG[type];
+  if (!cfg) {
     return (
-      <span style={{ fontSize: 11, color: 'var(--text-disabled)', fontFamily: SFT }}>Internal</span>
+      <span style={{
+        display: 'inline-flex', alignItems: 'center',
+        padding: '1px 6px', borderRadius: 4,
+        background: 'var(--background-medium)',
+        fontSize: 11, fontWeight: 500, color: 'var(--text-weak)',
+        fontFamily: SFT, whiteSpace: 'nowrap',
+      }}>
+        Internal
+      </span>
     );
   }
-  const cfg = INTEGRATION_CONFIG[type];
-  if (!cfg) return null;
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 4,
@@ -466,9 +473,20 @@ function SourceChip({ type }) {
 
 // ─── Table header ──────────────────────────────────────────────────────────────
 
+function TableHeaderRow({ children, className = '', style }) {
+  return (
+    <div
+      className={`flex items-stretch w-full bg-[var(--surface)] sticky top-0 z-[2] ${className}`}
+      style={{ borderBottom: '1px solid var(--border)', ...style }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function TableHeader() {
   return (
-    <div className="flex items-stretch w-full bg-[var(--surface)] sticky top-0 z-[2]" style={{ borderBottom: '1px solid var(--border)' }}>
+    <TableHeaderRow>
       <div className={`${COL} w-[44px] shrink-0 justify-center`}>#</div>
       <div className={`${COL} sticky left-[44px] bg-[var(--surface)] z-[3] w-[280px] shrink-0`} style={divStyle}>Article name</div>
       <div className={`${COL} sticky left-[324px] bg-[var(--surface)] z-[3] w-[120px] shrink-0`} style={divStyle}>Source</div>
@@ -476,7 +494,7 @@ function TableHeader() {
       <div className={`${COL} w-[120px] shrink-0`} style={divStyle}>Status</div>
       <div className={`${COL} w-[150px] shrink-0`} style={divStyle}>Category</div>
       <div className={`${COL} w-[130px] shrink-0`}>Last updated</div>
-    </div>
+    </TableHeaderRow>
   );
 }
 
@@ -770,8 +788,13 @@ function KBFolderRow({ folder, syncing, onClick }) {
       </div>
 
       {/* Sources */}
-      <div style={{ width: 200, padding: '0 8px', display: 'flex', alignItems: 'center' }}>
-        <SourceChip type={folder.sourceType ?? 'internal'} />
+      <div style={{ width: 200, padding: '0 8px', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+        {(folder.sources && folder.sources.length > 0
+          ? folder.sources
+          : folder.sourceType
+            ? [folder.sourceType]
+            : ['internal']
+        ).map((t, i) => <SourceChip key={`${t}-${i}`} type={t} />)}
       </div>
 
       {/* Articles */}
@@ -795,12 +818,155 @@ const articleCountByProject = Object.fromEntries(
   KB_PROJECTS.map(p => [p.id, KB_ARTICLES.filter(a => a.projectId === p.id).length])
 );
 
+// ─── Shared toolbar primitives ─────────────────────────────────────────────────
+
+function KBToolbar({ left, right }) {
+  return (
+    <div style={{
+      flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      height: 56, padding: '0 24px',
+      boxShadow: 'inset 0px -1px 0px 0px var(--border)',
+      gap: 12,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{left}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{right}</div>
+    </div>
+  );
+}
+
+function ToolbarSearch({ placeholder, value, onChange, onClose, autoFocus }) {
+  return (
+    <div style={{ position: 'relative' }}>
+      <span style={{ position: 'absolute', top: '50%', left: 10, transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+        <SearchIcon />
+      </span>
+      <input
+        type="text"
+        placeholder={placeholder}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        autoFocus={autoFocus}
+        onKeyDown={onClose ? e => { if (e.key === 'Escape') onClose(); } : undefined}
+        style={{
+          height: 32, paddingLeft: 32, paddingRight: onClose ? 30 : 12, fontSize: 13, fontFamily: SFT,
+          border: '1px solid var(--border)', borderRadius: 6, outline: 'none',
+          color: 'var(--text)', background: 'var(--background-weak)', width: 200,
+        }}
+        onFocus={e => { e.target.style.borderColor = 'var(--icon)'; }}
+        onBlur={e => { e.target.style.borderColor = 'var(--border)'; }}
+      />
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close search"
+          style={{
+            position: 'absolute', top: '50%', right: 4, transform: 'translateY(-50%)',
+            width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'transparent', border: 'none', borderRadius: 4, cursor: 'pointer',
+            color: 'var(--text-weak)',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-weak)'; }}
+        >
+          <CloseIcon />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SearchIconButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Search"
+      style={{
+        height: 32, width: 32, padding: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        borderRadius: 6, border: 'none', cursor: 'pointer',
+        background: 'transparent', color: 'var(--text-weak)',
+        transition: 'all 0.1s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-weak)'; }}
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        <circle cx="7" cy="7" r="5" /><path d="M12 12l-2.5-2.5" />
+      </svg>
+    </button>
+  );
+}
+
+function ToolbarSortButton() {
+  return (
+    <button
+      type="button"
+      style={{
+        height: 32, padding: '0 10px', fontSize: 12, fontFamily: SFT,
+        borderRadius: 6, border: 'none', cursor: 'pointer',
+        background: 'transparent', color: 'var(--text-weak)',
+        display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.1s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-weak)'; }}
+    >
+      <SortIcon /> Sort
+    </button>
+  );
+}
+
+function ToolbarFilterStubButton() {
+  return (
+    <button
+      type="button"
+      style={{
+        height: 32, padding: '0 10px', fontSize: 12, fontFamily: SFT,
+        borderRadius: 6, border: 'none', cursor: 'pointer',
+        background: 'transparent', color: 'var(--text-weak)',
+        display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.1s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-weak)'; }}
+    >
+      Filter
+    </button>
+  );
+}
+
+function AddKBButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 6,
+        height: 32, padding: '0 12px',
+        fontFamily: SFT, fontSize: 13, fontWeight: 500,
+        color: 'var(--text)', background: 'var(--background-weak)',
+        border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
+        transition: 'background 0.1s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; }}
+    >
+      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M6 1v10M1 6h10"/>
+      </svg>
+      Add a knowledge base
+    </button>
+  );
+}
+
 function KBLandingPage({ isAgent }) {
   const navigate = useNavigate();
   const { version } = useVersion();
   const { bulkCreation } = useFeatureFlags();
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [kbSearch, setKbSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [syncedFolders, setSyncedFolders] = useState(() => {
     try { return JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]'); }
     catch { return []; }
@@ -819,6 +985,7 @@ function KBLandingPage({ isAgent }) {
       name: folder.name,
       articleCount: folder.itemCount,
       sourceType: 'gdrive',
+      sources: ['gdrive'],
       syncedAt: new Date().toISOString(),
       projectId: folder.id,
     };
@@ -853,15 +1020,19 @@ function KBLandingPage({ isAgent }) {
       id: proj.id,
       name: proj.name,
       sourceType: proj.source?.type ?? 'internal',
+      sources: proj.sources ?? (proj.source ? [proj.source.type] : []),
       articleCount: articleCountByProject[proj.id] ?? 0,
       syncedAt: proj.source?.syncedAt ?? null,
       projectId: proj.id,
     };
   }
 
-  const rows = version === 'vision'
+  const allRows = version === 'vision'
     ? visibleProjects.map(normalizeProject)
     : syncedFolders;
+  const rows = kbSearch.trim()
+    ? allRows.filter(r => r.name?.toLowerCase().includes(kbSearch.trim().toLowerCase()))
+    : allRows;
 
   const header = (
     <div style={{
@@ -896,7 +1067,7 @@ function KBLandingPage({ isAgent }) {
   );
 
   // ── Empty states ──────────────────────────────────────────────────────────
-  if (rows.length === 0) {
+  if (allRows.length === 0) {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
         {header}
@@ -920,86 +1091,52 @@ function KBLandingPage({ isAgent }) {
       {header}
 
       {/* Toolbar */}
-      <div style={{
-        flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        height: 56, padding: '0 24px',
-        boxShadow: 'inset 0px -1px 0px 0px var(--border)',
-      }}>
-        {/* Add button */}
-        <button
-          type="button"
-          onClick={handleAddKB}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            height: 32, padding: '0 12px',
-            fontFamily: SFT, fontSize: 13, fontWeight: 500,
-            color: 'var(--text)', background: 'var(--background-weak)',
-            border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
-            transition: 'background 0.1s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; }}
-        >
-          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 1v10M1 6h10"/>
-          </svg>
-          Add a knowledge base
-        </button>
-
-        {/* Right controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          {['Filter', 'Sort'].map(label => (
-            <button key={label} type="button" style={{
-              display: 'flex', alignItems: 'center', gap: 4,
-              height: 28, padding: '0 8px', borderRadius: 6,
-              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
-              background: 'transparent', border: 'none', cursor: 'pointer',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-            >
-              {label}
-            </button>
-          ))}
-          <div style={{ width: 1, height: 20, background: 'var(--border)', margin: '0 4px' }} />
-          <button type="button" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 28, height: 28, borderRadius: 6,
-            background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-          aria-label="View options"
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/>
-              <rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>
-            </svg>
-          </button>
-        </div>
-      </div>
+      <KBToolbar
+        left={<AddKBButton onClick={handleAddKB} />}
+        right={
+          <>
+            <ToolbarFilterStubButton />
+            <ToolbarSortButton />
+            {searchOpen ? (
+              <ToolbarSearch
+                placeholder="Search knowledge bases…"
+                value={kbSearch}
+                onChange={setKbSearch}
+                onClose={() => { setSearchOpen(false); setKbSearch(''); }}
+                autoFocus
+              />
+            ) : (
+              <SearchIconButton onClick={() => setSearchOpen(true)} />
+            )}
+          </>
+        }
+      />
 
       {/* Column headers */}
-      <div style={{
-        flexShrink: 0, display: 'flex', alignItems: 'center',
-        padding: '8px 20px', borderBottom: '1px solid var(--border)',
-      }}>
-        <div style={{ flex: 1, ...typoMeta }}>Name</div>
-        <div style={{ width: 200, padding: '0 8px', ...typoMeta }}>Sources</div>
-        <div style={{ width: 100, padding: '0 8px', ...typoMeta }}>Articles</div>
-        <div style={{ width: 100, padding: '0 8px', ...typoMeta }}>Last updated</div>
-      </div>
+      <TableHeaderRow style={{ flexShrink: 0, paddingLeft: 24, paddingRight: 24 }}>
+        <div className={COL} style={{ flex: 1, paddingLeft: 48 }}>Name</div>
+        <div className={COL} style={{ width: 200 }}>Sources</div>
+        <div className={COL} style={{ width: 100 }}>Articles</div>
+        <div className={COL} style={{ width: 100 }}>Last updated</div>
+      </TableHeaderRow>
 
       {/* Rows */}
       <div style={{ flex: 1, overflowY: 'auto' }}>
-        {rows.map(row => (
-          <KBFolderRow
-            key={row.id}
-            folder={row}
-            syncing={!!syncingIds[row.id]}
-            onClick={() => navigate(`/knowledge-base/${row.projectId}`)}
-          />
-        ))}
+        {rows.length > 0
+          ? rows.map(row => (
+              <KBFolderRow
+                key={row.id}
+                folder={row}
+                syncing={!!syncingIds[row.id]}
+                onClick={() => navigate(`/knowledge-base/${row.projectId}`)}
+              />
+            ))
+          : (
+            <div style={{ padding: '32px 24px', fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)' }}>
+              No knowledge bases match your search.
+            </div>
+          )
+        }
       </div>
 
       <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} />
@@ -1425,49 +1562,20 @@ export default function KnowledgeBaseView({ role }) {
       {activeTab === 'articles' ? (
         <>
           {/* ── Toolbar ── */}
-          <div className="shrink-0 px-6 py-4">
-            <div className="flex items-center justify-between gap-3">
-              <div style={{ position: 'relative' }}>
-                <span style={{ position: 'absolute', top: '50%', left: 10, transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-                  <SearchIcon />
-                </span>
-                <input
-                  type="text"
-                  placeholder="Search articles…"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  style={{
-                    height: 32, paddingLeft: 32, paddingRight: 12, fontSize: 13, fontFamily: SFT,
-                    border: '1px solid var(--border)', borderRadius: 6, outline: 'none',
-                    color: 'var(--text)', background: 'var(--background-weak)', width: 200,
-                  }}
-                  onFocus={e => e.target.style.borderColor = 'var(--icon)'}
-                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
-                />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <KBToolbar
+            left={<ToolbarSearch placeholder="Search articles…" value={search} onChange={setSearch} />}
+            right={
+              <>
                 <FilterPanel
                   fields={KB_FILTER_FIELDS}
                   quickFilters={KB_QUICK_FILTERS}
                   filters={filters}
                   onChange={setFilters}
                 />
-                <button
-                  type="button"
-                  style={{
-                    height: 32, padding: '0 10px', fontSize: 12, fontFamily: SFT,
-                    borderRadius: 6, border: 'none', cursor: 'pointer',
-                    background: 'transparent', color: 'var(--text-weak)',
-                    display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.1s',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-weak)'; }}
-                >
-                  <SortIcon /> Sort
-                </button>
-              </div>
-            </div>
-          </div>
+                <ToolbarSortButton />
+              </>
+            }
+          />
 
           {/* ── Table ── */}
           <div className="flex-1 min-h-0 overflow-hidden px-6 pb-6">

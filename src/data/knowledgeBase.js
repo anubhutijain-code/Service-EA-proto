@@ -14,6 +14,7 @@ export const KB_PROJECTS = [
       syncedAt: '2026-03-02T08:00:00Z', syncStatus: 'synced',
       autoSync: true, syncInterval: '6 hours',
     },
+    sources: ['confluence', 'gdrive'],
   },
   {
     id: 'hr-kb', name: 'HR Knowledge Base', team: 'HR Team',
