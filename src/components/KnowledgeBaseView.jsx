@@ -8,7 +8,7 @@ import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, LIGA } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
-import { KBEmptyState, KBMvpEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal, SyncedFolderRow } from './GoogleDriveSyncFlow';
+import { KBEmptyState, KBEAEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal } from './GoogleDriveSyncFlow';
 import ArticleRow from './ArticleRow';
 import AddArticleModal from './AddArticleModal';
 import { HStack } from 'asana/web/ui/stack/h_stack';
@@ -111,6 +111,15 @@ function SourceIcon({ type, size = 16 }) {
         <path d="M5 4h4.5L12 6.5V12H5V4z" fill="white" stroke="none"/>
         <path d="M9.5 4v2.5H12" stroke="var(--text)" strokeWidth="0.8" fill="none"/>
         <path d="M6.5 7.5h3M6.5 9.5h3" stroke="var(--text-disabled)" strokeWidth="0.8" strokeLinecap="round"/>
+      </svg>
+    );
+  }
+  if (type === 'gdrive') {
+    return (
+      <svg viewBox="0 0 16 16" width={size} height={size} aria-label="Google Drive">
+        <path d="M2 12.5L4.5 8.5H13.5L11 12.5H2z" fill="#4285F4"/>
+        <path d="M6 2.5L2 9.5L4.5 8.5L8 2.5H6z" fill="#FBBC04"/>
+        <path d="M8 2.5L13.5 8.5L11 12.5L5.5 8.5L8 2.5z" fill="#34A853"/>
       </svg>
     );
   }
@@ -722,6 +731,65 @@ function KBProjectIcon({ project, size = 28 }) {
   );
 }
 
+// ─── KB folder row (landing page) ─────────────────────────────────────────────
+
+function KBFolderRow({ folder, syncing, onClick }) {
+  return (
+    <div
+      onClick={!syncing ? onClick : undefined}
+      style={{
+        display: 'flex', alignItems: 'center',
+        height: 52, padding: '0 24px',
+        borderBottom: '1px solid var(--border)',
+        gap: 16, cursor: syncing ? 'default' : 'pointer',
+        transition: 'background 0.1s',
+      }}
+      onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-medium)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+    >
+      {/* Icon box */}
+      <div style={{
+        width: 32, height: 32, borderRadius: 8, flexShrink: 0,
+        border: '1px solid var(--border)', background: 'var(--background-medium)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M0.5 14H5.511C5.755 14 5.995 14.0595 6.211 14.1734C6.427 14.2872 6.612 14.452 6.7495 14.6535L6.837 14.782C6.9305 14.9185 7.085 15 7.25 15H7.75C7.9155 15 8.07 14.9185 8.163 14.782L8.2505 14.654C8.388 14.4524 8.573 14.2874 8.789 14.1735C9.005 14.0595 9.245 13.9999 9.489 14H14.5C14.6326 14 14.7598 13.9473 14.8536 13.8536C14.9473 13.7598 15 13.6326 15 13.5V1.5C15 1.36739 14.9473 1.24021 14.8536 1.14645C14.7598 1.05268 14.6326 1 14.5 1H9.5C9.11174 1.00006 8.72884 1.0906 8.38167 1.26444C8.0345 1.43829 7.73263 1.69065 7.5 2.0015C7.26737 1.69065 6.9655 1.43829 6.61833 1.26444C6.27116 1.0906 5.88826 1.00006 5.5 1H0.5C0.367392 1 0.240215 1.05268 0.146447 1.14645C0.0526784 1.24021 0 1.36739 0 1.5L0 13.5C0 13.6326 0.0526784 13.7598 0.146447 13.8536C0.240215 13.9473 0.367392 14 0.5 14ZM8 3.5C8 2.673 8.673 2 9.5 2H14V13H9.489C8.9528 12.9999 8.431 13.1722 8 13.4915V3.5ZM1 2H5.5C6.327 2 7 2.673 7 3.5V13.4915C6.569 13.1722 6.047 12.9998 5.511 13H1V2Z" fill="var(--icon)"/>
+        </svg>
+      </div>
+
+      {/* Name */}
+      <div style={{ flex: 1, overflow: 'hidden' }}>
+        <span style={{
+          fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text)',
+          display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          ...LIGA,
+        }}>
+          {folder.name}
+        </span>
+      </div>
+
+      {/* Sources */}
+      <div style={{ width: 200, padding: '0 8px', display: 'flex', alignItems: 'center' }}>
+        <SourceChip type={folder.sourceType ?? 'internal'} />
+      </div>
+
+      {/* Articles */}
+      <div style={{ width: 100, padding: '0 8px', display: 'flex', alignItems: 'center' }}>
+        {syncing
+          ? <SpinnerIcon />
+          : <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>{folder.articleCount}</span>
+        }
+      </div>
+
+      {/* Last updated */}
+      <div style={{ width: 100, padding: '0 8px', fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
+        {!syncing && folder.syncedAt ? formatRelativeTime(folder.syncedAt) : '—'}
+      </div>
+    </div>
+  );
+}
+
 const AGENT_HIDDEN_PROJECTS = new Set(['eng-kb', 'onb-kb']);
 const articleCountByProject = Object.fromEntries(
   KB_PROJECTS.map(p => [p.id, KB_ARTICLES.filter(a => a.projectId === p.id).length])
@@ -731,11 +799,38 @@ function KBLandingPage({ isAgent }) {
   const navigate = useNavigate();
   const { version } = useVersion();
   const { bulkCreation } = useFeatureFlags();
-  const [search, setSearch] = useState('');
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [syncedFolders, setSyncedFolders] = useState([]);
+  const [syncedFolders, setSyncedFolders] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]'); }
+    catch { return []; }
+  });
   const [syncingIds, setSyncingIds] = useState({});
+
+  // Persist all synced folders across navigation
+  useEffect(() => {
+    localStorage.setItem('kb_synced_folders', JSON.stringify(syncedFolders));
+  }, [syncedFolders]);
+
+  // On mount: if returning from /knowledge-base/new, add that KB as a new entry
+  useEffect(() => {
+    if (!sessionStorage.getItem('kb_needs_reconcile')) return;
+    sessionStorage.removeItem('kb_needs_reconcile');
+    try {
+      const newArticles = JSON.parse(localStorage.getItem('kb_new_articles') ?? '[]');
+      const newName = localStorage.getItem('kb_new_name') ?? '';
+      if (newArticles.length === 0) return;
+      const articleCount = newArticles.filter(a => !a.loading).length;
+      setSyncedFolders(prev => [...prev, {
+        id: `kb-scratch-${Date.now()}`,
+        name: newName || 'New knowledge base',
+        sourceType: 'internal',
+        articleCount,
+        syncedAt: new Date().toISOString(),
+        projectId: 'new',
+      }]);
+    } catch {}
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleFolderSync(folder) {
     const newFolder = {
@@ -743,230 +838,189 @@ function KBLandingPage({ isAgent }) {
       id: folder.id,
       name: folder.name,
       articleCount: folder.itemCount,
-      syncedAt: null,
+      sourceType: 'gdrive',
+      syncedAt: new Date().toISOString(),
     };
     setSyncedFolders(prev => [...prev, newFolder]);
     setSyncingIds(prev => ({ ...prev, [folder.id]: true }));
     setTimeout(() => {
-      setSyncedFolders(prev =>
-        prev.map(f => f.id === folder.id ? { ...f, syncedAt: new Date().toISOString() } : f)
-      );
       setSyncingIds(prev => { const n = { ...prev }; delete n[folder.id]; return n; });
     }, 2500);
+  }
+
+  function handleAddKB() {
+    if (version === 'ea') {
+      if (bulkCreation) setCreateModalOpen(true);
+      else {
+        localStorage.removeItem('kb_new_articles');
+        localStorage.removeItem('kb_new_name');
+        navigate('/knowledge-base/new');
+      }
+    } else {
+      setDriveModalOpen(true);
+    }
   }
 
   const visibleProjects = isAgent
     ? KB_PROJECTS.filter(p => !AGENT_HIDDEN_PROJECTS.has(p.id))
     : KB_PROJECTS;
 
-  const filtered = search
-    ? visibleProjects.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.team.toLowerCase().includes(search.toLowerCase()))
-    : visibleProjects;
+  function normalizeProject(proj) {
+    return {
+      id: proj.id,
+      name: proj.name,
+      sourceType: proj.source?.type ?? 'internal',
+      articleCount: articleCountByProject[proj.id] ?? 0,
+      syncedAt: proj.source?.syncedAt ?? null,
+      projectId: proj.id,
+    };
+  }
 
-  // ── EA / MVP: source-sync flow ────────────────────────────────────────────
-  if (version !== 'vision') {
+  const rows = version === 'vision'
+    ? visibleProjects.map(normalizeProject)
+    : syncedFolders;
+
+  const header = (
+    <div style={{
+      flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      height: 90, padding: '0 20px',
+      borderBottom: '1px solid var(--border)',
+    }}>
+      <div>
+        <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
+          All knowledge bases
+        </h1>
+        <p style={{ fontFamily: SFT, fontSize: 14, fontWeight: 400, lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text-weak)', margin: 0 }}>
+          Sources for AI ticket resolution
+        </p>
+      </div>
+      <button
+        type="button"
+        style={{
+          width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 6,
+          color: 'var(--text-weak)',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+        aria-label="More options"
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/>
+        </svg>
+      </button>
+    </div>
+  );
+
+  // ── Empty states ──────────────────────────────────────────────────────────
+  if (rows.length === 0) {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
-        {/* Header */}
-        <div style={{ flexShrink: 0, padding: '28px 32px 20px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
-            Knowledge Base
-          </h1>
-          {syncedFolders.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setDriveModalOpen(true)}
-              style={{
-                height: 32, padding: '0 14px', fontSize: 13, fontFamily: SFT, fontWeight: 500,
-                borderRadius: 6, border: '1px solid var(--border)', cursor: 'pointer',
-                background: 'var(--surface)', color: 'var(--text)',
-                display: 'flex', alignItems: 'center', gap: 6,
-              }}
-            >
-              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 1v10M1 6h10"/>
-              </svg>
-              Add folder
-            </button>
-          )}
-        </div>
-
-        {syncedFolders.length === 0 ? (
-          version === 'ea'
-            ? <KBMvpEmptyState onCreateClick={() => bulkCreation ? setCreateModalOpen(true) : navigate('/knowledge-base/new')} />
-            : <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
-        ) : (
-          <div style={{ flex: 1, overflowY: 'auto', background: 'var(--background-weak)' }}>
-            {/* Column headers */}
-            <div style={{
-              display: 'flex', alignItems: 'center',
-              height: 36, padding: '0 32px',
-              borderBottom: '1px solid var(--border)',
-              background: 'var(--background-weak)',
-            }}>
-              <div style={{ width: 32, flexShrink: 0 }} />
-              <span style={{ ...typoMeta, flex: 1, fontWeight: 500 }}>Folder</span>
-              <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Articles</span>
-              <span style={{ ...typoMeta, width: 160, flexShrink: 0, fontWeight: 500 }}>Owner</span>
-              <span style={{ ...typoMeta, width: 140, flexShrink: 0, fontWeight: 500 }}>Last synced</span>
-              <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Category</span>
-            </div>
-            {syncedFolders.map(folder => (
-              <SyncedFolderRow key={folder.id} folder={folder} syncing={!!syncingIds[folder.id]} onClick={() => navigate(`/knowledge-base/${folder.projectId}`)} />
-            ))}
-          </div>
-        )}
-
-        <GoogleDriveConnectModal
-          open={driveModalOpen}
-          onClose={() => setDriveModalOpen(false)}
-          onFolderSync={handleFolderSync}
-        />
-        <CreateKnowledgeBaseModal
-          open={createModalOpen}
-          onClose={() => setCreateModalOpen(false)}
-        />
+        {header}
+        {version === 'ea'
+          ? <KBEAEmptyState onCreateClick={handleAddKB} />
+          : version === 'ga'
+            ? <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
+            : <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)' }}>No knowledge bases yet.</span>
+              </div>
+        }
+        <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} />
+        <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
       </div>
     );
   }
 
-  // ── Vision: existing KB project list ──────────────────────────────────────
+  // ── Filled state (all versions) ───────────────────────────────────────────
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
+      {header}
 
-      {/* ── Header ── */}
-      <div style={{ flexShrink: 0, padding: '28px 32px 20px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
-          Browse knowledge bases
-        </h1>
-        {!isAgent && (
-          <button
-            type="button"
-            style={{
-              height: 32, padding: '0 14px', fontSize: 13, fontFamily: SFT, fontWeight: 500,
-              borderRadius: 6, border: 'none', cursor: 'pointer',
-              background: 'var(--selected-background-strong)', color: 'var(--selected-text-strong)',
-              display: 'flex', alignItems: 'center', gap: 6,
-              transition: 'opacity 0.1s',
+      {/* Toolbar */}
+      <div style={{
+        flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        height: 56, padding: '0 24px',
+        boxShadow: 'inset 0px -1px 0px 0px var(--border)',
+      }}>
+        {/* Add button */}
+        <button
+          type="button"
+          onClick={handleAddKB}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            height: 32, padding: '0 12px',
+            fontFamily: SFT, fontSize: 13, fontWeight: 500,
+            color: 'var(--text)', background: 'var(--background-weak)',
+            border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
+            transition: 'background 0.1s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; }}
+        >
+          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 1v10M1 6h10"/>
+          </svg>
+          Add a knowledge base
+        </button>
+
+        {/* Right controls */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {['Filter', 'Sort'].map(label => (
+            <button key={label} type="button" style={{
+              display: 'flex', alignItems: 'center', gap: 4,
+              height: 28, padding: '0 8px', borderRadius: 6,
+              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
+              background: 'transparent', border: 'none', cursor: 'pointer',
             }}
-            onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
-            onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+            >
+              {label}
+            </button>
+          ))}
+          <div style={{ width: 1, height: 20, background: 'var(--border)', margin: '0 4px' }} />
+          <button type="button" style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            width: 28, height: 28, borderRadius: 6,
+            background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          aria-label="View options"
           >
-            <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 1v10M1 6h10"/>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/>
+              <rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>
             </svg>
-            Create knowledge base
           </button>
-        )}
-      </div>
-
-      {/* ── Search ── */}
-      <div style={{ flexShrink: 0, padding: '0 32px 16px' }}>
-        <div style={{ position: 'relative', maxWidth: 480 }}>
-          <span style={{ position: 'absolute', top: '50%', left: 10, transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-            <SearchIcon />
-          </span>
-          <input
-            type="text"
-            placeholder="Find a knowledge base…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{
-              width: '100%', height: 36, paddingLeft: 34, paddingRight: 12,
-              fontSize: 13, fontFamily: SFT,
-              border: '1px solid var(--border)', borderRadius: 8, outline: 'none',
-              color: 'var(--text)', background: 'var(--surface)',
-            }}
-            onFocus={e => e.target.style.borderColor = 'var(--icon)'}
-            onBlur={e => e.target.style.borderColor = 'var(--border)'}
-          />
         </div>
       </div>
 
-      {/* ── Table header ── */}
+      {/* Column headers */}
       <div style={{
-        position: 'relative', flexShrink: 0, display: 'flex', alignItems: 'center',
-        padding: '0 32px', height: 36,
-        background: 'var(--surface)',
+        flexShrink: 0, display: 'flex', alignItems: 'center',
+        padding: '8px 20px', borderBottom: '1px solid var(--border)',
       }}>
-        <div style={{ position: 'absolute', bottom: 0, left: 24, right: 24, height: 1, background: 'var(--border)', pointerEvents: 'none' }} />
-        <span style={{ ...typoMeta, flex: 1, minWidth: 200, fontWeight: 500 }}>Name</span>
-        <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Integration</span>
-        <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500 }}>Team</span>
-        <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500, textAlign: 'right' }}>Articles</span>
-        <span style={{ ...typoMeta, width: 120, flexShrink: 0, fontWeight: 500, textAlign: 'right' }}>Last synced</span>
+        <div style={{ flex: 1, ...typoMeta }}>Name</div>
+        <div style={{ width: 200, padding: '0 8px', ...typoMeta }}>Sources</div>
+        <div style={{ width: 100, padding: '0 8px', ...typoMeta }}>Articles</div>
+        <div style={{ width: 100, padding: '0 8px', ...typoMeta }}>Last updated</div>
       </div>
 
-      {/* ── Rows ── */}
-      <div style={{ flex: 1, overflowY: 'auto', background: 'var(--surface)' }}>
-        {filtered.map(proj => {
-          const cfg = proj.source ? (INTEGRATION_CONFIG[proj.source.type] ?? {}) : null;
-          const articleCount = articleCountByProject[proj.id] ?? 0;
-          return (
-            <div
-              key={proj.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate(`/knowledge-base/${proj.id}`)}
-              onKeyDown={e => e.key === 'Enter' && navigate(`/knowledge-base/${proj.id}`)}
-              style={{
-                position: 'relative', display: 'flex', alignItems: 'center',
-                padding: '0 32px', height: 52,
-                cursor: 'pointer', transition: 'background 0.1s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-weak)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'var(--surface)'; }}
-            >
-              <div style={{ position: 'absolute', bottom: 0, left: 24, right: 24, height: 1, background: 'var(--border)', pointerEvents: 'none' }} />
-              {/* Name */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 200 }}>
-                <KBProjectIcon project={proj} size={28} />
-                <span style={{ ...typoCell }}>{proj.name}</span>
-              </div>
-
-              {/* Integration */}
-              <div style={{ width: 120, flexShrink: 0 }}>
-                {cfg ? (
-                  <span style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 4,
-                    padding: '2px 7px', borderRadius: 4,
-                    background: cfg.bg, fontSize: 11, fontWeight: 500, color: cfg.color, fontFamily: SFT,
-                    whiteSpace: 'nowrap',
-                  }}>
-                    <SourceIcon type={proj.source.type} size={11} />
-                    {cfg.label}
-                  </span>
-                ) : (
-                  <span style={{ ...typoMeta }}>Internal</span>
-                )}
-              </div>
-
-              {/* Team */}
-              <div style={{ width: 120, flexShrink: 0 }}>
-                <span style={{ ...typoCell, color: 'var(--text-weak)' }}>{proj.team}</span>
-              </div>
-
-              {/* Articles */}
-              <div style={{ width: 120, flexShrink: 0, textAlign: 'right' }}>
-                <span style={{ ...typoMeta }}>{articleCount}</span>
-              </div>
-
-              {/* Last synced */}
-              <div style={{ width: 120, flexShrink: 0, textAlign: 'right' }}>
-                <span style={{ ...typoMeta }}>
-                  {proj.source ? formatRelativeTime(proj.source.syncedAt) : 'Never synced'}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-
-        {filtered.length === 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 120, fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)' }}>
-            No knowledge bases match your search.
-          </div>
-        )}
+      {/* Rows */}
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {rows.map(row => (
+          <KBFolderRow
+            key={row.id}
+            folder={row}
+            syncing={!!syncingIds[row.id]}
+            onClick={() => navigate(`/knowledge-base/${row.projectId}`)}
+          />
+        ))}
       </div>
+
+      <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} />
+      <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
     </div>
   );
 }
@@ -1047,7 +1101,7 @@ function NewKBArticleIndex() {
         <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
           <span
             className="NewKBArticleIndex-breadcrumbLink"
-            onClick={() => navigate('/knowledge-base')}
+            onClick={() => { sessionStorage.setItem('kb_needs_reconcile', '1'); navigate('/knowledge-base'); }}
           >
             <InlineText size="small" color="weak">Knowledge Bases</InlineText>
           </span>

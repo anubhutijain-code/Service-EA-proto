@@ -41,22 +41,18 @@ function CloseIcon() {
   );
 }
 
-// ─── Option row in "Choose source" screen ─────────────────────────────────────
+// ─── Option card in "Choose source" screen ────────────────────────────────────
 
-function OptionRow({ icon, title, subtitle, buttonLabel, onClick, disabled }) {
+function OptionCard({ icon, title, subtitle, buttonLabel, onClick, disabled }) {
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', gap: 14,
-      padding: '14px 0',
-      borderBottom: '1px solid var(--border)',
+      display: 'flex', alignItems: 'center', gap: 16,
+      padding: 16,
+      border: '1px solid var(--border)', borderRadius: 8,
+      background: 'var(--surface)',
+      opacity: disabled ? 0.5 : 1,
     }}>
-      <div style={{
-        width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-        background: 'var(--background-medium)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        {icon}
-      </div>
+      <div style={{ flexShrink: 0, paddingTop: 2 }}>{icon}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text)', ...LIGA }}>{title}</div>
         <div style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>{subtitle}</div>
@@ -66,11 +62,10 @@ function OptionRow({ icon, title, subtitle, buttonLabel, onClick, disabled }) {
         onClick={onClick}
         disabled={disabled}
         style={{
-          height: 28, padding: '0 12px', borderRadius: 6, flexShrink: 0,
-          fontFamily: SFT, fontSize: 12, fontWeight: 500,
+          height: 32, padding: '0 12px', borderRadius: 6, flexShrink: 0,
+          fontFamily: SFT, fontSize: 13, fontWeight: 500,
           border: '1px solid var(--border)', cursor: disabled ? 'default' : 'pointer',
-          background: 'var(--surface)', color: disabled ? 'var(--text-disabled)' : 'var(--text)',
-          opacity: disabled ? 0.5 : 1,
+          background: 'var(--surface)', color: 'var(--text)',
           ...LIGA,
         }}
       >
@@ -251,35 +246,34 @@ export default function AddArticleModal({ open, onClose, onArticleAdded }) {
       title="Add article"
       size="md"
     >
-      <div>
-        <OptionRow
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 0' }}>
+        <OptionCard
           icon={<GoogleDriveIcon size={20} />}
           title="Google Drive"
           subtitle="Sync from Google Drive folders"
           buttonLabel="Sync"
           onClick={() => setStep('gdrive')}
         />
-        <OptionRow
+        <OptionCard
           icon={<SharePointIcon size={20} />}
           title="Microsoft SharePoint"
           subtitle="Sync from SharePoint libraries"
           buttonLabel="Connect"
           disabled
         />
-        <OptionRow
-          icon={<UploadIcon />}
+        <OptionCard
+          icon={<UploadIcon size={20} />}
           title="Upload documents"
           subtitle="Upload PDF, docx, xlsx, and more"
           buttonLabel="Upload"
           disabled
         />
-        <OptionRow
-          icon={<PencilIcon />}
+        <OptionCard
+          icon={<PencilIcon size={20} />}
           title="Create from scratch"
           subtitle="Write a new article manually"
           buttonLabel="Create"
           disabled
-          style={{ borderBottom: 'none' }}
         />
       </div>
     </Modal>
