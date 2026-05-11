@@ -403,6 +403,7 @@ function SubmitterNavContent({ activeItem, onSelect }) {
 // ── Admin 2: command center model ─────────────────────────────────────────────
 function Admin2NavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
+  const { uiDevPlayground } = useFeatureFlags();
   return (
     <>
       {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
@@ -423,15 +424,42 @@ function Admin2NavContent({ activeItem, onSelect }) {
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
       <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
 
-      <SectionLabel label="Dev" />
-      <NavItem label="Test page" Icon={LightBulbIcon} active={activeItem === 'Test page'} onClick={() => onSelect('Test page')} />
+      {uiDevPlayground && (
+        <>
+          <SectionLabel label="Dev" />
+          <NavItem label="Test page" Icon={LightBulbIcon} active={activeItem === 'Test page'} onClick={() => onSelect('Test page')} />
+        </>
+      )}
     </>
   );
 }
 
 // ── FeatureFlagFlyout ─────────────────────────────────────────────────────────
 
-function FeatureFlagFlyout({ bulkCreation, setBulkCreation }) {
+function FlagToggle({ value, onChange }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={value}
+      onClick={e => { e.stopPropagation(); onChange(!value); }}
+      style={{
+        position: 'relative', width: 28, height: 16, borderRadius: 8,
+        border: 'none', padding: 0, cursor: 'pointer', flexShrink: 0,
+        background: value ? 'var(--selected-background-strong)' : 'var(--background-strong)',
+        transition: 'background 0.15s',
+      }}
+    >
+      <span style={{
+        position: 'absolute', top: 2, width: 12, height: 12, borderRadius: 6,
+        background: 'var(--surface)', transition: 'left 0.15s',
+        left: value ? 14 : 2,
+      }} />
+    </button>
+  );
+}
+
+function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -454,9 +482,9 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation }) {
                    hover:text-[var(--color-text-weak)] transition-colors duration-150 cursor-pointer
                    border-0 bg-transparent"
       >
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 1v2M8 13v2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M1 8h2M13 8h2M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/>
-          <circle cx="8" cy="8" r="3"/>
+        {/* FlagIcon (16px).svg */}
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M14.999 1.465C14.999 1.38431 14.9795 1.30482 14.9421 1.23332C14.9047 1.16182 14.8505 1.10044 14.7842 1.0544C14.718 1.00837 14.6415 0.979064 14.5615 0.968981C14.4814 0.958897 14.4001 0.968339 14.3245 0.9965C12.2875 1.7555 10.2495 1.3755 8.0905 0.974C6.1085 0.6045 4.0655 0.229 1.9985 0.7845V0.5C1.9985 0.367392 1.94583 0.240215 1.85206 0.146447C1.75829 0.0526784 1.63111 0 1.4985 0C1.3659 0 1.23872 0.0526784 1.14495 0.146447C1.05118 0.240215 0.998505 0.367392 0.998505 0.5V15.5C0.998505 15.6326 1.05118 15.7598 1.14495 15.8536C1.23872 15.9473 1.3659 16 1.4985 16C1.63111 16 1.75829 15.9473 1.85206 15.8536C1.94583 15.7598 1.9985 15.6326 1.9985 15.5V9.9035C3.9275 9.2965 5.8635 9.645 7.9065 10.026C9.167 10.261 10.4515 10.5 11.7515 10.4995C12.718 10.4995 13.6935 10.367 14.6725 10.003C14.7681 9.96738 14.8506 9.90336 14.9088 9.81952C14.967 9.73568 14.9981 9.63605 14.998 9.534V1.4655L14.999 1.465ZM13.999 9.177C12.071 9.7845 10.1345 9.423 8.0905 9.0425C6.108 8.673 4.0645 8.2975 1.999 8.8525V1.835C3.929 1.2285 5.864 1.577 7.9075 1.957C9.8895 2.326 11.9325 2.705 13.999 2.1505V9.177Z"/>
         </svg>
         Feature flags
       </button>
@@ -487,10 +515,12 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation }) {
           }}>
             Feature flags
           </div>
-          <label
+          <div
+            onClick={() => setBulkCreation(!bulkCreation)}
             style={{
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'space-between',
               gap: 8,
               padding: '6px 12px',
               fontSize: 13,
@@ -500,14 +530,27 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation }) {
             onMouseEnter={e => e.currentTarget.style.background = 'var(--color-background-medium)'}
             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
           >
-            <input
-              type="checkbox"
-              checked={bulkCreation}
-              onChange={e => setBulkCreation(e.target.checked)}
-              style={{ accentColor: 'var(--color-icon)', width: 14, height: 14 }}
-            />
-            Bulk-creation
-          </label>
+            <span>Bulk-creation</span>
+            <FlagToggle value={bulkCreation} onChange={setBulkCreation} />
+          </div>
+          <div
+            onClick={() => setUiDevPlayground(!uiDevPlayground)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--color-text)',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-background-medium)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <span>UI-dev-playground</span>
+            <FlagToggle value={uiDevPlayground} onChange={setUiDevPlayground} />
+          </div>
         </div>
       )}
     </div>
@@ -521,7 +564,7 @@ const MAX_WIDTH = 260;
 
 export default function ServiceSecondaryNav({ activeItem, onSelect, role, width = MIN_WIDTH, onResize }) {
   const sharedProps = { activeItem, onSelect };
-  const { bulkCreation, setBulkCreation } = useFeatureFlags();
+  const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground } = useFeatureFlags();
 
   return (
     <aside
@@ -560,7 +603,12 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
             Create queue
           </button>
         )}
-        <FeatureFlagFlyout bulkCreation={bulkCreation} setBulkCreation={setBulkCreation} />
+        <FeatureFlagFlyout
+          bulkCreation={bulkCreation}
+          setBulkCreation={setBulkCreation}
+          uiDevPlayground={uiDevPlayground}
+          setUiDevPlayground={setUiDevPlayground}
+        />
       </div>
 
       {onResize && (
