@@ -17,9 +17,23 @@
   border-bottom: 1px solid ColorTokens.$border;
 }
 
-.NewKBArticleIndex-breadcrumb {
-  margin-bottom: SpacingTokens.$spacing-12;
+.NewKBArticleIndex-breadcrumbRow {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: SpacingTokens.$spacing-8;
+  margin-bottom: SpacingTokens.$spacing-12;
+}
+
+.NewKBArticleIndex-breadcrumb {
+  align-items: center;
+  gap: SpacingTokens.$spacing-4;
+}
+
+.NewKBArticleIndex-breadcrumbArrow {
+  width: SizingTokens.$sizing-12;
+  height: SizingTokens.$sizing-12;
+  display: block;
 }
 
 .NewKBArticleIndex-breadcrumbLink {
@@ -28,6 +42,12 @@
   &:hover {
     color: ColorTokens.$text;
   }
+}
+
+.NewKBArticleIndex-breadcrumbRight {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .NewKBArticleIndex-titleRow {
@@ -52,10 +72,6 @@
   width: SizingTokens.$sizing-20;
   height: SizingTokens.$sizing-20;
   fill: ColorTokens.$icon;
-}
-
-.NewKBArticleIndex-titleContent {
-  flex: 1;
 }
 
 .NewKBArticleIndex-titleWrapper {
@@ -93,14 +109,52 @@
   letter-spacing: 0.38px;
 }
 
-.NewKBArticleIndex-privacyIndicator {
+.NewKBArticleIndex-syncChip {
+  display: inline-flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-8;
+  height: SizingTokens.$sizing-28;
+  padding: 0 SpacingTokens.$spacing-8;
+  border-radius: BorderRadiusTokens.$medium;
+  background: ColorTokens.$background-medium;
   flex-shrink: 0;
 }
 
-.NewKBArticleIndex-privacyIcon {
+.NewKBArticleIndex-syncRefreshBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: SizingTokens.$sizing-16;
   height: SizingTokens.$sizing-16;
-  fill: ColorTokens.$icon;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: ColorTokens.$text-weak;
+
+  &:hover {
+    color: ColorTokens.$text;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+}
+
+.NewKBArticleIndex-syncRefreshIcon {
+  width: SizingTokens.$sizing-12;
+  height: SizingTokens.$sizing-12;
+  display: block;
+}
+
+.NewKBArticleIndex-syncRefreshIcon--spinning {
+  animation: NewKBArticleIndex-spin 0.9s linear infinite;
+}
+
+@keyframes NewKBArticleIndex-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .NewKBArticleIndex-columnHeaders {
