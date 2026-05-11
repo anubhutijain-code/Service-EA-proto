@@ -812,34 +812,15 @@ function KBLandingPage({ isAgent }) {
     localStorage.setItem('kb_synced_folders', JSON.stringify(syncedFolders));
   }, [syncedFolders]);
 
-  // On mount: if returning from /knowledge-base/new, add that KB as a new entry
-  useEffect(() => {
-    if (!sessionStorage.getItem('kb_needs_reconcile')) return;
-    sessionStorage.removeItem('kb_needs_reconcile');
-    try {
-      const newArticles = JSON.parse(localStorage.getItem('kb_new_articles') ?? '[]');
-      const newName = localStorage.getItem('kb_new_name') ?? '';
-      if (newArticles.length === 0) return;
-      const articleCount = newArticles.filter(a => !a.loading).length;
-      setSyncedFolders(prev => [...prev, {
-        id: `kb-scratch-${Date.now()}`,
-        name: newName || 'New knowledge base',
-        sourceType: 'internal',
-        articleCount,
-        syncedAt: new Date().toISOString(),
-        projectId: 'new',
-      }]);
-    } catch {}
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleFolderSync(folder) {
     const newFolder = {
-      ...GDRIVE_FOLDER_DEFAULTS,
       id: folder.id,
       name: folder.name,
       articleCount: folder.itemCount,
       sourceType: 'gdrive',
       syncedAt: new Date().toISOString(),
+      projectId: folder.id,
     };
     setSyncedFolders(prev => [...prev, newFolder]);
     setSyncingIds(prev => ({ ...prev, [folder.id]: true }));
@@ -852,6 +833,8 @@ function KBLandingPage({ isAgent }) {
     if (version === 'ea') {
       if (bulkCreation) setCreateModalOpen(true);
       else {
+        const id = `kb-scratch-${Date.now()}`;
+        localStorage.setItem('kb_new_id', id);
         localStorage.removeItem('kb_new_articles');
         localStorage.removeItem('kb_new_name');
         navigate('/knowledge-base/new');
@@ -1062,7 +1045,8 @@ function NewKBArticleIndex() {
         setArticles(prev => prev.map(a => a.id === id ? { ...a, loading: false } : a));
       }, 5000);
     } else {
-      // Multiple articles for a folder — use itemCount capped at a reasonable number
+      // Multiple articles for a folder — rename KB to match the folder name
+      setKbName(item.name);
       const count = Math.min(item.itemCount ?? 4, 6);
       const usedTitles = articles.map(a => a.title);
       const availableTitles = GDRIVE_ARTICLE_TITLES.filter(t => !usedTitles.includes(t));
@@ -1101,7 +1085,23 @@ function NewKBArticleIndex() {
         <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
           <span
             className="NewKBArticleIndex-breadcrumbLink"
-            onClick={() => { sessionStorage.setItem('kb_needs_reconcile', '1'); navigate('/knowledge-base'); }}
+            onClick={() => {
+              const id = localStorage.getItem('kb_new_id') ?? `kb-scratch-${Date.now()}`;
+              const newFolder = {
+                id,
+                name: kbName || 'New knowledge base',
+                sourceType: 'internal',
+                articleCount: articles.filter(a => !a.loading).length,
+                syncedAt: new Date().toISOString(),
+                projectId: id,
+              };
+              try {
+                const existing = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+                const deduped = existing.filter(f => f.id !== id);
+                localStorage.setItem('kb_synced_folders', JSON.stringify([...deduped, newFolder]));
+              } catch {}
+              navigate('/knowledge-base');
+            }}
           >
             <InlineText size="small" color="weak">Knowledge Bases</InlineText>
           </span>
@@ -1294,7 +1294,16 @@ export default function KnowledgeBaseView({ role }) {
 
   const isAgent = role === 'agent';
 
-  const project = KB_PROJECTS.find(p => p.id === projectId);
+  const project = (() => {
+    const found = KB_PROJECTS.find(p => p.id === projectId);
+    if (found) return found;
+    try {
+      const folders = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+      const folder = folders.find(f => f.projectId === projectId);
+      if (folder) return { id: projectId, name: folder.name, source: folder.sourceType !== 'internal' ? { type: folder.sourceType } : null };
+    } catch {}
+    return null;
+  })();
   const allArticles = KB_ARTICLES.filter(a => a.projectId === projectId);
   const learningsCount = KB_LEARNINGS.filter(l => l.projectId === projectId && l.status === 'new').length;
   const searchFiltered = search
@@ -1327,34 +1336,55 @@ export default function KnowledgeBaseView({ role }) {
     <div className="relative flex flex-col h-full overflow-hidden bg-background-weak">
 
       {/* ── Header ── */}
-      <div className="shrink-0 px-6 pt-7 pb-0">
-        <div style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ cursor: 'pointer' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--text)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-weak)'} onClick={() => navigate('/knowledge-base')}>
-            Knowledge Bases
-          </span>
-          <span style={{ color: 'var(--text-disabled)' }}>›</span>
-          <span style={{ color: 'var(--text)' }}>{project.name}</span>
-        </div>
+      <div style={{ flexShrink: 0, padding: '16px 20px 0', background: 'white' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
 
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <KBProjectIcon project={project} size={32} />
-            <div>
-              <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: '0 0 4px' }}>
-                {project.name}
-              </h1>
-              <p style={{ ...typoMeta, margin: 0 }}>
-                {project.team} · {allArticles.length} article{allArticles.length !== 1 ? 's' : ''}
-              </p>
+          {/* Row 1: breadcrumb + sharing pill + more button */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            {/* Breadcrumb */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
+              <span
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; }}
+                onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-weak)'; }}
+                onClick={() => navigate('/knowledge-base')}
+              >
+                All knowledge bases
+              </span>
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                <path d="M4.5 2.5L7.5 6l-3 3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            {/* Sharing pill + more button */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 6 }}>
+                <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true" style={{ color: 'var(--text-weak)', flexShrink: 0 }}>
+                  <path d="M2 11V9.5C2 8.672 2.672 8 3.5 8h5C9.328 8 10 8.672 10 9.5V11M6 1C4.895 1 4 1.895 4 3s.895 2 2 2 2-.895 2-2-.895-2-2-2z"/>
+                </svg>
+                <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', whiteSpace: 'nowrap', ...LIGA }}>Visible to Asana Inc</span>
+              </div>
+              <button
+                type="button"
+                style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', borderRadius: 6, background: 'transparent', cursor: 'pointer', color: 'var(--text-weak)' }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                aria-label="More options"
+              >
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M9.49902 7.998C9.49902 8.39583 9.34099 8.77736 9.05968 9.05866C8.77838 9.33997 8.39685 9.498 7.99902 9.498C7.6012 9.498 7.21967 9.33997 6.93836 9.05866C6.65706 8.77736 6.49902 8.39583 6.49902 7.998C6.49902 7.60018 6.65706 7.21865 6.93836 6.93734C7.21967 6.65604 7.6012 6.498 7.99902 6.498C8.39685 6.498 8.77838 6.65604 9.05968 6.93734C9.34099 7.21865 9.49902 7.60018 9.49902 7.998ZM14.499 6.498C14.1012 6.498 13.7197 6.65604 13.4384 6.93734C13.1571 7.21865 12.999 7.60018 12.999 7.998C12.999 8.39583 13.1571 8.77736 13.4384 9.05866C13.7197 9.33997 14.1012 9.498 14.499 9.498C14.8968 9.498 15.2784 9.33997 15.5597 9.05866C15.841 8.77736 15.999 8.39583 15.999 7.998C15.999 7.60018 15.841 7.21865 15.5597 6.93734C15.2784 6.65604 14.8968 6.498 14.499 6.498ZM1.49902 9.498C1.89685 9.498 2.27838 9.33997 2.55968 9.05866C2.84099 8.77736 2.99902 8.39583 2.99902 7.998C2.99902 7.60018 2.84099 7.21865 2.55968 6.93734C2.27838 6.65604 1.89685 6.498 1.49902 6.498C1.1012 6.498 0.719668 6.65604 0.438363 6.93734C0.157059 7.21865 -0.000976562 7.60018 -0.000976562 7.998C-0.000976562 8.39583 0.157059 8.77736 0.438363 9.05866C0.719668 9.33997 1.1012 9.498 1.49902 9.498Z"/>
+                </svg>
+              </button>
             </div>
           </div>
-          <div style={{ flexShrink: 0, paddingTop: 2 }}>
-            <IntegrationBadge
-              source={project.source}
-              onManage={() => setManageOpen(true)}
-              onAdd={() => setManageOpen(true)}
-            />
+
+          {/* Row 2: KB icon + title */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <KBProjectIcon project={project} size={36} />
+            <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: 0 }}>
+              {project.name}
+            </h1>
           </div>
+
         </div>
 
         {/* ── Tabs ── */}
