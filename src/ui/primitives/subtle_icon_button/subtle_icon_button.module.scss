@@ -1,0 +1,64 @@
+/* ─── SubtleIconButton ────────────────────────────────────────────────────── */
+
+.SubtleIconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-icon);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color var(--duration-exit-sm) var(--ease-exit),
+    color            var(--duration-exit-sm) var(--ease-exit);
+
+  &:hover:not(.SubtleIconButton--isDisabled) {
+    background: var(--color-background-hover);
+    color: var(--color-icon-hover);
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 var(--focus-ring-offset) var(--color-background-weak),
+      0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
+  }
+}
+
+.SubtleIconButton--isActive,
+.SubtleIconButton--isPressed {
+  background: var(--color-background-strong);
+  color: var(--color-icon-hover);
+}
+
+.SubtleIconButton--isActive:hover:not(.SubtleIconButton--isDisabled),
+.SubtleIconButton--isPressed:hover:not(.SubtleIconButton--isDisabled) {
+  background: var(--color-background-strong);
+  color: var(--color-icon-hover);
+}
+
+.SubtleIconButton--isDisabled {
+  cursor: not-allowed;
+  color: var(--color-text-disabled);
+}
+
+/* ─── Sizes ───────────────────────────────────────────────────────────────── */
+
+.SubtleIconButton--small {
+  width: 20px;
+  height: 20px;
+}
+
+.SubtleIconButton--medium {
+  width: 28px;
+  height: 28px;
+}
+
+.SubtleIconButton--large {
+  width: 36px;
+  height: 36px;
+}

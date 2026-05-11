@@ -1,0 +1,567 @@
+/* ─── ArticleDetailViewEA ─────────────────────────────────────────────────── */
+/* Knowledge base article detail page for EA / GA versions.                    */
+
+.ArticleDetailViewEA {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-background-weak);
+  font-family: var(--font-family-sans);
+}
+
+/* ─── Header ──────────────────────────────────────────────────────────────── */
+
+.ArticleDetailViewEA-header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 24px 16px;
+  background: var(--color-background-weak);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ArticleDetailViewEA-headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+
+.ArticleDetailViewEA-headerMain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+
+/* Breadcrumb */
+
+.ArticleDetailViewEA-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.ArticleDetailViewEA-breadcrumbLink {
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ArticleDetailViewEA-breadcrumbLink:hover {
+  background: var(--color-background-medium);
+  color: var(--color-text);
+}
+
+.ArticleDetailViewEA-breadcrumbSeparator {
+  color: var(--color-text-disabled);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Right cluster */
+
+.ArticleDetailViewEA-headerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ArticleDetailViewEA-visibilityChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 28px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-background-weak);
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ArticleDetailViewEA-visibilityChip:hover {
+  background: var(--color-background-medium);
+}
+
+/* Main row (icon + title + status) */
+
+.ArticleDetailViewEA-iconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-background-medium);
+  color: var(--color-icon);
+}
+
+.ArticleDetailViewEA-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  letter-spacing: 0.38px;
+  line-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ArticleDetailViewEA-statusWrapper {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ArticleDetailViewEA-statusChip {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ArticleDetailViewEA-statusChipTrigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.ArticleDetailViewEA-statusChipTrigger:hover {
+  filter: brightness(0.97);
+}
+
+.ArticleDetailViewEA-statusChipTrigger:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ArticleDetailViewEA-statusMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  min-width: 200px;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-md);
+  display: flex;
+  flex-direction: column;
+}
+
+.ArticleDetailViewEA-statusMenuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.ArticleDetailViewEA-statusMenuItem:hover {
+  background: var(--color-background-medium);
+}
+
+.ArticleDetailViewEA-statusMenuItem--isActive {
+  background: var(--color-background-medium);
+}
+
+.ArticleDetailViewEA-statusMenuDivider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-1) 0;
+}
+
+.ArticleDetailViewEA-statusMenuClear {
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────────────── */
+
+.ArticleDetailViewEA-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 14px 24px 14px 16px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-weak);
+}
+
+.ArticleDetailViewEA-toolbar--readonly,
+.ArticleDetailViewEA-toolbar--external {
+  background: var(--color-background-medium);
+}
+
+.ArticleDetailViewEA-toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ArticleDetailViewEA-toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.ArticleDetailViewEA-toolbarDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  flex-shrink: 0;
+  margin: 0 var(--space-1);
+}
+
+.ArticleDetailViewEA-paragraphDropdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  width: 112px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 0;
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.ArticleDetailViewEA-paragraphDropdown:hover {
+  background: var(--color-background-medium);
+  color: var(--color-text);
+}
+
+.ArticleDetailViewEA-readonlyText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.ArticleDetailViewEA-externalText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  overflow: hidden;
+}
+
+.ArticleDetailViewEA-externalLink {
+  color: var(--color-primary-text-weak);
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ArticleDetailViewEA-externalSync {
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* ─── Body row (article column + side pane) ───────────────────────────────── */
+
+.ArticleDetailViewEA-bodyRow {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.ArticleDetailViewEA-body {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-6) 60px;
+}
+
+.ArticleDetailViewEA-bodyColumn {
+  max-width: 800px;
+  margin: 0 auto;
+  padding-top: var(--space-8);
+}
+
+.ArticleDetailViewEA-articleTitle {
+  font-family: var(--font-family-display);
+  font-size: 30px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin: 0 0 var(--space-7);
+  line-height: 38px;
+}
+
+.ArticleDetailViewEA-bodyPlaceholder {
+  color: var(--color-text-weak);
+  font-size: var(--font-size-md);
+  line-height: 22px;
+  letter-spacing: -0.15px;
+  margin: 0;
+}
+
+/* ─── Side pane ───────────────────────────────────────────────────────────── */
+
+.ArticleDetailViewEA-sidePane {
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  border-left: 1px solid transparent;
+  background: var(--color-background-weak);
+  transition:
+    width             var(--duration-enter-md) var(--ease-enter),
+    border-left-color var(--duration-enter-md) var(--ease-enter);
+}
+
+.ArticleDetailViewEA-sidePane--isOpen {
+  width: 382px;
+  border-left-color: var(--color-border);
+}
+
+.ArticleDetailViewEA-sidePaneInner {
+  width: 382px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.ArticleDetailViewEA-tabBar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+  height: 56px;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.ArticleDetailViewEA-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 0 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.15px;
+  color: var(--color-text-weak);
+  cursor: pointer;
+  line-height: 22px;
+}
+
+.ArticleDetailViewEA-tab:hover {
+  color: var(--color-text);
+}
+
+.ArticleDetailViewEA-tab--isActive {
+  color: var(--color-text);
+  border-bottom-color: var(--color-text-weak);
+}
+
+.ArticleDetailViewEA-tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+/* Section header */
+
+.ArticleDetailViewEA-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.ArticleDetailViewEA-sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 22px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.15px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.ArticleDetailViewEA-sectionBody {
+  padding-top: var(--space-3);
+}
+
+.ArticleDetailViewEA-sectionPlaceholder {
+  padding: var(--space-2) 0;
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+/* Property rows (CF-style grid) */
+
+.ArticleDetailViewEA-propertyTable {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ArticleDetailViewEA-propertyRow {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 36px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ArticleDetailViewEA-propertyRow:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ArticleDetailViewEA-propertyLabel {
+  display: flex;
+  align-items: center;
+  width: 120px;
+  flex-shrink: 0;
+  padding: 0 var(--space-3);
+  color: var(--color-text-weak);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.ArticleDetailViewEA-propertyDivider {
+  width: 1px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.ArticleDetailViewEA-propertyValue {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+/* Activity feed */
+
+.ArticleDetailViewEA-activityList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ArticleDetailViewEA-activityItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ArticleDetailViewEA-activityBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ArticleDetailViewEA-activityText {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.ArticleDetailViewEA-activityTime {
+  color: var(--color-text-disabled);
+  font-size: var(--font-size-xs);
+  line-height: 16px;
+}
+
+/* Not-found state */
+
+.ArticleDetailViewEA-notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  color: var(--color-text-weak);
+  font-size: var(--font-size-md);
+}
+
+.ArticleDetailViewEA-notFoundLink {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary-text-weak);
+  text-decoration: underline;
+  cursor: pointer;
+}

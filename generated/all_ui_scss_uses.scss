@@ -1,14 +1,5 @@
 // stylelint-disable asana_scss/unused-at-use-rule
 
-@use "asana/web/index_table/index_table" as IndexTable;
-@use "asana/web/index_table/index_table_column_header_cell" as IndexTableColumnHeaderCell;
-@use "asana/web/index_table/index_table_data_cell_presentation" as IndexTableDataCellPresentation;
-@use "asana/web/index_table/index_table_empty_state" as IndexTableEmptyState;
-@use "asana/web/index_table/index_table_header_row" as IndexTableHeaderRow;
-@use "asana/web/index_table/index_table_loading_cell_content" as IndexTableLoadingCellContent;
-@use "asana/web/index_table/index_table_row" as IndexTableRow;
-@use "asana/web/index_table/index_table_row_actions" as IndexTableRowActions;
-@use "asana/web/index_table/preview/index_table_preview" as IndexTablePreview;
 @use "asana/web/ui/a11y/screen_reader_description" as ScreenReaderDescription;
 @use "asana/web/ui/a11y/screen_reader_only" as ScreenReaderOnly;
 @use "asana/web/ui/animation/animation_duration_token_helpers" as AnimationDurationTokenHelpers;
@@ -452,11 +443,3 @@
 @use "asana/web/ui/typography/presentation/typography_presentation" as TypographyPresentation;
 @use "asana/web/ui/wistia_video/wistia_player" as WistiaPlayer;
 @use "asana/web/ui/wistia_video/wistia_video" as WistiaVideo;
-@use "luna-ui/src/components/chip_with_icon_2/chip_with_icon_2" as ChipWithIcon2;
-@use "luna-ui/src/components/hub/row_structure" as RowStructure;
-@use "luna-ui/src/components/hub/tile_structure" as TileStructure;
-@use "luna-ui/src/components/llm_powered/ui/styles/ai_gradients" as AiGradients;
-@use "luna-ui/src/components/placeholders/placeholder_variables" as PlaceholderVariables;
-@use "luna-ui/src/components/widgets/item_row/item_row" as ItemRow;
-@use "luna-ui/src/components/widgets/multiline_row_metadata_structure/multiline_row_metadata_structure" as MultilineRowMetadataStructure;
-@use "luna-ui/src/drag_drop/sortable_item" as SortableItem;
