@@ -83,9 +83,9 @@ function BooksIllustration() {
   );
 }
 
-// ─── KBMvpEmptyState ──────────────────────────────────────────────────────────
+// ─── KBEAEmptyState ──────────────────────────────────────────────────────────
 
-export function KBMvpEmptyState({ onCreateClick }) {
+export function KBEAEmptyState({ onCreateClick }) {
   return (
     <div style={{
       flex: 1, display: 'flex', flexDirection: 'column',
@@ -449,13 +449,7 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
 // ─── SyncedFolderRow ──────────────────────────────────────────────────────────
 
 export function SyncedFolderRow({ folder, syncing, onClick }) {
-  const metaStyle = {
-    fontFamily: SFT,
-    fontSize: 13,
-    color: 'var(--text-weak)',
-    opacity: syncing ? 0.3 : 1,
-    ...LIGA,
-  };
+  const sourceType = folder.sourceType ?? (folder.source === 'gdrive' ? 'External' : 'Internal');
 
   return (
     <div
@@ -464,76 +458,66 @@ export function SyncedFolderRow({ folder, syncing, onClick }) {
         display: 'flex',
         alignItems: 'center',
         height: 52,
-        padding: '0 32px',
+        padding: '0 24px',
         borderBottom: '1px solid var(--border)',
-        gap: 12,
+        gap: 16,
         cursor: syncing ? 'default' : 'pointer',
         transition: 'background 0.1s',
       }}
       onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-medium)'; }}
       onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
     >
-      {/* Source icon */}
-      <div style={{ width: 32, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-        <GoogleDriveIcon size={16} />
+      {/* Icon box */}
+      <div style={{
+        width: 32, height: 32, borderRadius: 8, flexShrink: 0,
+        border: '1px solid var(--border)',
+        background: 'var(--background-medium)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M1.5 3.5A1.5 1.5 0 013 2h3.379a1.5 1.5 0 011.06.44l.622.621A1.5 1.5 0 009.12 3.5H13a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0113 13.5H3A1.5 1.5 0 011.5 12V3.5z" fill="var(--icon)"/>
+        </svg>
       </div>
 
-      {/* Folder name */}
+      {/* Name */}
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <span style={{
-          fontFamily: SFT,
-          fontSize: 14,
-          fontWeight: 500,
+          fontFamily: SFT, fontSize: 14, fontWeight: 500,
           color: 'var(--text)',
-          display: 'block',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
+          display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           ...LIGA,
         }}>
           {folder.name}
         </span>
       </div>
 
-      {/* Articles / syncing */}
-      <div style={{ width: 120, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {/* Sources pill */}
+      <div style={{ width: 200, padding: '0 8px', display: 'flex', alignItems: 'center' }}>
+        <span style={{
+          display: 'inline-flex', alignItems: 'center',
+          padding: '2px 8px', borderRadius: 999,
+          border: '1px solid var(--border)',
+          fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)',
+          ...LIGA,
+        }}>
+          {sourceType}
+        </span>
+      </div>
+
+      {/* Articles */}
+      <div style={{ width: 100, padding: '0 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
         {syncing ? (
-          <>
-            <SpinnerIcon />
-            <span style={{ fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)', ...LIGA }}>Syncing…</span>
-          </>
+          <SpinnerIcon />
         ) : (
-          <span style={{ fontFamily: SFT, fontSize: 13, color: 'var(--text-weak)', ...LIGA }}>
-            {folder.articleCount} articles
+          <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
+            {folder.articleCount}
           </span>
         )}
       </div>
 
-      {/* Owner */}
-      <div style={{ width: 160, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, ...metaStyle }}>
-        <Avatar name={folder.ownerName} size={20} />
-        <span style={{ fontSize: 13, fontFamily: SFT, ...LIGA }}>{folder.ownerName}</span>
-      </div>
-
-      {/* Last synced */}
-      <div style={{ width: 140, flexShrink: 0, ...metaStyle }}>
+      {/* Last updated */}
+      <div style={{ width: 100, padding: '0 8px', fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
         {!syncing && folder.syncedAt ? formatRelativeTime(folder.syncedAt) : '—'}
-      </div>
-
-      {/* Category */}
-      <div style={{ width: 120, flexShrink: 0, opacity: syncing ? 0.3 : 1 }}>
-        <span style={{
-          display: 'inline-block',
-          padding: '2px 8px',
-          borderRadius: 12,
-          background: 'var(--background-medium)',
-          fontFamily: SFT,
-          fontSize: 12,
-          color: 'var(--text-weak)',
-          ...LIGA,
-        }}>
-          {folder.category}
-        </span>
       </div>
     </div>
   );

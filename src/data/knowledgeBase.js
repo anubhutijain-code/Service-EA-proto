@@ -1,8 +1,9 @@
 // ─── Integration source config ────────────────────────────────────────────────
 export const INTEGRATION_CONFIG = {
-  confluence: { label: 'Confluence', color: '#0052CC', bg: '#E8F0FF' },
-  slab:       { label: 'Slab',       color: '#7C3AED', bg: '#EDE9FE' },
-  notion:     { label: 'Notion',     color: '#1E1F21', bg: '#F0F0F0' },
+  confluence: { label: 'Confluence',   color: '#0052CC', bg: '#E8F0FF' },
+  slab:       { label: 'Slab',         color: '#7C3AED', bg: '#EDE9FE' },
+  notion:     { label: 'Notion',       color: '#1E1F21', bg: '#F0F0F0' },
+  gdrive:     { label: 'Google Drive', color: '#1967D2', bg: '#E8F0FE' },
 };
 
 export const KB_PROJECTS = [
