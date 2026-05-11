@@ -1,6 +1,6 @@
 import Avatar from './ui/Avatar';
 import { StatusChip } from '../ui';
-import SourceIndicator from './ui/SourceIndicator';
+import SourceChip from './ui/SourceChip';
 import { formatRelativeTime } from '../data/knowledgeBase';
 import { SFT, LIGA } from '../constants/typography';
 
@@ -113,7 +113,7 @@ function LoadedRow({ article, index, onClick }) {
         <StatusChip sentiment={sentiment} size="sm">{article.status}</StatusChip>
       </div>
       <div className={`${CELL} w-[120px] shrink-0`}>
-        <SourceIndicator source={article.source} />
+        <SourceChip source={article.source} />
       </div>
       <div className={`${CELL} w-[130px] shrink-0`} style={typoMeta}>
         {article.ticketsResolved ?? 0}

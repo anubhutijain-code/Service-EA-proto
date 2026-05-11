@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from './ui/Avatar';
 import { StatusChip } from '../ui';
@@ -10,6 +10,7 @@ import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { KBEmptyState, KBEAEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal } from './GoogleDriveSyncFlow';
 import ArticleRow from './ArticleRow';
+import SourceChip from './ui/SourceChip';
 import AddArticleModal from './AddArticleModal';
 import { HStack } from 'asana/web/ui/stack/h_stack';
 import { InlineText } from 'asana/web/ui/typography/inline_text';
@@ -441,9 +442,11 @@ function Toggle({ value, onChange }) {
   );
 }
 
-// ─── Source chip (in table cell) ───────────────────────────────────────────────
+// ─── Legacy colored source chip (Vision-only TableRow) ────────────────────────
+// Kept for the Vision-only old detail view. The canonical reusable chip is the
+// neutral-background `SourceChip` from './ui/SourceChip'.
 
-function SourceChip({ type }) {
+function LegacySourceChip({ type }) {
   const cfg = INTEGRATION_CONFIG[type];
   if (!cfg) {
     return (
@@ -515,7 +518,7 @@ function TableRow({ article, index, onClick }) {
         <span className="truncate max-w-[250px]" style={typoCell}>{article.title}</span>
       </div>
       <div className={`${CELL} sticky left-[324px] z-[1] w-[120px] shrink-0 bg-background-weak group-hover:bg-background-medium`} style={divStyle}>
-        <SourceChip type={article.source ?? 'internal'} />
+        <LegacySourceChip type={article.source ?? 'internal'} />
       </div>
       <div className={`${CELL} w-[150px] shrink-0 gap-2`} style={{ ...divStyle, ...typoCell }}>
         <Avatar name={article.author} size={22} />
@@ -751,19 +754,36 @@ function KBProjectIcon({ project, size = 28 }) {
 
 // ─── KB folder row (landing page) ─────────────────────────────────────────────
 
-function KBFolderRow({ folder, syncing, onClick }) {
+function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
+  const [hovered, setHovered] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleDocClick(e) {
+      if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
+    }
+    document.addEventListener('mousedown', handleDocClick);
+    return () => document.removeEventListener('mousedown', handleDocClick);
+  }, [menuOpen]);
+
+  const moreVisible = !syncing && (hovered || menuOpen);
+
   return (
     <div
-      onClick={!syncing ? onClick : undefined}
+      onClick={!syncing && !menuOpen ? onClick : undefined}
+      onMouseEnter={() => { if (!syncing) setHovered(true); }}
+      onMouseLeave={() => setHovered(false)}
       style={{
+        position: 'relative',
         display: 'flex', alignItems: 'center',
         height: 52, padding: '0 24px',
         borderBottom: '1px solid var(--border)',
         gap: 16, cursor: syncing ? 'default' : 'pointer',
         transition: 'background 0.1s',
+        background: !syncing && (hovered || menuOpen) ? 'var(--background-medium)' : 'transparent',
       }}
-      onMouseEnter={e => { if (!syncing) e.currentTarget.style.background = 'var(--background-medium)'; }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
     >
       {/* Icon box */}
       <div style={{
@@ -794,7 +814,7 @@ function KBFolderRow({ folder, syncing, onClick }) {
           : folder.sourceType
             ? [folder.sourceType]
             : ['internal']
-        ).map((t, i) => <SourceChip key={`${t}-${i}`} type={t} />)}
+        ).map((t, i) => <SourceChip key={`${t}-${i}`} source={t} />)}
       </div>
 
       {/* Articles */}
@@ -809,7 +829,73 @@ function KBFolderRow({ folder, syncing, onClick }) {
       <div style={{ width: 100, padding: '0 8px', fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
         {!syncing && folder.syncedAt ? formatRelativeTime(folder.syncedAt) : '—'}
       </div>
+
+      {/* More button (hover-revealed) */}
+      <div ref={menuRef} style={{ width: 28, flexShrink: 0, position: 'relative' }}>
+        <button
+          type="button"
+          aria-label="More options"
+          onClick={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
+          style={{
+            width: 28, height: 28,
+            visibility: moreVisible ? 'visible' : 'hidden',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: menuOpen ? 'var(--background-strong)' : 'transparent',
+            border: 'none', cursor: 'pointer', borderRadius: 6,
+            color: 'var(--text-weak)', padding: 0,
+          }}
+          onMouseEnter={e => { if (!menuOpen) e.currentTarget.style.background = 'var(--background-strong)'; }}
+          onMouseLeave={e => { if (!menuOpen) e.currentTarget.style.background = 'transparent'; }}
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M9.49902 7.998C9.49902 8.39583 9.34099 8.77736 9.05968 9.05866C8.77838 9.33997 8.39685 9.498 7.99902 9.498C7.6012 9.498 7.21967 9.33997 6.93836 9.05866C6.65706 8.77736 6.49902 8.39583 6.49902 7.998C6.49902 7.60018 6.65706 7.21865 6.93836 6.93734C7.21967 6.65604 7.6012 6.498 7.99902 6.498C8.39685 6.498 8.77838 6.65604 9.05968 6.93734C9.34099 7.21865 9.49902 7.60018 9.49902 7.998ZM14.499 6.498C14.1012 6.498 13.7197 6.65604 13.4384 6.93734C13.1571 7.21865 12.999 7.60018 12.999 7.998C12.999 8.39583 13.1571 8.77736 13.4384 9.05866C13.7197 9.33997 14.1012 9.498 14.499 9.498C14.8968 9.498 15.2784 9.33997 15.5597 9.05866C15.841 8.77736 15.999 8.39583 15.999 7.998C15.999 7.60018 15.841 7.21865 15.5597 6.93734C15.2784 6.65604 14.8968 6.498 14.499 6.498ZM1.49902 9.498C1.89685 9.498 2.27838 9.33997 2.55968 9.05866C2.84099 8.77736 2.99902 8.39583 2.99902 7.998C2.99902 7.60018 2.84099 7.21865 2.55968 6.93734C2.27838 6.65604 1.89685 6.498 1.49902 6.498C1.1012 6.498 0.719668 6.65604 0.438363 6.93734C0.157059 7.21865 -0.000976562 7.60018 -0.000976562 7.998C-0.000976562 8.39583 0.157059 8.77736 0.438363 9.05866C0.719668 9.33997 1.1012 9.498 1.49902 9.498Z"/>
+          </svg>
+        </button>
+        {menuOpen && (
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              position: 'absolute', right: 0, top: 32, zIndex: 30,
+              minWidth: 160, padding: '4px 0',
+              background: 'var(--surface)', border: '1px solid var(--border)',
+              borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            }}
+          >
+            <KBRowMenuItem
+              label="Copy link"
+              onClick={() => { setMenuOpen(false); onCopyLink?.(folder); }}
+            />
+            <KBRowMenuItem
+              label="Delete"
+              danger
+              onClick={() => { setMenuOpen(false); onDelete?.(folder); }}
+            />
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function KBRowMenuItem({ label, danger, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', width: '100%',
+        height: 32, padding: '0 12px',
+        border: 'none', background: 'transparent', cursor: 'pointer',
+        fontFamily: SFT, fontSize: 13, fontWeight: 400,
+        color: danger ? 'var(--negative-text, #C8454A)' : 'var(--text)',
+        textAlign: 'left',
+        ...LIGA,
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -972,11 +1058,36 @@ function KBLandingPage({ isAgent }) {
     catch { return []; }
   });
   const [syncingIds, setSyncingIds] = useState({});
+  const [hiddenStaticIds, setHiddenStaticIds] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('kb_hidden_static_ids') ?? '[]')); }
+    catch { return new Set(); }
+  });
 
   // Persist all synced folders across navigation
   useEffect(() => {
     localStorage.setItem('kb_synced_folders', JSON.stringify(syncedFolders));
   }, [syncedFolders]);
+
+  useEffect(() => {
+    localStorage.setItem('kb_hidden_static_ids', JSON.stringify([...hiddenStaticIds]));
+  }, [hiddenStaticIds]);
+
+  function handleCopyLink(folder) {
+    const baseUrl = window.location.href.split('#')[0];
+    const url = `${baseUrl}#/knowledge-base/${folder.projectId}`;
+    navigator.clipboard?.writeText(url);
+  }
+
+  function handleDelete(folder) {
+    setSyncedFolders(prev => prev.filter(f => f.id !== folder.id));
+    if (KB_PROJECTS.some(p => p.id === folder.id)) {
+      setHiddenStaticIds(prev => {
+        const next = new Set(prev);
+        next.add(folder.id);
+        return next;
+      });
+    }
+  }
 
 
   function handleFolderSync(folder) {
@@ -985,7 +1096,7 @@ function KBLandingPage({ isAgent }) {
       name: folder.name,
       articleCount: folder.itemCount,
       sourceType: 'gdrive',
-      sources: ['gdrive'],
+      sources: [folder.name],
       syncedAt: new Date().toISOString(),
       projectId: folder.id,
     };
@@ -1028,7 +1139,7 @@ function KBLandingPage({ isAgent }) {
   }
 
   const allRows = version === 'vision'
-    ? visibleProjects.map(normalizeProject)
+    ? visibleProjects.filter(p => !hiddenStaticIds.has(p.id)).map(normalizeProject)
     : syncedFolders;
   const rows = kbSearch.trim()
     ? allRows.filter(r => r.name?.toLowerCase().includes(kbSearch.trim().toLowerCase()))
@@ -1060,7 +1171,7 @@ function KBLandingPage({ isAgent }) {
         aria-label="More options"
       >
         <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <circle cx="4" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/>
+          <path d="M9.49902 7.998C9.49902 8.39583 9.34099 8.77736 9.05968 9.05866C8.77838 9.33997 8.39685 9.498 7.99902 9.498C7.6012 9.498 7.21967 9.33997 6.93836 9.05866C6.65706 8.77736 6.49902 8.39583 6.49902 7.998C6.49902 7.60018 6.65706 7.21865 6.93836 6.93734C7.21967 6.65604 7.6012 6.498 7.99902 6.498C8.39685 6.498 8.77838 6.65604 9.05968 6.93734C9.34099 7.21865 9.49902 7.60018 9.49902 7.998ZM14.499 6.498C14.1012 6.498 13.7197 6.65604 13.4384 6.93734C13.1571 7.21865 12.999 7.60018 12.999 7.998C12.999 8.39583 13.1571 8.77736 13.4384 9.05866C13.7197 9.33997 14.1012 9.498 14.499 9.498C14.8968 9.498 15.2784 9.33997 15.5597 9.05866C15.841 8.77736 15.999 8.39583 15.999 7.998C15.999 7.60018 15.841 7.21865 15.5597 6.93734C15.2784 6.65604 14.8968 6.498 14.499 6.498ZM1.49902 9.498C1.89685 9.498 2.27838 9.33997 2.55968 9.05866C2.84099 8.77736 2.99902 8.39583 2.99902 7.998C2.99902 7.60018 2.84099 7.21865 2.55968 6.93734C2.27838 6.65604 1.89685 6.498 1.49902 6.498C1.1012 6.498 0.719668 6.65604 0.438363 6.93734C0.157059 7.21865 -0.000976562 7.60018 -0.000976562 7.998C-0.000976562 8.39583 0.157059 8.77736 0.438363 9.05866C0.719668 9.33997 1.1012 9.498 1.49902 9.498Z"/>
         </svg>
       </button>
     </div>
@@ -1113,11 +1224,15 @@ function KBLandingPage({ isAgent }) {
       />
 
       {/* Column headers */}
-      <TableHeaderRow style={{ flexShrink: 0, paddingLeft: 24, paddingRight: 24 }}>
-        <div className={COL} style={{ flex: 1, paddingLeft: 48 }}>Name</div>
+      <TableHeaderRow style={{ flexShrink: 0, padding: '0 24px', gap: 16 }}>
+        {/* Spacer to match the row's 32px icon-box */}
+        <div style={{ width: 32, flexShrink: 0 }} aria-hidden="true" />
+        <div className={COL} style={{ flex: 1, paddingLeft: 0, paddingRight: 0 }}>Name</div>
         <div className={COL} style={{ width: 200 }}>Sources</div>
         <div className={COL} style={{ width: 100 }}>Articles</div>
         <div className={COL} style={{ width: 100 }}>Last updated</div>
+        {/* Spacer to match the row's 28px more-button slot */}
+        <div style={{ width: 28, flexShrink: 0 }} aria-hidden="true" />
       </TableHeaderRow>
 
       {/* Rows */}
@@ -1129,6 +1244,8 @@ function KBLandingPage({ isAgent }) {
                 folder={row}
                 syncing={!!syncingIds[row.id]}
                 onClick={() => navigate(`/knowledge-base/${row.projectId}`)}
+                onCopyLink={handleCopyLink}
+                onDelete={handleDelete}
               />
             ))
           : (
@@ -1145,36 +1262,112 @@ function KBLandingPage({ isAgent }) {
   );
 }
 
-// ─── NewKBArticleIndex ────────────────────────────────────────────────────────
+// ─── KBArticleIndex ───────────────────────────────────────────────────────────
+// Unified detail view for both new and existing KBs.
+// - projectId === 'new' (or absent): scratchpad mode using kb_new_* localStorage; commits to
+//   kb_synced_folders on breadcrumb click
+// - projectId matches a kb_synced_folders entry: user-created KB; edits autosave
+// - projectId matches a KB_PROJECTS entry: static KB; read-only
 
-function NewKBArticleIndex() {
+// Derive a folder entry's `sourceType` + `sources` from its articles. `sources` carries
+// the actual external source names (e.g. the synced GDrive folder name) so the landing-page
+// chip renders the folder name with the GDrive icon.
+function deriveFolderSourceField(articles) {
+  const externals = articles.filter(a => a.sourceType && a.sourceType !== 'internal');
+  if (externals.length === 0) return { sourceType: 'internal', sources: [] };
+  const sourceTypes = [...new Set(externals.map(a => a.sourceType))];
+  const sourceNames = [...new Set(externals.map(a => a.source).filter(Boolean))];
+  return {
+    sourceType: sourceTypes.length === 1 ? sourceTypes[0] : 'gdrive',
+    sources: sourceNames.length > 0 ? sourceNames : sourceTypes,
+  };
+}
+
+function resolveKBState(projectId) {
+  if (!projectId || projectId === 'new') {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem('kb_new_articles')) ?? []; }
+    catch { saved = []; }
+    return {
+      mode: 'new',
+      name: localStorage.getItem('kb_new_name') ?? '',
+      articles: saved.map(a => ({ ...a, loading: false })),
+    };
+  }
+  try {
+    const folders = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+    const folder = folders.find(f => f.projectId === projectId);
+    if (folder) {
+      return {
+        mode: 'user',
+        name: folder.name ?? '',
+        articles: (folder.articles ?? []).map(a => ({ ...a, loading: false })),
+      };
+    }
+  } catch {}
+  const proj = KB_PROJECTS.find(p => p.id === projectId);
+  if (proj) {
+    return {
+      mode: 'static',
+      name: proj.name,
+      articles: KB_ARTICLES.filter(a => a.projectId === projectId).map(a => ({ ...a, loading: false })),
+    };
+  }
+  return null;
+}
+
+function KBArticleIndex({ projectId }) {
   const navigate = useNavigate();
   const services = useServices();
-  const [kbName, setKbName] = useState(() => localStorage.getItem('kb_new_name') ?? '');
-  const [focused, setFocused] = useState(true);
+
+  const initial = useMemo(() => resolveKBState(projectId), [projectId]);
+  const mode = initial?.mode ?? null;
+  const isNew = mode === 'new';
+  const isUser = mode === 'user';
+  const isStatic = mode === 'static';
+
+  const [kbName, setKbName] = useState(initial?.name ?? '');
+  const [articles, setArticles] = useState(initial?.articles ?? []);
+  const [focused, setFocused] = useState(isNew);
   const [hovered, setHovered] = useState(false);
   const titleRef = useRef(null);
-  const [articles, setArticles] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('kb_new_articles')) ?? [];
-      return saved.map(a => ({ ...a, loading: false }));
-    } catch { return []; }
-  });
   const [addModalOpen, setAddModalOpen] = useState(false);
 
-  // Persist articles and name to localStorage
-  useEffect(() => { localStorage.setItem('kb_new_articles', JSON.stringify(articles)); }, [articles]);
-  useEffect(() => { localStorage.setItem('kb_new_name', kbName); }, [kbName]);
+  // Scratchpad persistence (new mode)
+  useEffect(() => {
+    if (isNew) localStorage.setItem('kb_new_articles', JSON.stringify(articles));
+  }, [isNew, articles]);
+  useEffect(() => {
+    if (isNew) localStorage.setItem('kb_new_name', kbName);
+  }, [isNew, kbName]);
 
-  useEffect(() => { titleRef.current?.focus(); }, []);
+  // Autosave for user-created KBs
+  useEffect(() => {
+    if (!isUser || !projectId) return;
+    try {
+      const folders = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+      const idx = folders.findIndex(f => f.projectId === projectId);
+      if (idx < 0) return;
+      const cleanArticles = articles.filter(a => !a.loading);
+      const sourceField = deriveFolderSourceField(cleanArticles);
+      const next = { ...folders[idx], name: kbName, articles: cleanArticles, articleCount: cleanArticles.length };
+      delete next.sourceType;
+      delete next.sources;
+      Object.assign(next, sourceField);
+      folders[idx] = next;
+      localStorage.setItem('kb_synced_folders', JSON.stringify(folders));
+    } catch {}
+  }, [isUser, projectId, kbName, articles]);
+
+  useEffect(() => { if (isNew) titleRef.current?.focus(); }, [isNew]);
 
   function handleArticleAdded(item) {
     const now = Date.now();
     if (item.type === 'doc') {
-      // Single article for a doc
       const id = `new-${now}`;
       setArticles(prev => [...prev, {
         id, loading: true, title: item.name, source: item.name,
+        sourceType: 'gdrive',
         author: 'N/A', category: 'IT Policies', status: 'Synced',
         updatedAt: new Date().toISOString(),
       }]);
@@ -1182,8 +1375,7 @@ function NewKBArticleIndex() {
         setArticles(prev => prev.map(a => a.id === id ? { ...a, loading: false } : a));
       }, 5000);
     } else {
-      // Multiple articles for a folder — rename KB to match the folder name
-      setKbName(item.name);
+      if (isNew) setKbName(item.name);
       const count = Math.min(item.itemCount ?? 4, 6);
       const usedTitles = articles.map(a => a.title);
       const availableTitles = GDRIVE_ARTICLE_TITLES.filter(t => !usedTitles.includes(t));
@@ -1193,12 +1385,12 @@ function NewKBArticleIndex() {
         const title = availableTitles[i] ?? `${item.name} — Article ${i + 1}`;
         newArticles.push({
           id, loading: true, title, source: item.name,
+          sourceType: 'gdrive',
           author: 'N/A', category: 'IT Policies', status: 'Synced',
           updatedAt: new Date().toISOString(),
         });
       }
       setArticles(prev => [...prev, ...newArticles]);
-      // Resolve each row with a staggered delay
       newArticles.forEach((a, i) => {
         setTimeout(() => {
           setArticles(prev => prev.map(r => r.id === a.id ? { ...r, loading: false } : r));
@@ -1207,7 +1399,51 @@ function NewKBArticleIndex() {
     }
   }
 
+  function handleBreadcrumb() {
+    if (!isNew) { navigate('/knowledge-base'); return; }
+    const id = localStorage.getItem('kb_new_id') ?? `kb-scratch-${Date.now()}`;
+    const persistedArticles = articles
+      .filter(a => !a.loading)
+      .map(a => ({
+        id: a.id,
+        projectId: id,
+        title: a.title,
+        status: a.status,
+        category: a.category,
+        author: a.author,
+        updatedAt: a.updatedAt,
+        source: a.source,
+        sourceType: a.sourceType,
+        content: [],
+      }));
+    const sourceField = deriveFolderSourceField(persistedArticles);
+    const newFolder = {
+      id,
+      name: kbName || 'New knowledge base',
+      ...sourceField,
+      articleCount: persistedArticles.length,
+      syncedAt: new Date().toISOString(),
+      projectId: id,
+      articles: persistedArticles,
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+      const deduped = existing.filter(f => f.id !== id);
+      localStorage.setItem('kb_synced_folders', JSON.stringify([...deduped, newFolder]));
+    } catch {}
+    navigate('/knowledge-base');
+  }
+
+  if (!initial) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full">
+        <p style={{ fontFamily: SFT, fontSize: 14, color: 'var(--text-disabled)' }}>Knowledge base not found.</p>
+      </div>
+    );
+  }
+
   const hasArticles = articles.length > 0;
+  const editable = !isStatic;
 
   const titleWrapperCx = [
     'NewKBArticleIndex-titleWrapper',
@@ -1222,23 +1458,7 @@ function NewKBArticleIndex() {
         <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
           <span
             className="NewKBArticleIndex-breadcrumbLink"
-            onClick={() => {
-              const id = localStorage.getItem('kb_new_id') ?? `kb-scratch-${Date.now()}`;
-              const newFolder = {
-                id,
-                name: kbName || 'New knowledge base',
-                sourceType: 'internal',
-                articleCount: articles.filter(a => !a.loading).length,
-                syncedAt: new Date().toISOString(),
-                projectId: id,
-              };
-              try {
-                const existing = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
-                const deduped = existing.filter(f => f.id !== id);
-                localStorage.setItem('kb_synced_folders', JSON.stringify([...deduped, newFolder]));
-              } catch {}
-              navigate('/knowledge-base');
-            }}
+            onClick={handleBreadcrumb}
           >
             <InlineText size="small" color="weak">Knowledge Bases</InlineText>
           </span>
@@ -1269,8 +1489,9 @@ function NewKBArticleIndex() {
                 onBlur={() => setFocused(false)}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); titleRef.current?.blur(); } }}
                 className="NewKBArticleIndex-titleInput"
+                readOnly={!editable}
               />
-              {!focused && hovered && (
+              {editable && !focused && hovered && (
                 <svg viewBox="0 0 16 16" fill="none" className="NewKBArticleIndex-pencilIcon">
                   <path d="M11.13 1.87a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12L5.88 13.12 2 14l.88-3.88 8.25-8.25z"
                     className="NewKBArticleIndex-pencilIconPath" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
@@ -1298,40 +1519,42 @@ function NewKBArticleIndex() {
         background: 'var(--background-weak)',
       }}>
         {/* Left: ButtonGroup */}
-        <div style={{ display: 'flex', isolation: 'isolate' }}>
-          <button
-            type="button"
-            onClick={() => setAddModalOpen(true)}
-            style={{
-              height: 28, padding: '0 8px',
-              display: 'flex', alignItems: 'center', gap: 4,
-              border: '1px solid var(--border)', borderRadius: '6px 0 0 6px',
-              background: 'var(--surface)', cursor: 'pointer',
-              fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text)',
-              marginRight: -1, zIndex: 2, ...LIGA,
-            }}
-          >
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <path d="M8 3v10M3 8h10"/>
-            </svg>
-            Add article
-          </button>
-          <button
-            type="button"
-            onClick={() => setAddModalOpen(true)}
-            style={{
-              height: 28, padding: '0 6px',
-              display: 'flex', alignItems: 'center',
-              border: '1px solid var(--border)', borderRadius: '0 6px 6px 0',
-              background: 'var(--surface)', cursor: 'pointer',
-              zIndex: 1,
-            }}
-          >
-            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-              <path d="M3 4.5l3 3 3-3" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-        </div>
+        {editable ? (
+          <div style={{ display: 'flex', isolation: 'isolate' }}>
+            <button
+              type="button"
+              onClick={() => setAddModalOpen(true)}
+              style={{
+                height: 28, padding: '0 8px',
+                display: 'flex', alignItems: 'center', gap: 4,
+                border: '1px solid var(--border)', borderRadius: '6px 0 0 6px',
+                background: 'var(--surface)', cursor: 'pointer',
+                fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text)',
+                marginRight: -1, zIndex: 2, ...LIGA,
+              }}
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M8 3v10M3 8h10"/>
+              </svg>
+              Add article
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddModalOpen(true)}
+              style={{
+                height: 28, padding: '0 6px',
+                display: 'flex', alignItems: 'center',
+                border: '1px solid var(--border)', borderRadius: '0 6px 6px 0',
+                background: 'var(--surface)', cursor: 'pointer',
+                zIndex: 1,
+              }}
+            >
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                <path d="M3 4.5l3 3 3-3" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        ) : <div />}
 
         {/* Right: Filter / Sort / Search */}
         <div style={{
@@ -1401,7 +1624,15 @@ function NewKBArticleIndex() {
       {hasArticles ? (
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {articles.map((a, i) => (
-            <ArticleRow key={a.id} article={a} loading={a.loading} index={i} />
+            <ArticleRow
+              key={a.id}
+              article={a}
+              loading={a.loading}
+              index={i}
+              onClick={!isNew && a.content?.length > 0
+                ? () => navigate(`/knowledge-base/${projectId}/${a.id}`)
+                : undefined}
+            />
           ))}
         </div>
       ) : (
@@ -1424,13 +1655,25 @@ function NewKBArticleIndex() {
 export default function KnowledgeBaseView({ role }) {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const { version } = useVersion();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState([]);
   const [manageOpen, setManageOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('articles');
 
   const isAgent = role === 'agent';
+  const useArticleIndexView = version === 'ea' || version === 'ga';
 
+  if (!projectId) {
+    return <KBLandingPage isAgent={isAgent} />;
+  }
+
+  // The new creation flow + EA/GA detail page use the unified article-index view.
+  if (projectId === 'new' || useArticleIndexView) {
+    return <KBArticleIndex key={projectId} projectId={projectId} />;
+  }
+
+  // Vision: legacy detail view with Articles/Learnings tabs and manage-integration panel.
   const project = (() => {
     const found = KB_PROJECTS.find(p => p.id === projectId);
     if (found) return found;
@@ -1441,20 +1684,20 @@ export default function KnowledgeBaseView({ role }) {
     } catch {}
     return null;
   })();
-  const allArticles = KB_ARTICLES.filter(a => a.projectId === projectId);
+  const allArticles = (() => {
+    const staticArticles = KB_ARTICLES.filter(a => a.projectId === projectId);
+    if (staticArticles.length > 0) return staticArticles;
+    try {
+      const folders = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+      const folder = folders.find(f => f.projectId === projectId);
+      return folder?.articles ?? [];
+    } catch { return []; }
+  })();
   const learningsCount = KB_LEARNINGS.filter(l => l.projectId === projectId && l.status === 'new').length;
   const searchFiltered = search
     ? allArticles.filter(a => a.title.toLowerCase().includes(search.toLowerCase()))
     : allArticles;
   const articles = applyFilters(searchFiltered, filters, KB_ACCESSORS);
-
-  if (!projectId) {
-    return <KBLandingPage isAgent={isAgent} />;
-  }
-
-  if (projectId === 'new') {
-    return <NewKBArticleIndex />;
-  }
 
   if (!project) {
     return (

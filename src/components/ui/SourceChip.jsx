@@ -32,19 +32,24 @@ function NotionIcon() {
   );
 }
 
+function GDriveIcon() {
+  return <GoogleDriveIcon size={ICON_SIZE} />;
+}
+
 const INTEGRATION_MAP = {
-  confluence: { label: 'Confluence', Icon: ConfluenceIcon },
-  slab:       { label: 'Slab',       Icon: SlabIcon },
-  notion:     { label: 'Notion',     Icon: NotionIcon },
+  confluence: { label: 'Confluence',   Icon: ConfluenceIcon },
+  slab:       { label: 'Slab',         Icon: SlabIcon },
+  notion:     { label: 'Notion',       Icon: NotionIcon },
+  gdrive:     { label: 'Google Drive', Icon: GDriveIcon },
 };
 
-export default function SourceIndicator({ source }) {
+export default function SourceChip({ source }) {
   const isInternal = !source || source === 'internal';
   const integration = !isInternal ? INTEGRATION_MAP[source] : null;
   const isGDrive = !isInternal && !integration;
 
   const label = isInternal ? 'Internal' : integration ? integration.label : source;
-  const Icon = integration ? integration.Icon : isGDrive ? () => <GoogleDriveIcon size={ICON_SIZE} /> : null;
+  const Icon = integration ? integration.Icon : isGDrive ? GDriveIcon : null;
 
   return (
     <span style={{
