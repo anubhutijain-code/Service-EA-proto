@@ -13,10 +13,15 @@ import ArticleRow from './ArticleRow';
 import SourceChip from './ui/SourceChip';
 import SecondaryButton from './ui/SecondaryButton';
 import AddArticleModal from './AddArticleModal';
+import GoogleDriveIcon from './ui/GoogleDriveIcon';
+import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
+import rightArrowIcon from '../../assets/icons/right-arrow.svg';
+import syncIcon from '../../assets/icons/Sync(12px).svg';
 import { HStack } from 'asana/web/ui/stack/h_stack';
 import { InlineText } from 'asana/web/ui/typography/inline_text';
 import { ColorlessPill } from 'asana/web/ui/pills/colorless_pill';
 import { useServices } from '../contexts/ServicesContext';
+import { cx } from '../ui/util/cx';
 import './_new_kb_article_index.scss';
 
 // ─── Filter config ────────────────────────────────────────────────────────────
@@ -1305,6 +1310,32 @@ function resolveKBState(projectId) {
   return null;
 }
 
+function BuildingFillMiniIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
+      <path d="M2 2h5v8H2zM7 4h3v6H7z" />
+      <rect x="3" y="3" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="5" y="3" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="3" y="5" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="5" y="5" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="3" y="7" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="5" y="7" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="8" y="5" width="1" height="1" fill="var(--background-weak)" />
+      <rect x="8" y="7" width="1" height="1" fill="var(--background-weak)" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <circle cx="3.5" cy="8" r="1.3" />
+      <circle cx="8" cy="8" r="1.3" />
+      <circle cx="12.5" cy="8" r="1.3" />
+    </svg>
+  );
+}
+
 function KBArticleIndex({ projectId }) {
   const navigate = useNavigate();
   const services = useServices();
@@ -1320,6 +1351,28 @@ function KBArticleIndex({ projectId }) {
   const [focused, setFocused] = useState(isNew);
   const titleRef = useRef(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const hasGDriveArticles = useMemo(
+    () => articles.some(a => a.sourceType === 'gdrive'),
+    [articles]
+  );
+
+  function handleSyncRefresh() {
+    if (isSyncing) return;
+    setIsSyncing(true);
+    setArticles(prev => prev.map(a =>
+      a.sourceType === 'gdrive' ? { ...a, loading: true } : a
+    ));
+    setTimeout(() => {
+      setArticles(prev => prev.map(a =>
+        a.sourceType === 'gdrive'
+          ? { ...a, loading: false, updatedAt: new Date().toISOString() }
+          : a
+      ));
+      setIsSyncing(false);
+    }, 1800);
+  }
 
   // Scratchpad persistence (new mode)
   useEffect(() => {
@@ -1460,17 +1513,27 @@ function KBArticleIndex({ projectId }) {
   return (
     <div className="NewKBArticleIndex">
       <div className="NewKBArticleIndex-header">
-        {/* Breadcrumb */}
-        <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
-          <span
-            className="NewKBArticleIndex-breadcrumbLink"
-            onClick={handleBreadcrumb}
-          >
-            <InlineText size="small" color="weak">Knowledge Bases</InlineText>
-          </span>
-          <InlineText size="small" color="disabled">›</InlineText>
-          <InlineText size="small" color="default">{kbName || 'New knowledge base'}</InlineText>
-        </HStack>
+        {/* Breadcrumb row */}
+        <div className="NewKBArticleIndex-breadcrumbRow">
+          <HStack gap={4} className="NewKBArticleIndex-breadcrumb">
+            <span
+              className="NewKBArticleIndex-breadcrumbLink"
+              onClick={handleBreadcrumb}
+            >
+              <InlineText size="small" color="weak">All knowledge bases</InlineText>
+            </span>
+            <img src={rightArrowIcon} alt="" className="NewKBArticleIndex-breadcrumbArrow" />
+          </HStack>
+          <HStack gap={8} className="NewKBArticleIndex-breadcrumbRight">
+            <ColorlessPill services={services}>
+              <BuildingFillMiniIcon />
+              <InlineText overflow="truncate">Visible to Asana Inc</InlineText>
+            </ColorlessPill>
+            <SubtleIconButton aria-label="More options" onClick={() => {}}>
+              <MoreIcon />
+            </SubtleIconButton>
+          </HStack>
+        </div>
 
         {/* Title row */}
         <div className="NewKBArticleIndex-titleRow">
@@ -1479,33 +1542,43 @@ function KBArticleIndex({ projectId }) {
               <path d="M2 5a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/>
             </svg>
           </div>
-          <div className="NewKBArticleIndex-titleContent">
-            <div
-              className={titleWrapperCx}
-              onClick={() => titleRef.current?.focus()}
-            >
-              <input
-                ref={titleRef}
-                value={kbName}
-                onChange={e => setKbName(e.target.value)}
-                placeholder="Untitled knowledge base"
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); titleRef.current?.blur(); } }}
-                className="NewKBArticleIndex-titleInput"
-                readOnly={!editable}
-              />
+          <div
+            className={titleWrapperCx}
+            onClick={() => titleRef.current?.focus()}
+          >
+            <input
+              ref={titleRef}
+              value={kbName}
+              onChange={e => setKbName(e.target.value)}
+              placeholder="Untitled knowledge base"
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); titleRef.current?.blur(); } }}
+              className="NewKBArticleIndex-titleInput"
+              readOnly={!editable}
+            />
+          </div>
+          {hasGDriveArticles && (
+            <div className={cx('NewKBArticleIndex-syncChip', { 'NewKBArticleIndex-syncChip--syncing': isSyncing })}>
+              <GoogleDriveIcon size={16} />
+              {isSyncing && (
+                <InlineText size="small" color="weak">Syncing from Google drive</InlineText>
+              )}
+              <button
+                type="button"
+                className="NewKBArticleIndex-syncRefreshBtn"
+                onClick={handleSyncRefresh}
+                disabled={isSyncing}
+                aria-label="Refresh Google Drive sync"
+              >
+                <img
+                  src={syncIcon}
+                  alt=""
+                  className={cx('NewKBArticleIndex-syncRefreshIcon', { 'NewKBArticleIndex-syncRefreshIcon--spinning': isSyncing })}
+                />
+              </button>
             </div>
-          </div>
-          {/* Privacy indicator */}
-          <div className="NewKBArticleIndex-privacyIndicator">
-            <ColorlessPill services={services}>
-              <svg viewBox="0 0 16 16" className="NewKBArticleIndex-privacyIcon">
-                <path d="M2 14V4h5V2h7v12H2zm1-1h3V5H3v8zm4 0h6V3H7v10zM8.5 5h1v1h-1V5zm0 2h1v1h-1V7zm0 2h1v1h-1V9zm2-4h1v1h-1V5zm0 2h1v1h-1V7zm0 2h1v1h-1V9zM4 6h1v1H4V6zm0 2h1v1H4V8zm0 2h1v1H4v-1z"/>
-              </svg>
-              <InlineText overflow="truncate">Public to workspace</InlineText>
-            </ColorlessPill>
-          </div>
+          )}
         </div>
       </div>
 
