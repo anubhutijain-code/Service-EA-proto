@@ -11,6 +11,7 @@ import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { KBEmptyState, KBEAEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal } from './GoogleDriveSyncFlow';
 import ArticleRow from './ArticleRow';
 import SourceChip from './ui/SourceChip';
+import SecondaryButton from './ui/SecondaryButton';
 import AddArticleModal from './AddArticleModal';
 import { HStack } from 'asana/web/ui/stack/h_stack';
 import { InlineText } from 'asana/web/ui/typography/inline_text';
@@ -1021,30 +1022,6 @@ function ToolbarFilterStubButton() {
   );
 }
 
-function AddKBButton({ onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 6,
-        height: 32, padding: '0 12px',
-        fontFamily: SFT, fontSize: 13, fontWeight: 500,
-        color: 'var(--text)', background: 'var(--background-weak)',
-        border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
-        transition: 'background 0.1s',
-      }}
-      onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'var(--background-weak)'; }}
-    >
-      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <path d="M6 1v10M1 6h10"/>
-      </svg>
-      Add a knowledge base
-    </button>
-  );
-}
-
 function KBLandingPage({ isAgent }) {
   const navigate = useNavigate();
   const { version } = useVersion();
@@ -1203,7 +1180,19 @@ function KBLandingPage({ isAgent }) {
 
       {/* Toolbar */}
       <KBToolbar
-        left={<AddKBButton onClick={handleAddKB} />}
+        left={
+          <SecondaryButton
+            size="medium"
+            onClick={handleAddKB}
+            icon={
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 1v10M1 6h10" />
+              </svg>
+            }
+          >
+            Add a knowledge base
+          </SecondaryButton>
+        }
         right={
           <>
             <ToolbarFilterStubButton />
@@ -1329,7 +1318,6 @@ function KBArticleIndex({ projectId }) {
   const [kbName, setKbName] = useState(initial?.name ?? '');
   const [articles, setArticles] = useState(initial?.articles ?? []);
   const [focused, setFocused] = useState(isNew);
-  const [hovered, setHovered] = useState(false);
   const titleRef = useRef(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
 
@@ -1360,6 +1348,25 @@ function KBArticleIndex({ projectId }) {
   }, [isUser, projectId, kbName, articles]);
 
   useEffect(() => { if (isNew) titleRef.current?.focus(); }, [isNew]);
+
+  function handleCopyArticleLink(article) {
+    const baseUrl = window.location.href.split('#')[0];
+    const url = `${baseUrl}#/knowledge-base/${projectId}/${article.id}`;
+    navigator.clipboard?.writeText(url);
+  }
+
+  function handleDeleteArticle(article) {
+    setArticles(prev => prev.filter(a => a.id !== article.id));
+  }
+
+  function handleRefreshArticle(article) {
+    setArticles(prev => prev.map(a => a.id === article.id ? { ...a, loading: true } : a));
+    setTimeout(() => {
+      setArticles(prev => prev.map(a => a.id === article.id
+        ? { ...a, loading: false, updatedAt: new Date().toISOString() }
+        : a));
+    }, 2000);
+  }
 
   function handleArticleAdded(item) {
     const now = Date.now();
@@ -1448,7 +1455,6 @@ function KBArticleIndex({ projectId }) {
   const titleWrapperCx = [
     'NewKBArticleIndex-titleWrapper',
     focused && 'NewKBArticleIndex-titleWrapper--focused',
-    !focused && hovered && 'NewKBArticleIndex-titleWrapper--hovered',
   ].filter(Boolean).join(' ');
 
   return (
@@ -1476,8 +1482,6 @@ function KBArticleIndex({ projectId }) {
           <div className="NewKBArticleIndex-titleContent">
             <div
               className={titleWrapperCx}
-              onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => setHovered(false)}
               onClick={() => titleRef.current?.focus()}
             >
               <input
@@ -1491,13 +1495,6 @@ function KBArticleIndex({ projectId }) {
                 className="NewKBArticleIndex-titleInput"
                 readOnly={!editable}
               />
-              {editable && !focused && hovered && (
-                <svg viewBox="0 0 16 16" fill="none" className="NewKBArticleIndex-pencilIcon">
-                  <path d="M11.13 1.87a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12L5.88 13.12 2 14l.88-3.88 8.25-8.25z"
-                    className="NewKBArticleIndex-pencilIconPath" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M9.5 3.5l3 3" className="NewKBArticleIndex-pencilIconPath" strokeWidth="1.3" strokeLinecap="round"/>
-                </svg>
-              )}
             </div>
           </div>
           {/* Privacy indicator */}
@@ -1618,6 +1615,7 @@ function KBArticleIndex({ projectId }) {
         <div className={`${COL} w-[130px] shrink-0`}>Tickets resolved</div>
         <div className={`${COL} w-[150px] shrink-0`}>Created by</div>
         <div className={`${COL} w-[130px] shrink-0`}>Last updated</div>
+        <div className="w-[48px] shrink-0" />
       </div>
 
       {/* Article list or empty body */}
@@ -1632,6 +1630,9 @@ function KBArticleIndex({ projectId }) {
               onClick={!isNew && a.content?.length > 0
                 ? () => navigate(`/knowledge-base/${projectId}/${a.id}`)
                 : undefined}
+              onCopyLink={handleCopyArticleLink}
+              onDelete={handleDeleteArticle}
+              onRefresh={handleRefreshArticle}
             />
           ))}
         </div>
