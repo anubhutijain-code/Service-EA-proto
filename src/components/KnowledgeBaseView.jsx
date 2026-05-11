@@ -1627,7 +1627,7 @@ function KBArticleIndex({ projectId }) {
               article={a}
               loading={a.loading}
               index={i}
-              onClick={!isNew && a.content?.length > 0
+              onClick={!isNew && (a.content?.length > 0 || (a.source && a.source !== 'internal'))
                 ? () => navigate(`/knowledge-base/${projectId}/${a.id}`)
                 : undefined}
               onCopyLink={handleCopyArticleLink}
