@@ -1,0 +1,109 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/ui/scss/tokens/color/button/button_color_tokens" as ButtonColorTokens;
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+@use "asana/web/ui/scss/tokens/sizing/sizing_tokens" as SizingTokens;
+@use "asana/web/ui/scss/variables" as Variables;
+
+$borderRadius: 6px;
+$borderWidth: 1px;
+
+.SecondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: $borderWidth solid ButtonColorTokens.$button-border-secondary;
+  border-radius: $borderRadius;
+  background: ButtonColorTokens.$button-background-secondary;
+  color: ColorTokens.$text;
+  fill: ColorTokens.$icon;
+  font-family: inherit;
+  transition-duration: 0.2s;
+  transition-property: background, border-color, color, fill;
+  user-select: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.SecondaryButton:hover:not(.SecondaryButton--isDisabled) {
+  background: ButtonColorTokens.$button-background-secondary-hover;
+  border-color: ButtonColorTokens.$button-border-secondary-hover;
+  fill: ButtonColorTokens.$button-icon-secondary-hover;
+}
+
+.SecondaryButton:active:not(.SecondaryButton--isDisabled),
+.SecondaryButton.SecondaryButton--isActive:not(.SecondaryButton--isDisabled) {
+  background: ButtonColorTokens.$button-background-secondary-active;
+  border-color: ButtonColorTokens.$button-border-secondary-active;
+  fill: ButtonColorTokens.$button-icon-secondary-hover;
+}
+
+.SecondaryButton:focus {
+  outline: none;
+}
+
+.SecondaryButton:focus-visible {
+  outline: 2px solid ColorTokens.$selected-border;
+  outline-offset: -2px;
+}
+
+.SecondaryButton.SecondaryButton--isDisabled {
+  cursor: not-allowed;
+  color: ColorTokens.$text-disabled;
+  fill: ColorTokens.$icon-disabled;
+  background: ButtonColorTokens.$button-background-secondary;
+  border-color: ColorTokens.$border;
+}
+
+.SecondaryButton--small {
+  height: SizingTokens.$sizing-20;
+  line-height: SizingTokens.$sizing-20;
+  padding: 0 SpacingTokens.$spacing-4;
+  font-size: Variables.$fontSize-small;
+}
+
+.SecondaryButton--medium {
+  height: SizingTokens.$sizing-28;
+  line-height: SizingTokens.$sizing-28;
+  padding: 0 SpacingTokens.$spacing-8;
+  font-size: Variables.$fontSize-small;
+}
+
+.SecondaryButton--large {
+  height: SizingTokens.$sizing-36;
+  line-height: SizingTokens.$sizing-36;
+  padding: 0 SpacingTokens.$spacing-12;
+  font-size: Variables.$fontSize-base;
+}
+
+.SecondaryButton--xlarge {
+  height: SizingTokens.$sizing-48;
+  line-height: SizingTokens.$sizing-48;
+  padding: 0 SpacingTokens.$spacing-16;
+  font-size: Variables.$fontSize-large;
+}
+
+.SecondaryButton--fullWidth {
+  width: 100%;
+}
+
+.SecondaryButton-leftIcon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: SpacingTokens.$spacing-4;
+}
+
+.SecondaryButton-rightIcon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: SpacingTokens.$spacing-4;
+}
+
+.SecondaryButton--withNoLabel .SecondaryButton-leftIcon {
+  margin-right: 0;
+}
+
+.SecondaryButton--withNoLabel .SecondaryButton-rightIcon {
+  margin-left: 0;
+}

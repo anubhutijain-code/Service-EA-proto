@@ -65,15 +65,15 @@
   border-radius: BorderRadiusTokens.$small;
   cursor: text;
   border: 2px solid transparent;
-  transition: background 0.12s;
+  transition: border-color 0.12s;
+}
+
+.NewKBArticleIndex-titleWrapper:hover:not(.NewKBArticleIndex-titleWrapper--focused) {
+  border-color: ColorTokens.$border-hover;
 }
 
 .NewKBArticleIndex-titleWrapper--focused {
   border-color: ColorTokens.$selected-background-strong;
-}
-
-.NewKBArticleIndex-titleWrapper--hovered {
-  background: ColorTokens.$background-medium;
 }
 
 // Title input styled to match Heading h2 visuals — no typography token exists
@@ -85,22 +85,12 @@
   background: transparent;
   padding: SpacingTokens.$spacing-4 SpacingTokens.$spacing-8;
   color: ColorTokens.$text;
-  width: 400px;
+  field-sizing: content;
+  min-width: SizingTokens.$sizing-120;
   font-size: 20px;
   font-weight: 500;
   line-height: 28px;
   letter-spacing: 0.38px;
-}
-
-.NewKBArticleIndex-pencilIcon {
-  flex-shrink: 0;
-  margin-right: SpacingTokens.$spacing-8;
-  width: SizingTokens.$sizing-16;
-  height: SizingTokens.$sizing-16;
-}
-
-.NewKBArticleIndex-pencilIconPath {
-  stroke: ColorTokens.$icon;
 }
 
 .NewKBArticleIndex-privacyIndicator {
