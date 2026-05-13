@@ -1441,6 +1441,7 @@ function KBArticleIndex({ projectId }) {
   const [focused, setFocused] = useState(isNew);
   const titleRef = useRef(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const hasGDriveArticles = useMemo(
@@ -1922,7 +1923,7 @@ function KBArticleIndex({ projectId }) {
         </div>
       ) : isEA ? (
         <KBQuickStartsEmptyState
-          onConnectGDrive={() => setAddModalOpen(true)}
+          onConnectGDrive={() => setDriveModalOpen(true)}
           onWriteArticle={handleWriteArticle}
         />
       ) : (
@@ -1935,6 +1936,11 @@ function KBArticleIndex({ projectId }) {
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onArticleAdded={handleArticleAdded}
+      />
+      <GoogleDriveConnectModal
+        open={driveModalOpen}
+        onClose={() => setDriveModalOpen(false)}
+        onFolderSync={handleArticleAdded}
       />
     </div>
   );

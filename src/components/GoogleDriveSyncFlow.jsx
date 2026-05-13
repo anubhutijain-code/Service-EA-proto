@@ -312,19 +312,46 @@ export function KBEmptyState({ onGoogleDriveClick }) {
 
 // ─── GoogleDriveConnectModal ───────────────────────────────────────────────────
 
+let gdriveAuthed = false;
+
+const GDRIVE_URL_RE = /drive\.google\.com(?:\/drive)?\/folders\/([a-zA-Z0-9_-]+)/;
+
+function parseDriveFolderLink(value) {
+  const m = value.match(GDRIVE_URL_RE);
+  if (!m) return null;
+  const folderId = m[1];
+  return {
+    id: `link-${folderId}`,
+    name: `Linked folder`,
+    itemCount: null,
+    type: 'folder',
+    url: value.trim(),
+    folderId,
+  };
+}
+
 export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
   const [step, setStep] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
+  const [search, setSearch] = useState('');
+
+  const linkedFolder = parseDriveFolderLink(search);
 
   useEffect(() => {
     if (open) {
-      setStep(1);
+      setStep(gdriveAuthed ? 2 : 1);
       setSelectedId(null);
+      setSearch('');
     }
   }, [open]);
 
+  // Auto-select when a valid link is pasted
+  useEffect(() => {
+    if (linkedFolder) setSelectedId(linkedFolder.id);
+  }, [linkedFolder?.id]);
+
   function handleSyncFolder() {
-    const folder = GDRIVE_FOLDERS.find(f => f.id === selectedId);
+    const folder = linkedFolder ?? GDRIVE_FOLDERS.find(f => f.id === selectedId);
     if (folder) {
       onFolderSync(folder);
       onClose();
@@ -358,7 +385,7 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
             </p>
           </div>
           <button
-            onClick={() => setStep(2)}
+            onClick={() => { gdriveAuthed = true; setStep(2); }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -400,8 +427,56 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
         </>
       }
     >
-      <div style={{ maxHeight: 320, overflowY: 'auto', margin: '0 -20px' }}>
-        {GDRIVE_FOLDERS.map(folder => {
+      {/* Search input */}
+      <div style={{ position: 'relative', marginBottom: 8 }}>
+        <svg
+          viewBox="0 0 16 16" width="14" height="14" fill="none"
+          stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round"
+          aria-hidden="true"
+          style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+        >
+          <circle cx="6.5" cy="6.5" r="4.5" /><path d="M11 11l2.5 2.5" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Search or paste a folder link"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          autoFocus
+          style={{
+            width: '100%', height: 32, padding: '0 10px 0 30px',
+            border: '1px solid var(--border)', borderRadius: 6,
+            background: 'var(--background-weak)',
+            fontFamily: SFT, fontSize: 13, color: 'var(--text)', ...LIGA,
+            boxSizing: 'border-box', outline: 'none',
+          }}
+        />
+      </div>
+      <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 16, marginBottom: 4, ...LIGA }}>
+        {linkedFolder ? 'Folder from link' : 'All available folders'}
+      </div>
+      <div style={{ height: 280, overflowY: 'auto', margin: '0 -20px' }}>
+        {linkedFolder ? (
+          <button
+            onClick={() => setSelectedId(linkedFolder.id)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              width: '100%', height: 48, padding: '0 20px',
+              background: 'var(--selected-background)',
+              border: 'none', borderBottom: '1px solid var(--border)',
+              cursor: 'pointer', textAlign: 'left',
+            }}
+          >
+            <div style={{
+              width: 14, height: 14, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box',
+              border: '4px solid var(--selected-background-strong)', background: 'white',
+            }} />
+            <GoogleDriveIcon size={16} />
+            <span style={{ flex: 1, fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...LIGA }}>
+              {linkedFolder.url}
+            </span>
+          </button>
+        ) : GDRIVE_FOLDERS.filter(f => f.name.toLowerCase().includes(search.toLowerCase())).map(folder => {
           const selected = folder.id === selectedId;
           return (
             <button
@@ -428,7 +503,7 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
                 borderRadius: '50%',
                 border: selected ? '4px solid var(--selected-background-strong)' : '1.5px solid var(--border-strong)',
                 flexShrink: 0,
-                background: selected ? 'var(--selected-background-strong)' : 'transparent',
+                background: selected ? 'white' : 'transparent',
                 boxSizing: 'border-box',
               }} />
               <GoogleDriveIcon size={16} />
@@ -442,6 +517,26 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
           );
         })}
       </div>
+
+      {/* Warning banner — shown when a folder is selected */}
+      {selectedId && (
+        <div style={{
+          display: 'flex', gap: 8, alignItems: 'flex-start',
+          marginTop: 12, padding: '10px 12px',
+          background: 'var(--warning-background)',
+          border: '1px solid var(--warning-background-strong)',
+          borderRadius: 6,
+        }}>
+          {/* Warning icon */}
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+            <path d="M8 1.5L1 13.5h14L8 1.5z" fill="var(--warning-background-strong)" stroke="var(--warning-background-strong)" strokeWidth="0.5" strokeLinejoin="round"/>
+            <path d="M8 6v3.5M8 11v.5" stroke="var(--warning-text)" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+          <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--warning-text)', lineHeight: '18px', ...LIGA }}>
+            AI will leverage everything you add to the knowledge base to answer requests coming from different channels, including Slack, email and submitter portal.
+          </span>
+        </div>
+      )}
     </Modal>
   );
 }
