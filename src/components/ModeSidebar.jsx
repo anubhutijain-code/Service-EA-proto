@@ -215,8 +215,8 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
 
   return (
     <>
-    <aside className="flex flex-col w-16 h-full bg-[var(--color-background-medium)] shrink-0" aria-label="Mode navigation">
-      <div className="flex flex-col gap-0.5 flex-1 pt-2 px-1.5 overflow-y-auto">
+    <aside className="flex flex-col w-full h-full bg-[var(--color-background-medium)]" aria-label="Mode navigation">
+      <div className="flex flex-col gap-0.5 flex-1 pt-2 overflow-y-auto">
         {NAV_ITEMS
           .filter(({ id }) => {
             if (role === 'agent') return AGENT_PRIMARY.has(id);
