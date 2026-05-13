@@ -438,7 +438,7 @@ function NextStepsCard({ steps }) {
 
 // ─── BasicTaskView ─────────────────────────────────────────────────────────────
 
-export default function BasicTaskView({ task, onClose }) {
+export default function BasicTaskView({ task, onClose, projectName = 'IT Escalations Inbox' }) {
   const [isComplete, setIsComplete] = useState(task.status === 'Resolved');
   const [commentInput, setCommentInput] = useState('');
   const [commentsTab, setCommentsTab] = useState('Comments');
@@ -471,14 +471,14 @@ export default function BasicTaskView({ task, onClose }) {
       <TaskToolbar isComplete={isComplete} onMarkComplete={() => setIsComplete(c => !c)} onClose={onClose} task={task} />
 
       {/* ── Info banner ── */}
-      <InfoBanner projectName="IT Escalations Inbox" />
+      <InfoBanner projectName={projectName} />
 
       {/* ── Scrollable content ── */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '24px 24px 0', overscrollBehavior: 'none' }}>
 
         {/* Breadcrumb */}
         <div style={{ fontSize: 12, color: 'var(--text-disabled)', marginBottom: 4, lineHeight: '18px', ...LIGA }}>
-          IT Escalations Inbox
+          {projectName}
           <span style={{ margin: '0 6px', color: 'var(--border-strong)' }}>›</span>
           <span>{task.ticket}</span>
         </div>

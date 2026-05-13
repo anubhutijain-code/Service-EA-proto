@@ -65,7 +65,7 @@ function LinkIcon() {
 
 // ─── TicketDetailHeader ───────────────────────────────────────────────────────
 
-export default function TicketDetailHeader({ ticket, onBack, onRequestApproval, onRouteToHR, onCreateTicketHR, onCloseAndMove, readOnly = false }) {
+export default function TicketDetailHeader({ ticket, onBack, onRequestApproval, onRouteToHR, onCreateTicketHR, onCloseAndMove, onConvertToProject, readOnly = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -183,6 +183,19 @@ export default function TicketDetailHeader({ ticket, onBack, onRequestApproval, 
                   onClick={() => { setMenuOpen(false); onCloseAndMove?.(); }}
                 >
                   Close ticket and move to Asana
+                </button>
+
+                <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
+
+                <button
+                  type="button"
+                  className="w-full text-left cursor-pointer border-0 bg-transparent"
+                  style={{ padding: '7px 12px', fontSize: 13, color: 'var(--text)' }}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  onClick={() => { setMenuOpen(false); onConvertToProject?.(); }}
+                >
+                  Convert to project
                 </button>
               </div>
             )}

@@ -240,6 +240,82 @@ export const KB_LEARNINGS = [
   },
 ];
 
+// ─── KB Drafts (AI-generated, pending review) ─────────────────────────────────
+
+export const KB_DRAFTS = [
+  {
+    id: 'draft-it-001', projectId: 'it-kb',
+    title: 'MFA Re-enrollment After Device Replacement',
+    category: 'Account Access', status: 'draft', confidence: 'high',
+    generatedAt: '2026-03-24T11:20:00Z',
+    triggerReason: 'AI failed to deflect 3 tickets on the same topic — no existing article covers MFA re-enrollment after a hardware swap',
+    sourceTickets: [
+      { id: 'TICKET-62', title: 'Report Lost Laptop for Patrick Tuckey' },
+      { id: 'TICKET-67', title: 'Help Updating MacBook to Latest macOS' },
+    ],
+    content: [
+      { type: 'h2', text: 'Overview' },
+      { type: 'p',  text: 'When an employee receives a new device, their existing MFA token (Okta Verify or Microsoft Authenticator) does not transfer automatically. Re-enrollment is required before the employee can access any SSO-protected application.' },
+      { type: 'h2', text: 'Steps to re-enroll' },
+      { type: 'li', text: 'IT admin navigates to the Okta Admin Console → Directory → People, and searches for the affected user.' },
+      { type: 'li', text: "Click the user's name → Security tab → Reset MFA. This clears all enrolled factors." },
+      { type: 'li', text: 'Notify the employee. They will be prompted to enroll a new factor on next login.' },
+      { type: 'li', text: 'Employee opens accounts.acmecorp.com, signs in with password only, and follows the Okta Verify setup flow on their new device.' },
+      { type: 'li', text: 'If the employee cannot complete the MFA challenge at all (no phone access), issue a temporary bypass code from the Okta console valid for 15 minutes.' },
+      { type: 'h2', text: 'Prevention tip' },
+      { type: 'p',  text: 'When processing a device replacement request, proactively reset the MFA factor and notify the employee before the old device is wiped. This avoids a lockout on day one of the new device.' },
+      { type: 'link', text: 'Open Okta Admin Console' },
+    ],
+  },
+  {
+    id: 'draft-it-002', projectId: 'it-kb',
+    title: 'How to Request Local Admin Access for Approved Software',
+    category: 'Policy', status: 'draft', confidence: 'high',
+    generatedAt: '2026-03-23T09:05:00Z',
+    triggerReason: 'AI failed to deflect 4 tickets asking about local admin access — existing policy article does not cover the request process',
+    sourceTickets: [
+      { id: 'TICKET-64', title: 'Request View Access to Figma and FigJam' },
+      { id: 'TICKET-53', title: 'Need access to Jira project for Q1 planning' },
+      { id: 'TICKET-66', title: 'Urgent Request for SFDC License Access' },
+      { id: 'TICKET-69', title: 'Wrong Microsoft 365 License After Department Transfer' },
+    ],
+    content: [
+      { type: 'h2', text: 'Overview' },
+      { type: 'p',  text: "Acme Corp devices are managed by IT and do not grant local admin rights by default. Employees who need to install approved software can request temporary elevated access through the IT portal — no ticket required for tools on the approved software list." },
+      { type: 'h2', text: 'Approved software list' },
+      { type: 'p',  text: 'Check the IT portal (it.acmecorp.com/software) to confirm whether the tool you need is pre-approved. If it is, access can be granted same-day.' },
+      { type: 'h2', text: 'Requesting access' },
+      { type: 'li', text: 'Submit a request at it.acmecorp.com/admin-access. Select the software name, provide a brief business justification, and specify the duration needed (max 4 hours).' },
+      { type: 'li', text: 'Your manager will receive an email to approve the request. Approval is typically instant for approved software.' },
+      { type: 'li', text: 'Once approved, IT will push a temporary admin token to your device. You will receive a Slack notification when it is active.' },
+      { type: 'li', text: 'Complete your installation within the window. Admin rights are automatically revoked after the approved period.' },
+      { type: 'h2', text: 'Requesting unlisted software' },
+      { type: 'p',  text: 'Software not on the approved list requires a security review. Submit a request and expect 3–5 business days. IT may request a vendor security questionnaire.' },
+    ],
+  },
+];
+
+// ─── Ticket → KB-draft / learning mappings ────────────────────────────────────
+// Filtered to tickets that exist in Vision's tickets.js today.
+
+export const TICKET_LEARNING_MAP = {
+  // No Vision tickets currently map to learnings — populate as the learning system lands.
+};
+
+export const LEARNING_DRAFT_MAP = {
+  'learn-it-001': 'draft-it-001',
+  'learn-it-003': 'draft-it-002',
+};
+
+export const TICKET_DRAFT_MAP = {
+  'TICKET-62': 'draft-it-001',
+  'TICKET-67': 'draft-it-001',
+  'TICKET-64': 'draft-it-002',
+  'TICKET-53': 'draft-it-002',
+  'TICKET-66': 'draft-it-002',
+  'TICKET-69': 'draft-it-002',
+};
+
 export function formatDate(iso) {
   const d = new Date(iso + 'T00:00:00');
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

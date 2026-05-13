@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Pill from './Pill';
-import { AI_INTENT, AI_KB_REFS, AI_SUGGESTED_REPLY, AI_CHAT_RESPONSES } from '../data/aiAssist';
-import { KB_ARTICLES } from '../data/knowledgeBase';
+import { AI_INTENT, AI_KB_REFS, AI_CHAT_RESPONSES } from '../data/aiAssist';
+import { KB_ARTICLES, KB_DRAFTS, KB_LEARNINGS, TICKET_DRAFT_MAP, TICKET_LEARNING_MAP, LEARNING_DRAFT_MAP } from '../data/knowledgeBase';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -821,21 +822,26 @@ export default function TicketChatPanel({
   transcriptEventText,
   moreMenuItems = [],
 }) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('chat');
   const [messages, setMessages] = useState([
     ...initPublic,
     ...initInternal.map(m => ({ ...m, isPrivate: true })),
   ]);
+
+  // KB-draft / learning provenance — surfaces the article this resolution fed into.
+  const learningId = ticket?.id ? TICKET_LEARNING_MAP[ticket.id] : null;
+  const ticketLearning = learningId ? KB_LEARNINGS.find(l => l.id === learningId) : null;
+  const directDraftId = ticket?.id ? TICKET_DRAFT_MAP[ticket.id] : null;
+  const learningDraftId = learningId ? LEARNING_DRAFT_MAP[learningId] : null;
+  const draftId = directDraftId || learningDraftId;
+  const ticketDraft = draftId ? KB_DRAFTS.find(d => d.id === draftId) : null;
+  const showLearningBanner = ticketLearning && !ticketDraft;
   const [input, setInput] = useState('');
   const [mentionedAgent, setMentionedAgent] = useState(null);
   const [showMentionPicker, setShowMentionPicker] = useState(false);
   const [mentionQuery, setMentionQuery] = useState('');
-  const [replySuggDismissed, setReplySuggDismissed] = useState(false);
   const prevExternalLenRef = useRef(0);
-
-  useEffect(() => {
-    setReplySuggDismissed(false);
-  }, [ticket?.id]);
 
   useEffect(() => {
     if (externalEvents.length > prevExternalLenRef.current) {
@@ -844,9 +850,6 @@ export default function TicketChatPanel({
       prevExternalLenRef.current = externalEvents.length;
     }
   }, [externalEvents]);
-
-  const suggestedReply = ticket?.id ? AI_SUGGESTED_REPLY[ticket.id] : null;
-  const showSuggestedReply = !!suggestedReply && !replySuggDismissed && !commentOnly && activeTab === 'chat';
 
   function handleTabSelect(tab) {
     setInput('');
@@ -950,45 +953,64 @@ export default function TicketChatPanel({
 
       {activeTab === 'chat' && (
         <>
-          <MessageList messages={messages} transcript={initTranscript} transcriptEventText={transcriptEventText} />
-          {/* Suggested reply */}
-          {showSuggestedReply && (
-            <div
-              className="shrink-0"
-              style={{ borderTop: '1px solid var(--border)', background: 'var(--selected-background)', padding: '10px 16px 12px' }}
-            >
-              <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
-                <div className="flex items-center gap-1.5">
-                  <AiSparkleIcon color="var(--selected-background-strong)" />
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--selected-text)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Suggested reply</span>
-                </div>
+          {ticketDraft && (
+            <div style={{
+              flexShrink: 0, display: 'flex', alignItems: 'flex-start', gap: 8,
+              padding: '8px 16px', borderBottom: '1px solid var(--border)',
+              background: 'var(--selected-background)',
+            }}>
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="var(--selected-background-strong)" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true">
+                <path d="M6 0.5C6 0.5 6.4 3.1 7.5 4.5C8.6 5.9 11.5 6 11.5 6C11.5 6 8.6 6.1 7.5 7.5C6.4 8.9 6 11.5 6 11.5C6 11.5 5.6 8.9 4.5 7.5C3.4 6.1 0.5 6 0.5 6C0.5 6 3.4 5.9 4.5 4.5C5.6 3.1 6 0.5 6 0.5Z"/>
+              </svg>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--selected-text)', lineHeight: '17px' }}>
+                <span style={{ fontWeight: 600 }}>Resolution used in KB draft · </span>
                 <button
                   type="button"
-                  onClick={() => setReplySuggDismissed(true)}
-                  aria-label="Dismiss suggestion"
-                  style={{ fontSize: 13, lineHeight: 1, color: 'var(--text-disabled)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}
-                  onMouseEnter={e => e.currentTarget.style.color = 'var(--icon)'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'var(--text-disabled)'}
+                  onClick={() => navigate(`/knowledge-base/${ticketDraft.projectId}/${ticketDraft.id}`)}
+                  style={{
+                    background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                    fontSize: 12, color: 'var(--selected-text)', textDecoration: 'underline',
+                    fontFamily: 'inherit',
+                  }}
                 >
-                  ✕
+                  {ticketDraft.title}
                 </button>
-              </div>
-              <p style={{ fontSize: 12, color: 'var(--text)', lineHeight: '19px', margin: '0 0 10px' }}>
-                {suggestedReply}
+                {' '}— pending review
               </p>
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setInput(suggestedReply)}
-                  style={{ fontSize: 12, fontWeight: 500, color: 'var(--selected-text)', background: 'var(--selected-background)', border: 'none', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--selected-background-strong)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'var(--selected-background)'}
-                >
-                  Use reply
-                </button>
-              </div>
             </div>
           )}
+          {showLearningBanner && (
+            <div style={{
+              flexShrink: 0, display: 'flex', alignItems: 'flex-start', gap: 8,
+              padding: '8px 16px', borderBottom: '1px solid var(--border)',
+              background: 'var(--background-medium)',
+            }}>
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="var(--text-disabled)" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true">
+                <path d="M6 0.5C6 0.5 6.4 3.1 7.5 4.5C8.6 5.9 11.5 6 11.5 6C11.5 6 8.6 6.1 7.5 7.5C6.4 8.9 6 11.5 6 11.5C6 11.5 5.6 8.9 4.5 7.5C3.4 6.1 0.5 6 0.5 6C0.5 6 3.4 5.9 4.5 4.5C5.6 3.1 6 0.5 6 0.5Z"/>
+              </svg>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--text-weak)', lineHeight: '17px' }}>
+                <span style={{ fontWeight: 600 }}>Resolution flagged for KB · </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (ticketLearning.type === 'update-article' && ticketLearning.linkedArticleId) {
+                      navigate(`/knowledge-base/${ticketLearning.projectId}/${ticketLearning.linkedArticleId}?gap=${ticketLearning.id}`);
+                    } else {
+                      navigate(`/knowledge-base/${ticketLearning.projectId}?tab=learnings`);
+                    }
+                  }}
+                  style={{
+                    background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                    fontSize: 12, color: 'var(--text-weak)', textDecoration: 'underline',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {ticketLearning.suggestion}
+                </button>
+              </p>
+            </div>
+          )}
+          <MessageList messages={messages} transcript={initTranscript} transcriptEventText={transcriptEventText} />
           {!commentOnly && (
             <ComposeBar
               value={input}
