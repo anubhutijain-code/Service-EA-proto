@@ -1221,7 +1221,6 @@ function KBLandingPage({ isAgent }) {
       {/* Column headers */}
       <TableHeaderRow style={{ flexShrink: 0, padding: '0 24px', gap: 16 }}>
         {/* Spacer to match the row's 32px icon-box */}
-        <div style={{ width: 32, flexShrink: 0 }} aria-hidden="true" />
         <div className={COL} style={{ flex: 1, paddingLeft: 0, paddingRight: 0 }}>Name</div>
         <div className={COL} style={{ width: 200 }}>Sources</div>
         <div className={COL} style={{ width: 100 }}>Articles</div>
