@@ -593,14 +593,15 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
   const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground } = useFeatureFlags();
 
   return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
     <aside
       className="flex flex-col w-full h-full bg-[var(--color-background-medium)] shrink-0"
       style={{
         borderTopLeftRadius: 6,
         borderTop: '1px solid var(--color-border)',
         borderLeft: '1px solid var(--color-border)',
+        borderRight: '1px solid var(--color-border)',
         overflow: 'hidden',
-        position: 'relative',
       }}
       aria-label="Service navigation"
     >
@@ -637,14 +638,15 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
         />
       </div>
 
-      {onResize && (
-        <NavResizeHandle
-          currentWidth={width}
-          minWidth={MIN_WIDTH}
-          maxWidth={MAX_WIDTH}
-          onResize={onResize}
-        />
-      )}
     </aside>
+    {onResize && (
+      <NavResizeHandle
+        currentWidth={width}
+        minWidth={MIN_WIDTH}
+        maxWidth={MAX_WIDTH}
+        onResize={onResize}
+      />
+    )}
+    </div>
   );
 }

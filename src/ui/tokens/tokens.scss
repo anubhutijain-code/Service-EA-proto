@@ -1,6 +1,9 @@
 /* ─── Design Tokens ───────────────────────────────────────────────────────── */
 /* Single source of truth for CSS custom properties consumed by src/ui/.       */
-/* Light theme is :root; dark theme via [data-theme="dark"].                   */
+/* Light theme is :root; dark theme via :root[data-theme="dark"].              */
+/* :root[data-theme="dark"] has higher specificity (0,2,0) than Sol's :root    */
+/* (0,1,0), ensuring our dark values win when all_ui_scss_uses.scss is loaded  */
+/* after this file.                                                             */
 
 :root {
   /* ─── Typography ─────────────────────────────────────────────────────────── */
@@ -106,6 +109,18 @@
   --color-warning-background:        #fef6ee;
   --color-warning-background-strong: #ecbd85;
 
+  /* ─── Color — selected border ───────────────────────────────────────────── */
+  --color-selected-border: #335fb5;
+
+  /* ─── Color — button (secondary) ────────────────────────────────────────── */
+  --color-button-background-secondary:        #ffffff;
+  --color-button-background-secondary-hover:  #f2f3f4;
+  --color-button-background-secondary-active: #e8e9ea;
+  --color-button-border-secondary:            #c4c6c8;
+  --color-button-border-secondary-hover:      #a9abad;
+  --color-button-border-secondary-active:     #757677;
+  --color-button-icon-secondary-hover:        #1d1f21;
+
   /* ─── Color — surface ────────────────────────────────────────────────────── */
   --color-surface: #ffffff;
 
@@ -142,7 +157,7 @@
   --focus-ring-offset: 2px;
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
   --color-text:          #e8e9ea;
   --color-text-weak:     #9ea0a2;
   --color-text-disabled: #626364;
@@ -178,6 +193,16 @@
   --color-warning-text:              #e8a84d;
   --color-warning-background:        #1e1608;
   --color-warning-background-strong: #7a5020;
+
+  --color-selected-border: #4273d1;
+
+  --color-button-background-secondary:        #1d1f21;
+  --color-button-background-secondary-hover:  #1d1f21;
+  --color-button-background-secondary-active: #252728;
+  --color-button-border-secondary:            #4f5052;
+  --color-button-border-secondary-hover:      #626364;
+  --color-button-border-secondary-active:     #9ea0a2;
+  --color-button-icon-secondary-hover:        #f2f3f4;
 
   --color-surface: #2b2c2e;
 

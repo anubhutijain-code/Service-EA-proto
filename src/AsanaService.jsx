@@ -358,16 +358,16 @@ export default function AsanaService() {
 
       {/* ── Mode sidebar ────────────────────────────── left-0, below top bar */}
       {sidebarOpen && (
-        <div className="absolute top-12 left-0 w-16 bottom-0 z-40">
+        <div className="absolute top-12 bottom-0 z-40" style={{ left: 0, width: 64 }}>
           <ModeSidebar active={activeMode} onSelect={handleSelectMode} role={role} onRoleChange={handleRoleChange} />
         </div>
       )}
 
-      {/* ── Secondary nav ──────────────── left-16, service or work mode */}
+      {/* ── Secondary nav ──────────────── left 64px, service or work mode */}
       {secondaryVisible && (
         <div
-          className="absolute top-12 left-16 bottom-0 z-40"
-          style={{ width: secondaryNavWidth }}
+          className="absolute top-12 bottom-0 z-40"
+          style={{ left: 64, width: secondaryNavWidth }}
         >
           {activeMode === 'service' && (
             <ServiceSecondaryNav

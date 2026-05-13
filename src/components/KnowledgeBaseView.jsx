@@ -865,7 +865,7 @@ function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
               position: 'absolute', right: 0, top: 32, zIndex: 30,
               minWidth: 160, padding: '4px 0',
               background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+              borderRadius: 8, boxShadow: 'var(--elevation-md)',
             }}
           >
             <KBRowMenuItem
@@ -894,7 +894,7 @@ function KBRowMenuItem({ label, danger, onClick }) {
         height: 32, padding: '0 12px',
         border: 'none', background: 'transparent', cursor: 'pointer',
         fontFamily: SFT, fontSize: 13, fontWeight: 400,
-        color: danger ? 'var(--negative-text, #C8454A)' : 'var(--text)',
+        color: danger ? 'var(--danger-text)' : 'var(--text)',
         textAlign: 'left',
         ...LIGA,
       }}
@@ -1221,7 +1221,6 @@ function KBLandingPage({ isAgent }) {
       {/* Column headers */}
       <TableHeaderRow style={{ flexShrink: 0, padding: '0 24px', gap: 16 }}>
         {/* Spacer to match the row's 32px icon-box */}
-        <div style={{ width: 32, flexShrink: 0 }} aria-hidden="true" />
         <div className={COL} style={{ flex: 1, paddingLeft: 0, paddingRight: 0 }}>Name</div>
         <div className={COL} style={{ width: 200 }}>Sources</div>
         <div className={COL} style={{ width: 100 }}>Articles</div>
@@ -1442,6 +1441,7 @@ function KBArticleIndex({ projectId }) {
   const [focused, setFocused] = useState(isNew);
   const titleRef = useRef(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const hasGDriveArticles = useMemo(
@@ -1923,7 +1923,7 @@ function KBArticleIndex({ projectId }) {
         </div>
       ) : isEA ? (
         <KBQuickStartsEmptyState
-          onConnectGDrive={() => setAddModalOpen(true)}
+          onConnectGDrive={() => setDriveModalOpen(true)}
           onWriteArticle={handleWriteArticle}
         />
       ) : (
@@ -1936,6 +1936,11 @@ function KBArticleIndex({ projectId }) {
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onArticleAdded={handleArticleAdded}
+      />
+      <GoogleDriveConnectModal
+        open={driveModalOpen}
+        onClose={() => setDriveModalOpen(false)}
+        onFolderSync={handleArticleAdded}
       />
     </div>
   );
@@ -2007,7 +2012,7 @@ export default function KnowledgeBaseView({ role }) {
     <div className="relative flex flex-col h-full overflow-hidden bg-background-weak">
 
       {/* ── Header ── */}
-      <div style={{ flexShrink: 0, padding: '16px 20px 0', background: 'white' }}>
+      <div style={{ flexShrink: 0, padding: '16px 20px 0', background: 'var(--background-weak)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
 
           {/* Row 1: breadcrumb + sharing pill + more button */}

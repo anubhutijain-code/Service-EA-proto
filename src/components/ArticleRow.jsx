@@ -206,7 +206,7 @@ function LoadedRow({ article, index, onClick, onCopyLink, onDelete, onRefresh })
               position: 'absolute', right: 20, top: 36, zIndex: 30,
               minWidth: 160, padding: '4px 0',
               background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+              borderRadius: 8, boxShadow: 'var(--elevation-md)',
             }}
           >
             {onCopyLink && (
