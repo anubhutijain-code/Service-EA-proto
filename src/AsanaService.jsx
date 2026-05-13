@@ -27,6 +27,8 @@ import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
 import VendorOnboardingProject from './components/VendorOnboardingProject';
+import AgentsView from './components/AgentsView';
+import RecommendationsView from './components/RecommendationsView';
 import ArticleDetailView from './components/ArticleDetailView';
 import { VersionProvider, useVersion } from './contexts/VersionContext';
 import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
@@ -63,6 +65,8 @@ function getRouteState(pathname) {
                                     return { mode: 'service',  serviceNav: 'IT Tickets',   workItem: null    };
   if (pathname === '/hr-tickets' || pathname.startsWith('/hr-tickets/'))
                                     return { mode: 'service',  serviceNav: 'HR Tickets',   workItem: null    };
+  if (pathname === '/agents')           return { mode: 'service',  serviceNav: 'Agents',           workItem: null    };
+  if (pathname === '/recommendations')  return { mode: 'service',  serviceNav: 'Recommendations',  workItem: null    };
   if (pathname === '/automations')  return { mode: 'service',  serviceNav: 'Automations',  workItem: null    };
   if (pathname === '/assets')       return { mode: 'service',  serviceNav: 'Assets',       workItem: null    };
   if (pathname === '/dashboard')    return { mode: 'service',  serviceNav: 'Dashboard',    workItem: null    };
@@ -174,6 +178,8 @@ const SERVICE_NAV_URL = {
   'Inbox':           '/inbox',
   'IT Tickets':      '/tickets',
   'HR Tickets':      '/hr-tickets',
+  'Agents':           '/agents',
+  'Recommendations':  '/recommendations',
   'Automations':     '/automations',
   'Assets':          '/assets',
   'Create Queue':    '/create-queue',
@@ -435,6 +441,8 @@ export default function AsanaService() {
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
             />
           } />
+          <Route path="/agents" element={version === 'vision' ? <AgentsView /> : <ComingSoon />} />
+          <Route path="/recommendations" element={version === 'vision' ? <RecommendationsView onNavigateToTicket={id => navigate(`/tickets/${id}`)} /> : <ComingSoon />} />
           <Route path="/automations" element={<AutomationsView />} />
           <Route path="/assets" element={<AssetsView />} />
           <Route path="/knowledge-base/:projectId/:articleId" element={<ArticleDetailView role={role} />} />

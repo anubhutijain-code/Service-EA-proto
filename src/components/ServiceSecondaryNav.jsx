@@ -154,6 +154,31 @@ function LightBulbIcon({ className }) {
   );
 }
 
+function RecommendationsIcon({ className }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} fill="none" aria-hidden="true">
+      <circle cx="6" cy="4.5" r="2.5" stroke="currentColor" strokeWidth="1.1"/>
+      <path d="M6 7.5v1.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+      <path d="M4 10.5h4" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+      <path d="M2 4.5h-.8M10.8 4.5H10" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+      <path d="M3.05 2.05L2.52 1.52M9.48 1.52l-.53.53" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function AgentsIcon({ className }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} fill="none" aria-hidden="true">
+      <circle cx="6" cy="2" r="1.5" fill="currentColor"/>
+      <circle cx="2" cy="9.5" r="1.5" fill="currentColor"/>
+      <circle cx="10" cy="9.5" r="1.5" fill="currentColor"/>
+      <line x1="6" y1="3.5" x2="2.6" y2="8" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+      <line x1="6" y1="3.5" x2="9.4" y2="8" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+      <line x1="3.5" y1="9.5" x2="8.5" y2="9.5" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
 // ── Shared sub-components ──────────────────────────────────────────────────────
 
 function ChevronRightIcon({ expanded }) {
@@ -416,10 +441,11 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
       {version === 'vision' && <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />}
-      <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      {version === 'vision' && <NavItem label="Recommendations" Icon={RecommendationsIcon} badge={7} active={activeItem === 'Recommendations'} onClick={() => onSelect('Recommendations')} />}
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
+      {version === 'vision' && <NavItem label="Agents" Icon={AgentsIcon} active={activeItem === 'Agents'} onClick={() => onSelect('Agents')} />}
       <NavItem label="Knowledge Base" Icon={BookIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
       <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
