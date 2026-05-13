@@ -26,6 +26,7 @@ import CollaboratingView from './components/CollaboratingView';
 import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
 import ITEscalationsProject from './components/ITEscalationsProject';
+import VendorOnboardingProject from './components/VendorOnboardingProject';
 import ArticleDetailView from './components/ArticleDetailView';
 import { VersionProvider, useVersion } from './contexts/VersionContext';
 import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
@@ -53,6 +54,7 @@ function getRouteState(pathname) {
   if (pathname === '/')                          return { mode: 'work',     serviceNav: null, workItem: 'Home'                 };
   if (pathname === '/work/inbox')                return { mode: 'work',     serviceNav: null, workItem: 'Inbox'                };
   if (pathname === '/projects/it-escalations')   return { mode: 'work',     serviceNav: null, workItem: 'IT Escalations Inbox' };
+  if (pathname === '/projects/vendor-onboarding') return { mode: 'work',    serviceNav: null, workItem: 'Acme Corp — Vendor Onboarding' };
   if (pathname === '/strategy')     return { mode: 'plan',     serviceNav: null,          workItem: null    };
   if (pathname === '/workflow')     return { mode: 'workflow', serviceNav: null,          workItem: null    };
   if (pathname === '/people')       return { mode: 'company',  serviceNav: null,          workItem: null    };
@@ -274,6 +276,7 @@ export default function AsanaService() {
     if (label === 'Home')                 navigate('/');
     if (label === 'Inbox')                navigate('/work/inbox');
     if (label === 'IT Escalations Inbox') navigate('/projects/it-escalations');
+    if (label === 'Acme Corp — Vendor Onboarding') navigate('/projects/vendor-onboarding');
   }
 
   function handleOpenSearch() {
@@ -539,6 +542,9 @@ export default function AsanaService() {
           <Route path="/test-page" element={<TestPageView />} />
           {/* Work mode project routes */}
           <Route path="/projects/it-escalations" element={<ITEscalationsProject />} />
+          <Route path="/projects/vendor-onboarding" element={
+            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <VendorOnboardingProject />
+          } />
           <Route path="/strategy" element={<EmptyModeView mode="Strategy" />} />
           <Route path="/workflow" element={<EmptyModeView mode="Workflow" />} />
           <Route path="/people" element={<EmptyModeView mode="People" />} />
