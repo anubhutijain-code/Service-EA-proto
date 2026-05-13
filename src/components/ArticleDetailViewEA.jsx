@@ -278,21 +278,21 @@ function getSourceLabel(source) {
 // ─── Category color map ─────────────────────────────────────────────────────
 
 const CATEGORY_COLORS = {
-  Hardware:           { bg: '#FBEED2', color: '#7A5A1A' },
-  Network:            { bg: '#DEEAF8', color: '#1F4E96' },
-  'Account Access':   { bg: '#E4D8F8', color: '#5A2E96' },
-  Policy:             { bg: '#E8E9EA', color: '#1D1F21' },
-  Benefits:           { bg: '#D5EBDC', color: '#1A6B41' },
-  Leave:              { bg: '#FBEED2', color: '#7A5A1A' },
-  Performance:        { bg: '#FEE2DA', color: '#9B3F1F' },
-  Finance:            { bg: '#DEEAF8', color: '#1F4E96' },
-  Deployment:         { bg: '#D5EBDC', color: '#1A6B41' },
-  Database:           { bg: '#DEEAF8', color: '#1F4E96' },
-  Incidents:          { bg: '#FEE2DA', color: '#9B3F1F' },
-  Architecture:       { bg: '#E4D8F8', color: '#5A2E96' },
-  'Getting Started':  { bg: '#D5EBDC', color: '#1A6B41' },
-  'Tools & Access':   { bg: '#DEEAF8', color: '#1F4E96' },
-  Culture:            { bg: '#FBEED2', color: '#7A5A1A' },
+  Hardware:           { bg: 'var(--color-warning-background)',  color: 'var(--color-warning-text)' },
+  Network:            { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  'Account Access':   { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  Policy:             { bg: 'var(--color-background-strong)',   color: 'var(--color-text)' },
+  Benefits:           { bg: 'var(--color-success-background)',  color: 'var(--color-success-text)' },
+  Leave:              { bg: 'var(--color-warning-background)',  color: 'var(--color-warning-text)' },
+  Performance:        { bg: 'var(--color-danger-background)',   color: 'var(--color-danger-text)' },
+  Finance:            { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  Deployment:         { bg: 'var(--color-success-background)',  color: 'var(--color-success-text)' },
+  Database:           { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  Incidents:          { bg: 'var(--color-danger-background)',   color: 'var(--color-danger-text)' },
+  Architecture:       { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  'Getting Started':  { bg: 'var(--color-success-background)',  color: 'var(--color-success-text)' },
+  'Tools & Access':   { bg: 'var(--color-primary-background)',  color: 'var(--color-primary-text-weak)' },
+  Culture:            { bg: 'var(--color-warning-background)',  color: 'var(--color-warning-text)' },
 };
 
 function CategoryPill({ category }) {

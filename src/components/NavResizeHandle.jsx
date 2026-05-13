@@ -47,21 +47,22 @@ export default function NavResizeHandle({ currentWidth, minWidth, maxWidth, onRe
       onMouseLeave={() => setHovered(false)}
       style={{
         position: 'absolute',
-        top: 0, bottom: 0, right: 0,
+        top: 0, bottom: 0, right: -2,
         width: 4,
         cursor: 'col-resize',
         zIndex: 1,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          top: 0, bottom: 0, right: 0,
-          width: active ? 2 : 1,
-          background: active ? 'var(--color-border-active)' : 'var(--color-border)',
-          transition: 'width 120ms, background-color 120ms',
-        }}
-      />
+      {active && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0, bottom: 0, right: 0,
+            width: 2,
+            background: 'var(--color-border-active)',
+          }}
+        />
+      )}
     </div>
   );
 }

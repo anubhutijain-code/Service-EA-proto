@@ -114,9 +114,10 @@ const MAX_WIDTH = 260;
 
 export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WIDTH, onResize }) {
   return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
     <aside
-      className="flex flex-col w-full h-full bg-[var(--color-background-medium)] border-t border-l border-[var(--color-border)] shrink-0"
-      style={{ borderTopLeftRadius: 6, overflow: 'hidden', position: 'relative' }}
+      className="flex flex-col w-full h-full bg-[var(--color-background-medium)] border-t border-l border-r border-[var(--color-border)] shrink-0"
+      style={{ borderTopLeftRadius: 6, overflow: 'hidden' }}
       aria-label="Work navigation"
     >
       <div className="flex-1 overflow-y-auto py-2">
@@ -191,14 +192,15 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
 
       </div>
 
-      {onResize && (
-        <NavResizeHandle
-          currentWidth={width}
-          minWidth={MIN_WIDTH}
-          maxWidth={MAX_WIDTH}
-          onResize={onResize}
-        />
-      )}
     </aside>
+    {onResize && (
+      <NavResizeHandle
+        currentWidth={width}
+        minWidth={MIN_WIDTH}
+        maxWidth={MAX_WIDTH}
+        onResize={onResize}
+      />
+    )}
+    </div>
   );
 }

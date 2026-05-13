@@ -9,7 +9,7 @@ export default function VersionToggle() {
   return (
     <div style={{
       position: 'fixed',
-      right: 24,
+      right: 0,
       bottom: 24,
       zIndex: 200,
       display: 'flex',
