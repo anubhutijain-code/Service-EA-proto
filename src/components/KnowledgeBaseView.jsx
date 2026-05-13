@@ -14,6 +14,7 @@ import SourceChip from './ui/SourceChip';
 import SecondaryButton from './ui/SecondaryButton';
 import AddArticleModal from './AddArticleModal';
 import GoogleDriveIcon from './ui/GoogleDriveIcon';
+import SharePointIcon from './ui/SharePointIcon';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import rightArrowIcon from '../../assets/icons/right-arrow.svg';
 import syncIcon from '../../assets/icons/Sync(12px).svg';
@@ -1336,9 +1337,99 @@ function MoreIcon() {
   );
 }
 
+// ─── KBQuickStartsEmptyState ──────────────────────────────────────────────────
+
+function KBQuickStartsEmptyState({ onConnectGDrive, onWriteArticle }) {
+  return (
+    <div className="KBQuickStartsEmptyState">
+      <div className="KBQuickStartsEmptyState-inner">
+
+        {/* External sync cards */}
+        <div className="KBQuickStartsEmptyState-cards">
+          <div className="KBQuickStartsEmptyState-card">
+            <GoogleDriveIcon size={32} />
+            <div className="KBQuickStartsEmptyState-cardText">
+              <InlineText fontWeight="medium">Google Drive</InlineText>
+              <InlineText size="small" color="weak">Sync from a Google Drive folder</InlineText>
+            </div>
+            <SecondaryButton size="medium" onClick={onConnectGDrive}>Connect</SecondaryButton>
+          </div>
+          <div className="KBQuickStartsEmptyState-card">
+            <SharePointIcon size={32} />
+            <div className="KBQuickStartsEmptyState-cardText">
+              <InlineText fontWeight="medium">SharePoint</InlineText>
+              <InlineText size="small" color="weak">Sync from a SharePoint library</InlineText>
+            </div>
+            <SecondaryButton size="medium" isDisabled>Connect</SecondaryButton>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="KBQuickStartsEmptyState-divider">
+          <div className="KBQuickStartsEmptyState-dividerLine" />
+          <InlineText size="small" color="weak">Or create from scratch</InlineText>
+          <div className="KBQuickStartsEmptyState-dividerLine" />
+        </div>
+
+        {/* List items */}
+        <div className="KBQuickStartsEmptyState-list">
+          <button
+            type="button"
+            className="KBQuickStartsEmptyState-listItem"
+            onClick={onWriteArticle}
+          >
+            <div className="KBQuickStartsEmptyState-listItemIcon">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="1" width="12" height="14" rx="1.5" />
+                <path d="M5 5h6M5 8h6M5 11h4" />
+              </svg>
+            </div>
+            <div className="KBQuickStartsEmptyState-listItemText">
+              <InlineText fontWeight="medium">Write an article</InlineText>
+              <InlineText size="small" color="weak">Start from scratch</InlineText>
+            </div>
+            <div className="KBQuickStartsEmptyState-listItemChevron">
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4.5 2.5L8 6l-3.5 3.5" />
+              </svg>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="KBQuickStartsEmptyState-listItem KBQuickStartsEmptyState-listItem--disabled"
+            disabled
+          >
+            <div className="KBQuickStartsEmptyState-listItemIcon">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="1" width="12" height="14" rx="1.5" />
+                <path d="M8 5v6M5 8h6" />
+              </svg>
+            </div>
+            <div className="KBQuickStartsEmptyState-listItemText">
+              <InlineText fontWeight="medium">Select a file to import</InlineText>
+              <InlineText size="small" color="weak">Supports CSV files</InlineText>
+            </div>
+            <div className="KBQuickStartsEmptyState-listItemChevron">
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4.5 2.5L8 6l-3.5 3.5" />
+              </svg>
+            </div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ─── KBArticleIndex ───────────────────────────────────────────────────────────
+
 function KBArticleIndex({ projectId }) {
   const navigate = useNavigate();
   const services = useServices();
+  const { version } = useVersion();
+  const isEA = version === 'ea';
 
   const initial = useMemo(() => resolveKBState(projectId), [projectId]);
   const mode = initial?.mode ?? null;
@@ -1355,6 +1446,11 @@ function KBArticleIndex({ projectId }) {
 
   const hasGDriveArticles = useMemo(
     () => articles.some(a => a.sourceType === 'gdrive'),
+    [articles]
+  );
+
+  const gdriveFolderName = useMemo(
+    () => articles.find(a => a.sourceType === 'gdrive')?.source ?? 'Google Drive',
     [articles]
   );
 
@@ -1459,6 +1555,57 @@ function KBArticleIndex({ projectId }) {
     }
   }
 
+  function handleWriteArticle() {
+    const articleId = `article-${Date.now()}`;
+    const stub = {
+      id: articleId,
+      title: 'Untitled article',
+      source: 'internal',
+      sourceType: 'internal',
+      author: 'N/A',
+      category: 'IT Policies',
+      status: 'Draft',
+      updatedAt: new Date().toISOString(),
+      content: [],
+    };
+
+    if (isNew) {
+      const kbId = localStorage.getItem('kb_new_id') ?? `kb-scratch-${Date.now()}`;
+      const sourceField = deriveFolderSourceField([stub]);
+      const newFolder = {
+        id: kbId,
+        projectId: kbId,
+        name: kbName || 'New knowledge base',
+        ...sourceField,
+        articleCount: 1,
+        syncedAt: new Date().toISOString(),
+        articles: [stub],
+      };
+      try {
+        const existing = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+        localStorage.setItem('kb_synced_folders', JSON.stringify(
+          [...existing.filter(f => f.id !== kbId), newFolder]
+        ));
+      } catch {}
+      navigate(`/knowledge-base/${kbId}/${articleId}`);
+      return;
+    }
+
+    if (isUser) {
+      try {
+        const folders = JSON.parse(localStorage.getItem('kb_synced_folders') ?? '[]');
+        const idx = folders.findIndex(f => f.projectId === projectId);
+        if (idx >= 0) {
+          const updated = [...(folders[idx].articles ?? []), stub];
+          folders[idx] = { ...folders[idx], articles: updated, articleCount: updated.length };
+          localStorage.setItem('kb_synced_folders', JSON.stringify(folders));
+        }
+      } catch {}
+    }
+    setArticles(prev => [...prev, stub]);
+    navigate(`/knowledge-base/${projectId}/${articleId}`);
+  }
+
   function handleBreadcrumb() {
     if (!isNew) { navigate('/knowledge-base'); return; }
     const id = localStorage.getItem('kb_new_id') ?? `kb-scratch-${Date.now()}`;
@@ -1558,7 +1705,7 @@ function KBArticleIndex({ projectId }) {
               readOnly={!editable}
             />
           </div>
-          {hasGDriveArticles && (
+          {hasGDriveArticles && !isEA && (
             <div className={cx('NewKBArticleIndex-syncChip', { 'NewKBArticleIndex-syncChip--syncing': isSyncing })}>
               <GoogleDriveIcon size={16} />
               {isSyncing && (
@@ -1582,25 +1729,59 @@ function KBArticleIndex({ projectId }) {
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '10px 24px',
-        background: 'var(--background-weak)',
-      }}>
-        {/* Left: ButtonGroup */}
-        {editable ? (
-          <div style={{ display: 'flex', isolation: 'isolate' }}>
+      {/* Toolbar — EA: synced banner, native add, or nothing; non-EA: original */}
+      {isEA ? (
+        hasGDriveArticles ? (
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '10px 24px',
+            background: 'var(--background-medium)',
+            borderBottom: '1px solid var(--border)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <GoogleDriveIcon size={16} />
+              <InlineText size="small" color="weak">Synced from {gdriveFolderName}</InlineText>
+              <InlineText size="small" color="disabled">
+                {isSyncing ? '· Syncing…' : '· Last synced just now'}
+              </InlineText>
+            </div>
             <button
               type="button"
-              onClick={() => setAddModalOpen(true)}
+              onClick={handleSyncRefresh}
+              disabled={isSyncing}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 4,
+                height: 28, padding: '0 8px',
+                border: '1px solid var(--border)', borderRadius: 6,
+                background: 'var(--surface)', cursor: 'pointer',
+                fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA,
+              }}
+            >
+              <img
+                src={syncIcon}
+                alt=""
+                className={cx('NewKBArticleIndex-syncRefreshIcon', { 'NewKBArticleIndex-syncRefreshIcon--spinning': isSyncing })}
+              />
+              Refresh
+            </button>
+          </div>
+        ) : hasArticles ? (
+          <div style={{
+            display: 'flex', alignItems: 'center',
+            padding: '10px 24px',
+            background: 'var(--background-weak)',
+            borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)',
+          }}>
+            <button
+              type="button"
+              onClick={handleWriteArticle}
               style={{
                 height: 28, padding: '0 8px',
                 display: 'flex', alignItems: 'center', gap: 4,
-                border: '1px solid var(--border)', borderRadius: '6px 0 0 6px',
+                border: '1px solid var(--border)', borderRadius: 6,
                 background: 'var(--surface)', cursor: 'pointer',
                 fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text)',
-                marginRight: -1, zIndex: 2, ...LIGA,
+                ...LIGA,
               }}
             >
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -1608,88 +1789,119 @@ function KBArticleIndex({ projectId }) {
               </svg>
               Add article
             </button>
+          </div>
+        ) : null
+      ) : (
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '10px 24px',
+          background: 'var(--background-weak)',
+        }}>
+          {/* Left: ButtonGroup */}
+          {editable ? (
+            <div style={{ display: 'flex', isolation: 'isolate' }}>
+              <button
+                type="button"
+                onClick={() => setAddModalOpen(true)}
+                style={{
+                  height: 28, padding: '0 8px',
+                  display: 'flex', alignItems: 'center', gap: 4,
+                  border: '1px solid var(--border)', borderRadius: '6px 0 0 6px',
+                  background: 'var(--surface)', cursor: 'pointer',
+                  fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text)',
+                  marginRight: -1, zIndex: 2, ...LIGA,
+                }}
+              >
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10"/>
+                </svg>
+                Add article
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddModalOpen(true)}
+                style={{
+                  height: 28, padding: '0 6px',
+                  display: 'flex', alignItems: 'center',
+                  border: '1px solid var(--border)', borderRadius: '0 6px 6px 0',
+                  background: 'var(--surface)', cursor: 'pointer',
+                  zIndex: 1,
+                }}
+              >
+                <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                  <path d="M3 4.5l3 3 3-3" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          ) : <div />}
+
+          {/* Right: Filter / Sort / Search */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            opacity: hasArticles ? 1 : 0.4,
+            pointerEvents: hasArticles ? 'auto' : 'none',
+          }}>
             <button
               type="button"
-              onClick={() => setAddModalOpen(true)}
               style={{
-                height: 28, padding: '0 6px',
-                display: 'flex', alignItems: 'center',
-                border: '1px solid var(--border)', borderRadius: '0 6px 6px 0',
-                background: 'var(--surface)', cursor: 'pointer',
-                zIndex: 1,
+                height: 28, padding: '0 8px',
+                display: 'flex', alignItems: 'center', gap: 4,
+                border: 'none', borderRadius: 6, background: 'transparent',
+                fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
+                cursor: 'pointer', ...LIGA,
               }}
             >
-              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-                <path d="M3 4.5l3 3 3-3" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M1 2h10M3 6h6M5 10h2"/>
+              </svg>
+              Filter
+            </button>
+            <button
+              type="button"
+              style={{
+                height: 28, padding: '0 8px',
+                display: 'flex', alignItems: 'center', gap: 4,
+                border: 'none', borderRadius: 6, background: 'transparent',
+                fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
+                cursor: 'pointer', ...LIGA,
+              }}
+            >
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M2 3h3M7 3h3M4 9h3M1 6h2M9 6h2M3.5 1.5v3M5.5 7.5v3M10 4.5v3"/>
+              </svg>
+              Sort
+            </button>
+            <div style={{ width: 1, height: 20, background: 'var(--border)', flexShrink: 0 }} />
+            <button
+              type="button"
+              style={{
+                width: 28, height: 28,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: 'none', borderRadius: 6, background: 'transparent',
+                cursor: 'pointer', padding: 0,
+              }}
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <circle cx="7" cy="7" r="5"/><path d="M12 12l-2.5-2.5"/>
               </svg>
             </button>
           </div>
-        ) : <div />}
-
-        {/* Right: Filter / Sort / Search */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          opacity: hasArticles ? 1 : 0.4,
-          pointerEvents: hasArticles ? 'auto' : 'none',
-        }}>
-          <button
-            type="button"
-            style={{
-              height: 28, padding: '0 8px',
-              display: 'flex', alignItems: 'center', gap: 4,
-              border: 'none', borderRadius: 6, background: 'transparent',
-              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
-              cursor: 'pointer', ...LIGA,
-            }}
-          >
-            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-              <path d="M1 2h10M3 6h6M5 10h2"/>
-            </svg>
-            Filter
-          </button>
-          <button
-            type="button"
-            style={{
-              height: 28, padding: '0 8px',
-              display: 'flex', alignItems: 'center', gap: 4,
-              border: 'none', borderRadius: 6, background: 'transparent',
-              fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)',
-              cursor: 'pointer', ...LIGA,
-            }}
-          >
-            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-              <path d="M2 3h3M7 3h3M4 9h3M1 6h2M9 6h2M3.5 1.5v3M5.5 7.5v3M10 4.5v3"/>
-            </svg>
-            Sort
-          </button>
-          <div style={{ width: 1, height: 20, background: 'var(--border)', flexShrink: 0 }} />
-          <button
-            type="button"
-            style={{
-              width: 28, height: 28,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: 'none', borderRadius: 6, background: 'transparent',
-              cursor: 'pointer', padding: 0,
-            }}
-          >
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-              <circle cx="7" cy="7" r="5"/><path d="M12 12l-2.5-2.5"/>
-            </svg>
-          </button>
         </div>
-      </div>
+      )}
 
-      {/* Column headers */}
-      <div className="NewKBArticleIndex-columnHeaders">
-        <div className={`${COL} w-[44px] shrink-0 justify-center`}>#</div>
-        <div className={`${COL} flex-1 min-w-0`}>Name</div>
-        <div className={`${COL} w-[120px] shrink-0`}>Status</div>
-        <div className={`${COL} w-[120px] shrink-0`}>Source</div>
-        <div className={`${COL} w-[130px] shrink-0`}>Tickets resolved</div>
-        <div className={`${COL} w-[150px] shrink-0`}>Created by</div>
-        <div className={`${COL} w-[130px] shrink-0`}>Last updated</div>
-        <div className="w-[48px] shrink-0" />
-      </div>
+      {/* Column headers — hidden in EA empty state */}
+      {!(isEA && !hasArticles) && (
+        <div className="NewKBArticleIndex-columnHeaders">
+          <div className={`${COL} w-[44px] shrink-0 justify-center`}>#</div>
+          <div className={`${COL} flex-1 min-w-0`}>Name</div>
+          <div className={`${COL} w-[120px] shrink-0`}>Status</div>
+          <div className={`${COL} w-[120px] shrink-0`}>Source</div>
+          <div className={`${COL} w-[130px] shrink-0`}>Tickets resolved</div>
+          <div className={`${COL} w-[150px] shrink-0`}>Created by</div>
+          <div className={`${COL} w-[130px] shrink-0`}>Last updated</div>
+          <div className="w-[48px] shrink-0" />
+        </div>
+      )}
 
       {/* Article list or empty body */}
       {hasArticles ? (
@@ -1709,6 +1921,11 @@ function KBArticleIndex({ projectId }) {
             />
           ))}
         </div>
+      ) : isEA ? (
+        <KBQuickStartsEmptyState
+          onConnectGDrive={() => setAddModalOpen(true)}
+          onWriteArticle={handleWriteArticle}
+        />
       ) : (
         <div className="NewKBArticleIndex-emptyBody">
           <InlineText color="disabled">No articles yet</InlineText>

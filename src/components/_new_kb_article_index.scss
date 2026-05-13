@@ -171,3 +171,107 @@
   align-items: center;
   justify-content: center;
 }
+
+// ─── Quick-starts empty state ──────────────────────────────────────────────────
+
+.KBQuickStartsEmptyState {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ColorTokens.$background-weak;
+}
+
+.KBQuickStartsEmptyState-inner {
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: SpacingTokens.$spacing-24;
+}
+
+.KBQuickStartsEmptyState-cards {
+  display: flex;
+  gap: SpacingTokens.$spacing-24;
+}
+
+.KBQuickStartsEmptyState-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: SpacingTokens.$spacing-12;
+  padding: SpacingTokens.$spacing-24;
+  border: 1px solid ColorTokens.$border;
+  border-radius: BorderRadiusTokens.$xlarge;
+  background: ColorTokens.$background-weak;
+}
+
+.KBQuickStartsEmptyState-cardText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: SpacingTokens.$spacing-4;
+  text-align: center;
+}
+
+.KBQuickStartsEmptyState-divider {
+  display: flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-12;
+}
+
+.KBQuickStartsEmptyState-dividerLine {
+  flex: 1;
+  height: 1px;
+  background: ColorTokens.$border;
+}
+
+.KBQuickStartsEmptyState-list {
+  display: flex;
+  flex-direction: column;
+  gap: SpacingTokens.$spacing-8;
+}
+
+.KBQuickStartsEmptyState-listItem {
+  display: flex;
+  align-items: center;
+  gap: SpacingTokens.$spacing-12;
+  height: SizingTokens.$sizing-72;
+  padding: SpacingTokens.$spacing-8 SpacingTokens.$spacing-12;
+  border: 1px solid ColorTokens.$border;
+  border-radius: BorderRadiusTokens.$xlarge;
+  background: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+
+  &:hover:not(.KBQuickStartsEmptyState-listItem--disabled) {
+    background: ColorTokens.$background-medium;
+  }
+}
+
+.KBQuickStartsEmptyState-listItem--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.KBQuickStartsEmptyState-listItemIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ColorTokens.$icon;
+}
+
+.KBQuickStartsEmptyState-listItemText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: SpacingTokens.$spacing-4;
+}
+
+.KBQuickStartsEmptyState-listItemChevron {
+  flex-shrink: 0;
+  color: ColorTokens.$icon;
+}
