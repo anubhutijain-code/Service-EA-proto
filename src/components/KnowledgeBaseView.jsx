@@ -761,6 +761,58 @@ function KBProjectIcon({ project, size = 28 }) {
 
 // ─── KB folder row (landing page) ─────────────────────────────────────────────
 
+const folderShimmerStyle = `
+@keyframes folderRowShimmer {
+  from { background-position: -200px 0; }
+  to   { background-position: calc(200px + 100%) 0; }
+}
+`;
+
+function FolderShimmerBar({ width, height = 14, borderRadius = 4 }) {
+  return (
+    <div style={{
+      width, height, borderRadius,
+      background: 'linear-gradient(90deg, var(--background-medium) 25%, var(--border) 50%, var(--background-medium) 75%)',
+      backgroundSize: '400px 100%',
+      animation: 'folderRowShimmer 1.5s infinite',
+      flexShrink: 0,
+    }} />
+  );
+}
+
+function LoadingFolderRow() {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center',
+      height: 52, padding: '0 24px',
+      borderBottom: '1px solid var(--border)',
+      gap: 16,
+    }}>
+      <style>{folderShimmerStyle}</style>
+      {/* Icon box */}
+      <FolderShimmerBar width={32} height={32} borderRadius={8} />
+      {/* Name */}
+      <div style={{ flex: 1, overflow: 'hidden' }}>
+        <FolderShimmerBar width="55%" height={14} />
+      </div>
+      {/* Sources */}
+      <div style={{ width: 200, padding: '0 8px' }}>
+        <FolderShimmerBar width={88} height={22} borderRadius={4} />
+      </div>
+      {/* Articles */}
+      <div style={{ width: 100, padding: '0 8px' }}>
+        <FolderShimmerBar width={28} height={14} />
+      </div>
+      {/* Last updated */}
+      <div style={{ width: 100, padding: '0 8px' }}>
+        <FolderShimmerBar width={56} height={14} />
+      </div>
+      {/* More button spacer */}
+      <div style={{ width: 28, flexShrink: 0 }} />
+    </div>
+  );
+}
+
 function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
   const [hovered, setHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -775,21 +827,23 @@ function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
     return () => document.removeEventListener('mousedown', handleDocClick);
   }, [menuOpen]);
 
-  const moreVisible = !syncing && (hovered || menuOpen);
+  if (syncing) return <LoadingFolderRow />;
+
+  const moreVisible = hovered || menuOpen;
 
   return (
     <div
-      onClick={!syncing && !menuOpen ? onClick : undefined}
-      onMouseEnter={() => { if (!syncing) setHovered(true); }}
+      onClick={!menuOpen ? onClick : undefined}
+      onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
         position: 'relative',
         display: 'flex', alignItems: 'center',
         height: 52, padding: '0 24px',
         borderBottom: '1px solid var(--border)',
-        gap: 16, cursor: syncing ? 'default' : 'pointer',
+        gap: 16, cursor: 'pointer',
         transition: 'background 0.1s',
-        background: !syncing && (hovered || menuOpen) ? 'var(--background-medium)' : 'transparent',
+        background: (hovered || menuOpen) ? 'var(--background-medium)' : 'transparent',
       }}
     >
       {/* Icon box */}
@@ -826,15 +880,12 @@ function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
 
       {/* Articles */}
       <div style={{ width: 100, padding: '0 8px', display: 'flex', alignItems: 'center' }}>
-        {syncing
-          ? <SpinnerIcon />
-          : <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>{folder.articleCount}</span>
-        }
+        <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>{folder.articleCount}</span>
       </div>
 
       {/* Last updated */}
       <div style={{ width: 100, padding: '0 8px', fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', ...LIGA }}>
-        {!syncing && folder.syncedAt ? formatRelativeTime(folder.syncedAt) : '—'}
+        {folder.syncedAt ? formatRelativeTime(folder.syncedAt) : '—'}
       </div>
 
       {/* More button (hover-revealed) */}
@@ -1090,15 +1141,62 @@ function KBLandingPage({ isAgent }) {
     }, 2500);
   }
 
+  function handleFoldersSync(folders) {
+    const existingIds = new Set(syncedFolders.map(f => f.id));
+    const now = Date.now();
+    const newFolders = folders
+      .filter(f => !existingIds.has(f.id))
+      .map((folder, folderIdx) => {
+        const count = Math.min(folder.itemCount ?? 4, 6);
+        const articles = Array.from({ length: count }, (_, i) => ({
+          id: `synced-${folder.id}-${i}`,
+          loading: false,
+          title: GDRIVE_ARTICLE_TITLES[(folderIdx * 3 + i) % GDRIVE_ARTICLE_TITLES.length],
+          source: folder.name,
+          sourceType: 'gdrive',
+          author: 'N/A',
+          category: 'IT Policies',
+          status: 'Synced',
+          updatedAt: new Date(now - i * 60000).toISOString(),
+          content: [],
+        }));
+        return {
+          id: folder.id,
+          name: folder.name,
+          articleCount: articles.length,
+          sourceType: 'gdrive',
+          sources: [folder.name],
+          syncedAt: new Date().toISOString(),
+          projectId: folder.id,
+          articles,
+        };
+      });
+    setSyncedFolders(prev => [...prev, ...newFolders]);
+    const newIds = {};
+    folders.forEach(f => { newIds[f.id] = true; });
+    setSyncingIds(prev => ({ ...prev, ...newIds }));
+    setTimeout(() => {
+      setSyncingIds(prev => {
+        const n = { ...prev };
+        folders.forEach(f => delete n[f.id]);
+        return n;
+      });
+    }, 2500);
+  }
+
+  function handleCreateFromScratch() {
+    const id = `kb-scratch-${Date.now()}`;
+    localStorage.setItem('kb_new_id', id);
+    localStorage.removeItem('kb_new_articles');
+    localStorage.removeItem('kb_new_name');
+    navigate('/knowledge-base/new');
+  }
+
   function handleAddKB() {
     if (version === 'ea') {
       if (bulkCreation) setCreateModalOpen(true);
       else {
-        const id = `kb-scratch-${Date.now()}`;
-        localStorage.setItem('kb_new_id', id);
-        localStorage.removeItem('kb_new_articles');
-        localStorage.removeItem('kb_new_name');
-        navigate('/knowledge-base/new');
+        handleCreateFromScratch();
       }
     } else {
       setDriveModalOpen(true);
@@ -1166,14 +1264,16 @@ function KBLandingPage({ isAgent }) {
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--background-weak)' }}>
         {header}
         {version === 'ea'
-          ? <KBEAEmptyState onCreateClick={handleAddKB} />
+          ? bulkCreation
+            ? <KBEAEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} onCreateFromScratch={handleCreateFromScratch} />
+            : <KBEAEmptyState onCreateClick={handleAddKB} />
           : version === 'ga'
             ? <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
             : <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <span style={{ fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)' }}>No knowledge bases yet.</span>
               </div>
         }
-        <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} />
+        <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} multiSelect={bulkCreation} onFoldersSync={handleFoldersSync} />
         <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
       </div>
     );
@@ -1250,7 +1350,7 @@ function KBLandingPage({ isAgent }) {
         }
       </div>
 
-      <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} />
+      <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} multiSelect={bulkCreation} onFoldersSync={handleFoldersSync} />
       <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
     </div>
   );
