@@ -43,11 +43,11 @@ function DotsIcon() {
   );
 }
 
-export default function IntegrationCard({ type }) {
+export default function IntegrationCard({ type, defaultAuthed = false, onAuthed }) {
   const { appType, Icon, appName, subtitle } = CONFIG[type];
 
   // States: idle | oauth | connected | selecting | confirming | synced
-  const [cardState, setCardState] = useState('idle');
+  const [cardState, setCardState] = useState(() => defaultAuthed ? 'connected' : 'idle');
   const [searchText, setSearchText] = useState('');
   const [pendingFolders, setPendingFolders] = useState([]);
   const [syncedFolders, setSyncedFolders] = useState([]);
@@ -83,6 +83,7 @@ export default function IntegrationCard({ type }) {
   function handleOAuthComplete() {
     setCardState('connected');
     setPendingFolders([]);
+    onAuthed?.();
   }
   function handleOAuthCancel() { setCardState('idle'); }
 

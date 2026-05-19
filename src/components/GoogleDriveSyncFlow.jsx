@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Modal, { ModalButton } from './ui/Modal';
 import Avatar from './ui/Avatar';
 import GoogleDriveIcon from './ui/GoogleDriveIcon';
 import SharePointIcon from './ui/SharePointIcon';
 import IntegrationCard from './IntegrationCard';
+import SecondaryButton from './ui/SecondaryButton';
 import { GDRIVE_FOLDERS, formatRelativeTime } from '../data/knowledgeBase';
 import { SFT, LIGA } from '../constants/typography';
 import educationBooksImg from '../../assets/EducationBooks.png';
@@ -85,7 +86,9 @@ function BooksIllustration() {
 
 // ─── KBEAEmptyState ──────────────────────────────────────────────────────────
 
-export function KBEAEmptyState({ onCreateClick }) {
+export function KBEAEmptyState({ onCreateClick, onGoogleDriveClick, onCreateFromScratch }) {
+  const twoButtonMode = onGoogleDriveClick && onCreateFromScratch;
+
   return (
     <div style={{
       flex: 1, display: 'flex', flexDirection: 'column',
@@ -111,21 +114,45 @@ export function KBEAEmptyState({ onCreateClick }) {
           </p>
         </div>
         <div style={{ paddingTop: 32 }}>
-          <button
-            onClick={onCreateClick}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              height: 40, padding: '0 18px',
-              border: '1px solid var(--border)', borderRadius: 6,
-              cursor: 'pointer', background: 'var(--surface)',
-              fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text)', ...LIGA,
-            }}
-          >
-            <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 1v10M1 6h10"/>
-            </svg>
-            Create a knowledge base
-          </button>
+          {twoButtonMode ? (
+            <div style={{ display: 'flex', gap: 8 }}>
+              <SecondaryButton
+                size="large"
+                icon={<GoogleDriveIcon size={14} />}
+                onClick={onGoogleDriveClick}
+              >
+                Sync from Google Drive
+              </SecondaryButton>
+              <SecondaryButton
+                size="large"
+                icon={
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="1" width="12" height="14" rx="1.5" />
+                    <path d="M5 5h6M5 8h6M5 11h4" />
+                  </svg>
+                }
+                onClick={onCreateFromScratch}
+              >
+                Create from scratch
+              </SecondaryButton>
+            </div>
+          ) : (
+            <button
+              onClick={onCreateClick}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                height: 40, padding: '0 18px',
+                border: '1px solid var(--border)', borderRadius: 6,
+                cursor: 'pointer', background: 'var(--surface)',
+                fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text)', ...LIGA,
+              }}
+            >
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 1v10M1 6h10"/>
+              </svg>
+              Create a knowledge base
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -135,12 +162,6 @@ export function KBEAEmptyState({ onCreateClick }) {
 // ─── CreateKnowledgeBaseModal ─────────────────────────────────────────────────
 
 export function CreateKnowledgeBaseModal({ open, onClose }) {
-  const [name, setName] = useState('');
-
-  useEffect(() => {
-    if (open) setName('');
-  }, [open]);
-
   useEffect(() => {
     if (!open) return;
     function onKey(e) { if (e.key === 'Escape') onClose(); }
@@ -164,20 +185,13 @@ export function CreateKnowledgeBaseModal({ open, onClose }) {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '8px 16px', borderBottom: '1px solid var(--border)',
       }}>
-        <input
-          value={name}
-          onChange={e => setName(e.target.value)}
-          placeholder="Create knowledge base"
-          style={{
-            border: 'none', outline: 'none', background: 'transparent',
-            fontFamily: '"SF Pro Display", -apple-system, sans-serif',
-            fontSize: 20, fontWeight: 500, color: 'var(--text)',
-            width: 320, ...LIGA,
-          }}
-        />
+        <span style={{
+          fontFamily: '"SF Pro Display", -apple-system, sans-serif',
+          fontSize: 20, fontWeight: 500, color: 'var(--text)', ...LIGA,
+        }}>
+          Create knowledge base
+        </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button style={hdrBtn}>Share</button>
-          <div style={{ width: 1, height: 20, background: 'var(--border)', margin: '0 2px' }} />
           <button style={hdrBtn} onClick={onClose}>Cancel</button>
           <button style={{
             ...hdrBtn,
@@ -198,33 +212,13 @@ export function CreateKnowledgeBaseModal({ open, onClose }) {
       }}>
         <div style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 4 }}>
 
-          {/* Name section */}
-          <div style={{ background: 'white', borderRadius: 8, padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 3, paddingLeft: 16 }}>
-              <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text-weak)', ...LIGA }}>Name</span>
-              <span style={{ color: '#C62828', fontSize: 11, lineHeight: 1 }}>*</span>
-            </div>
-            <div style={{ padding: '0 16px' }}>
-              <input
-                placeholder="e.g. IT-support"
-                style={{
-                  width: '100%', boxSizing: 'border-box',
-                  height: 36, padding: '0 12px',
-                  border: '1px solid var(--border)', borderRadius: 6,
-                  outline: 'none', fontFamily: SFT, fontSize: 14,
-                  color: 'var(--text)', background: 'white', ...LIGA,
-                }}
-              />
-            </div>
-          </div>
-
           {/* Integrations section */}
           <div style={{ background: 'white', borderRadius: 8, padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ paddingLeft: 16 }}>
               <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, color: 'var(--text-weak)', ...LIGA }}>Integrations</span>
             </div>
             <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <IntegrationCard type="google-drive" />
+              <IntegrationCard type="google-drive" defaultAuthed={gdriveAuthed} onAuthed={() => { gdriveAuthed = true; }} />
               <IntegrationCard type="sharepoint" />
             </div>
           </div>
@@ -252,6 +246,124 @@ export function CreateKnowledgeBaseModal({ open, onClose }) {
       </div>
     </div>,
     document.body
+  );
+}
+
+// ─── AddKnowledgeBaseModal ────────────────────────────────────────────────────
+
+function CSVFileIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--icon)' }}>
+      <rect x="2" y="1" width="12" height="14" rx="1.5" />
+      <path d="M5 5h6M5 8h6M5 11h3" />
+    </svg>
+  );
+}
+
+function FolderPlusIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--icon)' }}>
+      <path d="M1 4a1 1 0 011-1h4l2 2h6a1 1 0 011 1v7a1 1 0 01-1 1H2a1 1 0 01-1-1V4z" />
+      <path d="M8 7v4M6 9h4" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, color: 'var(--text-weak)' }}>
+      <path d="M6 4l4 4-4 4" />
+    </svg>
+  );
+}
+
+export function AddKnowledgeBaseModal({ open, onClose, onGoogleDriveClick, onCreateFromScratch }) {
+  function handleGDrive() { onClose(); onGoogleDriveClick(); }
+  function handleCreate() { onClose(); onCreateFromScratch(); }
+
+  const options = [
+    {
+      key: 'gdrive',
+      icon: <GoogleDriveIcon size={18} />,
+      title: 'Google Drive',
+      description: 'Sync folders from Google Drive',
+      onClick: handleGDrive,
+      disabled: false,
+    },
+    {
+      key: 'sharepoint',
+      icon: <SharePointIcon size={18} />,
+      title: 'SharePoint',
+      description: 'Sync from SharePoint',
+      onClick: null,
+      disabled: true,
+    },
+    {
+      key: 'csv',
+      icon: <CSVFileIcon />,
+      title: 'Import CSV',
+      description: 'Upload articles from a CSV file',
+      onClick: null,
+      disabled: true,
+    },
+    {
+      key: 'empty',
+      icon: <FolderPlusIcon />,
+      title: 'Create an empty folder',
+      description: 'Start fresh and write articles manually',
+      onClick: handleCreate,
+      disabled: false,
+    },
+  ];
+
+  return (
+    <Modal open={open} onClose={onClose} title="Add a knowledge base" size="sm">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, margin: '-20px', padding: '8px 0' }}>
+        {options.map(opt => (
+          <button
+            key={opt.key}
+            type="button"
+            disabled={opt.disabled}
+            onClick={opt.disabled ? undefined : opt.onClick}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '10px 20px', borderRadius: 0,
+              background: 'transparent', border: 'none',
+              cursor: opt.disabled ? 'default' : 'pointer',
+              textAlign: 'left', width: '100%',
+              opacity: opt.disabled ? 0.45 : 1,
+            }}
+            onMouseEnter={e => { if (!opt.disabled) e.currentTarget.style.background = 'var(--background-medium)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          >
+            <div style={{
+              width: 36, height: 36, borderRadius: 8, flexShrink: 0,
+              background: 'var(--background-medium)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {opt.icon}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', ...LIGA }}>{opt.title}</div>
+              <div style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', marginTop: 1, ...LIGA }}>{opt.description}</div>
+            </div>
+            {opt.disabled ? (
+              <span style={{
+                fontFamily: SFT, fontSize: 11, fontWeight: 500, ...LIGA,
+                color: 'var(--text-disabled)',
+                background: 'var(--background-medium)',
+                border: '1px solid var(--border)',
+                padding: '2px 6px', borderRadius: 4, flexShrink: 0,
+              }}>
+                Soon
+              </span>
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 }
 
@@ -330,10 +442,41 @@ function parseDriveFolderLink(value) {
   };
 }
 
-export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
+function CheckboxUI({ checked = false, indeterminate = false, onChange }) {
+  return (
+    <div
+      onClick={e => { e.stopPropagation(); onChange?.(!checked); }}
+      style={{
+        width: 16, height: 16, borderRadius: 2, flexShrink: 0, boxSizing: 'border-box',
+        border: checked || indeterminate ? 'none' : '1.5px solid #767676',
+        background: checked || indeterminate ? 'var(--selected-background-strong)' : 'white',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        cursor: 'pointer',
+      }}
+    >
+      {checked && !indeterminate && (
+        <svg viewBox="0 0 8 6" width="8" height="6" fill="none" aria-hidden="true">
+          <path d="M1 3l2.5 2.5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {indeterminate && (
+        <svg viewBox="0 0 8 2" width="8" height="2" fill="none" aria-hidden="true">
+          <path d="M1 1h6" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        </svg>
+      )}
+    </div>
+  );
+}
+
+export function GoogleDriveConnectModal({ open, onClose, onFolderSync, multiSelect = false, onFoldersSync }) {
   const [step, setStep] = useState(1);
+  // single-select state
   const [selectedId, setSelectedId] = useState(null);
   const [search, setSearch] = useState('');
+  // multi-select state
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [inputFocused, setInputFocused] = useState(false);
+  const searchRef = useRef(null);
 
   const linkedFolder = parseDriveFolderLink(search);
 
@@ -341,14 +484,15 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
     if (open) {
       setStep(gdriveAuthed ? 2 : 1);
       setSelectedId(null);
+      setSelectedIds(new Set());
       setSearch('');
     }
   }, [open]);
 
-  // Auto-select when a valid link is pasted
+  // Auto-select when a valid link is pasted (single-select only)
   useEffect(() => {
-    if (linkedFolder) setSelectedId(linkedFolder.id);
-  }, [linkedFolder?.id]);
+    if (linkedFolder && !multiSelect) setSelectedId(linkedFolder.id);
+  }, [linkedFolder?.id, multiSelect]);
 
   function handleSyncFolder() {
     const folder = linkedFolder ?? GDRIVE_FOLDERS.find(f => f.id === selectedId);
@@ -358,6 +502,50 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
     }
   }
 
+  function toggleFolder(id) {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function handleSyncFolders() {
+    const folders = GDRIVE_FOLDERS.filter(f => selectedIds.has(f.id));
+    if (folders.length === 0) return;
+    if (onFoldersSync) {
+      onFoldersSync(folders);
+    } else {
+      folders.forEach(f => onFolderSync?.(f));
+    }
+    onClose();
+  }
+
+  const filteredFolders = GDRIVE_FOLDERS.filter(f =>
+    f.name.toLowerCase().includes(search.toLowerCase())
+  );
+  const selectedFolders = GDRIVE_FOLDERS.filter(f => selectedIds.has(f.id));
+  const allFiltered = filteredFolders.length > 0 && filteredFolders.every(f => selectedIds.has(f.id));
+  const someFiltered = filteredFolders.some(f => selectedIds.has(f.id));
+
+  function toggleAll() {
+    if (allFiltered) {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        filteredFolders.forEach(f => next.delete(f.id));
+        return next;
+      });
+    } else {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        filteredFolders.forEach(f => next.add(f.id));
+        return next;
+      });
+    }
+  }
+
+  // ── Step 1: OAuth sign-in ────────────────────────────────────────────────────
   if (step === 1) {
     return (
       <Modal
@@ -368,12 +556,8 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
         footer={<ModalButton variant="secondary" onClick={onClose}>Cancel</ModalButton>}
       >
         <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 16,
-          padding: '8px 0 4px',
-          textAlign: 'center',
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          gap: 16, padding: '8px 0 4px', textAlign: 'center',
         }}>
           <GoogleDriveIcon size={48} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -387,21 +571,11 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
           <button
             onClick={() => { gdriveAuthed = true; setStep(2); }}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              width: '100%',
-              padding: '10px 16px',
-              borderRadius: 8,
-              border: '1px solid var(--border)',
-              background: 'white',
-              fontFamily: SFT,
-              fontSize: 14,
-              fontWeight: 500,
-              color: '#1E1F21',
-              cursor: 'pointer',
-              ...LIGA,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              width: '100%', padding: '10px 16px', borderRadius: 8,
+              border: '1px solid var(--border)', background: 'white',
+              fontFamily: SFT, fontSize: 14, fontWeight: 500, color: '#1E1F21',
+              cursor: 'pointer', ...LIGA,
             }}
           >
             <GoogleGLogo />
@@ -412,131 +586,257 @@ export function GoogleDriveConnectModal({ open, onClose, onFolderSync }) {
     );
   }
 
+  // ── Step 2: Single-select (original behavior) ────────────────────────────────
+  if (!multiSelect) {
+    return (
+      <Modal
+        open={open}
+        onClose={onClose}
+        title="Select a folder to sync"
+        size="md"
+        footer={
+          <>
+            <ModalButton variant="secondary" onClick={onClose}>Cancel</ModalButton>
+            <ModalButton variant="primary" disabled={!selectedId} onClick={handleSyncFolder}>
+              Sync folder
+            </ModalButton>
+          </>
+        }
+      >
+        {/* Search input */}
+        <div style={{ position: 'relative', marginBottom: 8 }}>
+          <svg
+            viewBox="0 0 16 16" width="14" height="14" fill="none"
+            stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          >
+            <circle cx="6.5" cy="6.5" r="4.5" /><path d="M11 11l2.5 2.5" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search or paste a folder link"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            autoFocus
+            style={{
+              width: '100%', height: 32, padding: '0 10px 0 30px',
+              border: '1px solid var(--border)', borderRadius: 6,
+              background: 'var(--background-weak)',
+              fontFamily: SFT, fontSize: 13, color: 'var(--text)', ...LIGA,
+              boxSizing: 'border-box', outline: 'none',
+            }}
+          />
+        </div>
+        <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 16, marginBottom: 4, ...LIGA }}>
+          {linkedFolder ? 'Folder from link' : 'All available folders'}
+        </div>
+        <div style={{ height: 280, overflowY: 'auto', margin: '0 -20px' }}>
+          {linkedFolder ? (
+            <button
+              onClick={() => setSelectedId(linkedFolder.id)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                width: '100%', height: 48, padding: '0 20px',
+                background: 'var(--selected-background)',
+                border: 'none', borderBottom: '1px solid var(--border)',
+                cursor: 'pointer', textAlign: 'left',
+              }}
+            >
+              <div style={{
+                width: 14, height: 14, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box',
+                border: '4px solid var(--selected-background-strong)', background: 'white',
+              }} />
+              <GoogleDriveIcon size={16} />
+              <span style={{ flex: 1, fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...LIGA }}>
+                {linkedFolder.url}
+              </span>
+            </button>
+          ) : GDRIVE_FOLDERS.filter(f => f.name.toLowerCase().includes(search.toLowerCase())).map(folder => {
+            const selected = folder.id === selectedId;
+            return (
+              <button
+                key={folder.id}
+                onClick={() => setSelectedId(folder.id)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 10,
+                  width: '100%', height: 48, padding: '0 20px',
+                  background: selected ? 'var(--selected-background)' : 'transparent',
+                  border: 'none', borderBottom: '1px solid var(--border)',
+                  cursor: 'pointer', textAlign: 'left',
+                }}
+              >
+                <div style={{
+                  width: 14, height: 14, borderRadius: '50%',
+                  border: selected ? '4px solid var(--selected-background-strong)' : '1.5px solid var(--border-strong)',
+                  flexShrink: 0, background: selected ? 'white' : 'transparent', boxSizing: 'border-box',
+                }} />
+                <GoogleDriveIcon size={16} />
+                <span style={{ flex: 1, fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', ...LIGA }}>
+                  {folder.name}
+                </span>
+                <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-disabled)', flexShrink: 0, ...LIGA }}>
+                  {folder.itemCount} items
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedId && (
+          <div style={{
+            display: 'flex', gap: 8, alignItems: 'flex-start',
+            marginTop: 12, padding: '10px 12px',
+            background: 'var(--warning-background)',
+            border: '1px solid var(--warning-background-strong)',
+            borderRadius: 6,
+          }}>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+              <path d="M8 1.5L1 13.5h14L8 1.5z" fill="var(--warning-background-strong)" stroke="var(--warning-background-strong)" strokeWidth="0.5" strokeLinejoin="round"/>
+              <path d="M8 6v3.5M8 11v.5" stroke="var(--warning-text)" strokeWidth="1.4" strokeLinecap="round"/>
+            </svg>
+            <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--warning-text)', lineHeight: '18px', ...LIGA }}>
+              AI will leverage everything you add to the knowledge base to answer requests coming from different channels, including Slack, email and submitter portal.
+            </span>
+          </div>
+        )}
+      </Modal>
+    );
+  }
+
+  // ── Step 2: Multi-select ─────────────────────────────────────────────────────
+  const syncLabel = selectedIds.size === 0
+    ? 'Sync folders'
+    : `Sync ${selectedIds.size} folder${selectedIds.size === 1 ? '' : 's'}`;
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Select a folder to sync"
-      size="md"
+      title={
+        <span style={{
+          display: 'inline-flex', alignItems: 'center', gap: 8,
+          fontFamily: '"SF Pro Display", -apple-system, sans-serif',
+          fontSize: 20, fontWeight: 500, letterSpacing: '0.38px', lineHeight: '28px',
+        }}>
+          <GoogleDriveIcon size={16} />
+          Sync from Google Drive
+        </span>
+      }
+      size="lg"
       footer={
-        <>
+        <div style={{ display: 'flex', alignItems: 'center', width: '100%', gap: 8 }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flex: 1, cursor: 'pointer', userSelect: 'none' }}>
+            <CheckboxUI
+              checked={allFiltered}
+              indeterminate={someFiltered && !allFiltered}
+              onChange={toggleAll}
+            />
+            <span style={{ fontFamily: SFT, fontSize: 14, color: 'var(--text)', ...LIGA }}>Select all</span>
+          </label>
           <ModalButton variant="secondary" onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="primary" disabled={!selectedId} onClick={handleSyncFolder}>
-            Sync folder
+          <ModalButton variant="primary" disabled={selectedIds.size === 0} onClick={handleSyncFolders}>
+            {syncLabel}
           </ModalButton>
-        </>
+        </div>
       }
     >
-      {/* Search input */}
-      <div style={{ position: 'relative', marginBottom: 8 }}>
-        <svg
-          viewBox="0 0 16 16" width="14" height="14" fill="none"
-          stroke="var(--text-weak)" strokeWidth="1.5" strokeLinecap="round"
-          aria-hidden="true"
-          style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
-        >
-          <circle cx="6.5" cy="6.5" r="4.5" /><path d="M11 11l2.5 2.5" />
-        </svg>
-        <input
-          type="text"
-          placeholder="Search or paste a folder link"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          autoFocus
+      {/* Tokenizer — label + token input */}
+      <div style={{ marginBottom: 0 }}>
+        <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, marginBottom: 4, ...LIGA }}>
+          Choose folders
+        </div>
+        <div
+          onClick={() => searchRef.current?.focus()}
           style={{
-            width: '100%', height: 32, padding: '0 10px 0 30px',
-            border: '1px solid var(--border)', borderRadius: 6,
-            background: 'var(--background-weak)',
-            fontFamily: SFT, fontSize: 13, color: 'var(--text)', ...LIGA,
-            boxSizing: 'border-box', outline: 'none',
+            border: `1px solid ${inputFocused ? 'var(--selected-background-strong)' : 'var(--border-strong)'}`,
+            borderRadius: 6, padding: 7, minHeight: 36,
+            display: 'flex', flexWrap: 'wrap', gap: 4, alignContent: 'flex-start',
+            background: 'white', cursor: 'text', boxSizing: 'border-box',
+            outline: inputFocused ? '2px solid rgba(70,128,255,0.25)' : 'none',
+            outlineOffset: 1,
           }}
-        />
-      </div>
-      <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 16, marginBottom: 4, ...LIGA }}>
-        {linkedFolder ? 'Folder from link' : 'All available folders'}
-      </div>
-      <div style={{ height: 280, overflowY: 'auto', margin: '0 -20px' }}>
-        {linkedFolder ? (
-          <button
-            onClick={() => setSelectedId(linkedFolder.id)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              width: '100%', height: 48, padding: '0 20px',
-              background: 'var(--selected-background)',
-              border: 'none', borderBottom: '1px solid var(--border)',
-              cursor: 'pointer', textAlign: 'left',
-            }}
-          >
-            <div style={{
-              width: 14, height: 14, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box',
-              border: '4px solid var(--selected-background-strong)', background: 'white',
-            }} />
-            <GoogleDriveIcon size={16} />
-            <span style={{ flex: 1, fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...LIGA }}>
-              {linkedFolder.url}
+        >
+          {selectedFolders.map(f => (
+            <span
+              key={f.id}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                background: 'var(--background-medium)', borderRadius: 4,
+                padding: '0 4px', height: 24, maxWidth: 200,
+                fontFamily: SFT, fontSize: 14, color: 'var(--text)', ...LIGA,
+                overflow: 'hidden',
+              }}
+            >
+              <GoogleDriveIcon size={12} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
+                {f.name}
+              </span>
+              <button
+                type="button"
+                onMouseDown={e => { e.preventDefault(); toggleFolder(f.id); }}
+                style={{
+                  border: 'none', background: 'none', cursor: 'pointer', padding: 0,
+                  display: 'flex', alignItems: 'center', color: 'var(--text-weak)', flexShrink: 0,
+                }}
+              >
+                <svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="M2 2l6 6M8 2l-6 6"/>
+                </svg>
+              </button>
             </span>
-          </button>
-        ) : GDRIVE_FOLDERS.filter(f => f.name.toLowerCase().includes(search.toLowerCase())).map(folder => {
-          const selected = folder.id === selectedId;
+          ))}
+          <input
+            ref={searchRef}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setInputFocused(false)}
+            placeholder={selectedIds.size === 0 ? 'Choose folders' : ''}
+            style={{
+              border: 'none', outline: 'none', background: 'transparent',
+              flex: 1, minWidth: 80, fontFamily: SFT, fontSize: 13, color: 'var(--text)',
+              height: 22, alignSelf: 'center', ...LIGA,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Folder list */}
+      <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-weak)', fontFamily: SFT, padding: '12px 0 4px', ...LIGA }}>
+        Available folders
+      </div>
+      <div style={{ maxHeight: 264, overflowY: 'auto', margin: '0 -20px' }}>
+        {filteredFolders.map(folder => {
+          const checked = selectedIds.has(folder.id);
           return (
             <button
               key={folder.id}
-              onClick={() => setSelectedId(folder.id)}
+              type="button"
+              onClick={() => toggleFolder(folder.id)}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                width: '100%',
-                height: 48,
-                padding: '0 20px',
-                background: selected ? 'var(--selected-background)' : 'transparent',
-                border: 'none',
-                borderBottom: '1px solid var(--border)',
-                cursor: 'pointer',
-                textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 8,
+                width: '100%', minHeight: 44, padding: '8px 20px',
+                background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)',
+                cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box',
               }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
             >
-              {/* Radio circle */}
-              <div style={{
-                width: 14,
-                height: 14,
-                borderRadius: '50%',
-                border: selected ? '4px solid var(--selected-background-strong)' : '1.5px solid var(--border-strong)',
-                flexShrink: 0,
-                background: selected ? 'white' : 'transparent',
-                boxSizing: 'border-box',
-              }} />
               <GoogleDriveIcon size={16} />
-              <span style={{ flex: 1, fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', ...LIGA }}>
+              <span style={{ flex: 1, fontFamily: SFT, fontSize: 14, color: 'var(--text)', ...LIGA }}>
                 {folder.name}
               </span>
-              <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-disabled)', flexShrink: 0, ...LIGA }}>
-                {folder.itemCount} items
-              </span>
+              <CheckboxUI checked={checked} />
             </button>
           );
         })}
+        {filteredFolders.length === 0 && (
+          <div style={{ padding: '12px 20px', fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)', ...LIGA }}>
+            No folders match your search.
+          </div>
+        )}
       </div>
-
-      {/* Warning banner — shown when a folder is selected */}
-      {selectedId && (
-        <div style={{
-          display: 'flex', gap: 8, alignItems: 'flex-start',
-          marginTop: 12, padding: '10px 12px',
-          background: 'var(--warning-background)',
-          border: '1px solid var(--warning-background-strong)',
-          borderRadius: 6,
-        }}>
-          {/* Warning icon */}
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
-            <path d="M8 1.5L1 13.5h14L8 1.5z" fill="var(--warning-background-strong)" stroke="var(--warning-background-strong)" strokeWidth="0.5" strokeLinejoin="round"/>
-            <path d="M8 6v3.5M8 11v.5" stroke="var(--warning-text)" strokeWidth="1.4" strokeLinecap="round"/>
-          </svg>
-          <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--warning-text)', lineHeight: '18px', ...LIGA }}>
-            AI will leverage everything you add to the knowledge base to answer requests coming from different channels, including Slack, email and submitter portal.
-          </span>
-        </div>
-      )}
     </Modal>
   );
 }
