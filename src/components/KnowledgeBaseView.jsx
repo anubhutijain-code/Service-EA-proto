@@ -8,7 +8,7 @@ import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, LIGA } from '../constants/typography';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
-import { KBEmptyState, KBEAEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal } from './GoogleDriveSyncFlow';
+import { KBEmptyState, KBEAEmptyState, CreateKnowledgeBaseModal, GoogleDriveConnectModal, AddKnowledgeBaseModal } from './GoogleDriveSyncFlow';
 import ArticleRow from './ArticleRow';
 import SourceChip from './ui/SourceChip';
 import SecondaryButton from './ui/SecondaryButton';
@@ -1085,6 +1085,7 @@ function KBLandingPage({ isAgent }) {
   const { bulkCreation } = useFeatureFlags();
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [addKBModalOpen, setAddKBModalOpen] = useState(false);
   const [kbSearch, setKbSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [syncedFolders, setSyncedFolders] = useState(() => {
@@ -1194,10 +1195,8 @@ function KBLandingPage({ isAgent }) {
 
   function handleAddKB() {
     if (version === 'ea') {
-      if (bulkCreation) setCreateModalOpen(true);
-      else {
-        handleCreateFromScratch();
-      }
+      if (bulkCreation) setAddKBModalOpen(true);
+      else handleCreateFromScratch();
     } else {
       setDriveModalOpen(true);
     }
@@ -1275,6 +1274,12 @@ function KBLandingPage({ isAgent }) {
         }
         <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} multiSelect={bulkCreation} onFoldersSync={handleFoldersSync} />
         <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
+        <AddKnowledgeBaseModal
+          open={addKBModalOpen}
+          onClose={() => setAddKBModalOpen(false)}
+          onGoogleDriveClick={() => setDriveModalOpen(true)}
+          onCreateFromScratch={handleCreateFromScratch}
+        />
       </div>
     );
   }
@@ -1352,6 +1357,12 @@ function KBLandingPage({ isAgent }) {
 
       <GoogleDriveConnectModal open={driveModalOpen} onClose={() => setDriveModalOpen(false)} onFolderSync={handleFolderSync} multiSelect={bulkCreation} onFoldersSync={handleFoldersSync} />
       <CreateKnowledgeBaseModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
+      <AddKnowledgeBaseModal
+        open={addKBModalOpen}
+        onClose={() => setAddKBModalOpen(false)}
+        onGoogleDriveClick={() => setDriveModalOpen(true)}
+        onCreateFromScratch={handleCreateFromScratch}
+      />
     </div>
   );
 }

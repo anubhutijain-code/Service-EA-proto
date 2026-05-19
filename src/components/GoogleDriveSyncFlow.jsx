@@ -249,6 +249,124 @@ export function CreateKnowledgeBaseModal({ open, onClose }) {
   );
 }
 
+// ─── AddKnowledgeBaseModal ────────────────────────────────────────────────────
+
+function CSVFileIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--icon)' }}>
+      <rect x="2" y="1" width="12" height="14" rx="1.5" />
+      <path d="M5 5h6M5 8h6M5 11h3" />
+    </svg>
+  );
+}
+
+function FolderPlusIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--icon)' }}>
+      <path d="M1 4a1 1 0 011-1h4l2 2h6a1 1 0 011 1v7a1 1 0 01-1 1H2a1 1 0 01-1-1V4z" />
+      <path d="M8 7v4M6 9h4" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, color: 'var(--text-weak)' }}>
+      <path d="M6 4l4 4-4 4" />
+    </svg>
+  );
+}
+
+export function AddKnowledgeBaseModal({ open, onClose, onGoogleDriveClick, onCreateFromScratch }) {
+  function handleGDrive() { onClose(); onGoogleDriveClick(); }
+  function handleCreate() { onClose(); onCreateFromScratch(); }
+
+  const options = [
+    {
+      key: 'gdrive',
+      icon: <GoogleDriveIcon size={18} />,
+      title: 'Google Drive',
+      description: 'Sync folders from Google Drive',
+      onClick: handleGDrive,
+      disabled: false,
+    },
+    {
+      key: 'sharepoint',
+      icon: <SharePointIcon size={18} />,
+      title: 'SharePoint',
+      description: 'Sync from SharePoint',
+      onClick: null,
+      disabled: true,
+    },
+    {
+      key: 'csv',
+      icon: <CSVFileIcon />,
+      title: 'Import CSV',
+      description: 'Upload articles from a CSV file',
+      onClick: null,
+      disabled: true,
+    },
+    {
+      key: 'empty',
+      icon: <FolderPlusIcon />,
+      title: 'Create an empty folder',
+      description: 'Start fresh and write articles manually',
+      onClick: handleCreate,
+      disabled: false,
+    },
+  ];
+
+  return (
+    <Modal open={open} onClose={onClose} title="Add a knowledge base" size="sm">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, margin: '-20px', padding: '8px 0' }}>
+        {options.map(opt => (
+          <button
+            key={opt.key}
+            type="button"
+            disabled={opt.disabled}
+            onClick={opt.disabled ? undefined : opt.onClick}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '10px 20px', borderRadius: 0,
+              background: 'transparent', border: 'none',
+              cursor: opt.disabled ? 'default' : 'pointer',
+              textAlign: 'left', width: '100%',
+              opacity: opt.disabled ? 0.45 : 1,
+            }}
+            onMouseEnter={e => { if (!opt.disabled) e.currentTarget.style.background = 'var(--background-medium)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          >
+            <div style={{
+              width: 36, height: 36, borderRadius: 8, flexShrink: 0,
+              background: 'var(--background-medium)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {opt.icon}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', ...LIGA }}>{opt.title}</div>
+              <div style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)', marginTop: 1, ...LIGA }}>{opt.description}</div>
+            </div>
+            {opt.disabled ? (
+              <span style={{
+                fontFamily: SFT, fontSize: 11, fontWeight: 500, ...LIGA,
+                color: 'var(--text-disabled)',
+                background: 'var(--background-medium)',
+                border: '1px solid var(--border)',
+                padding: '2px 6px', borderRadius: 4, flexShrink: 0,
+              }}>
+                Soon
+              </span>
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </button>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
 // ─── KBEmptyState ──────────────────────────────────────────────────────────────
 
 export function KBEmptyState({ onGoogleDriveClick }) {
