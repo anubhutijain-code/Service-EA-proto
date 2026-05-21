@@ -10,6 +10,8 @@ import ApprovalTaskView from './ApprovalTaskView';
 import CreateHRTicketModal from './CreateHRTicketModal';
 import RouteToHRModal from './RouteToHRModal';
 import CloseAndMoveModal from './CloseAndMoveModal';
+import ConvertToProjectPanel from './ConvertToProjectPanel';
+import { session } from '../data/sessionState';
 // ─── Payroll ticket chat content (TICKET-68) ──────────────────────────────────
 
 const PAYROLL_TRANSCRIPT = [
@@ -43,6 +45,8 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
   const [pendingHRCreate, setPendingHRCreate] = useState(false);
   const [showCloseModal, setShowCloseModal] = useState(false);
   const [closedAndMoved, setClosedAndMoved] = useState(false);
+  const [convertOpen, setConvertOpen] = useState(false);
+  const [projectLaunched, setProjectLaunched] = useState(() => session.launchedProjects.has(ticket.id));
 
   // Pills bar state
   const [localStatus,   setLocalStatus]   = useState(ticket.status);
@@ -199,6 +203,7 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
         onRouteToHR={() => setShowRouteModal(true)}
         onCreateTicketHR={() => setHrCreateOpen(true)}
         onCloseAndMove={() => setShowCloseModal(true)}
+        onConvertToProject={() => setConvertOpen(true)}
         readOnly={routedToHR}
       />
 
@@ -222,6 +227,25 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
             </>
           )}
           <span style={{ marginLeft: 'auto', fontSize: 12, color: '#B45309', fontWeight: 500 }}>View only</span>
+        </div>
+      )}
+
+      {/* Banner: project launched from this ticket */}
+      {projectLaunched && (
+        <div className="shrink-0 flex items-center gap-2" style={{ height: 40, padding: '0 24px', background: 'var(--success-background)', borderBottom: '1px solid var(--success-background-strong)', fontSize: 13 }}>
+          <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="var(--success-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 7l4 4 6-6"/>
+          </svg>
+          <span style={{ color: 'var(--success-text)', fontWeight: 500 }}>Project created</span>
+          <span style={{ color: 'var(--success-text)' }}>—</span>
+          <button
+            type="button"
+            onClick={() => navigate('/projects/vendor-onboarding')}
+            style={{ background: 'none', border: 'none', padding: 0, color: 'var(--success-text)', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline', fontSize: 13 }}
+          >
+            Acme Corp — Vendor Onboarding
+          </button>
+          <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--success-text)' }}>Ticket closed</span>
         </div>
       )}
 
@@ -370,6 +394,20 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
           dispatch({ type: 'UPDATE_TICKET', id: ticket.id, patch: { status: 'Closed', resolvedAt: Date.now() } });
         }}
       />
+
+      {convertOpen && (
+        <ConvertToProjectPanel
+          ticket={ticket}
+          onClose={() => setConvertOpen(false)}
+          onLaunched={() => {
+            session.launchedProjects.add(ticket.id);
+            setConvertOpen(false);
+            setProjectLaunched(true);
+            setLocalStatus('Closed');
+            dispatch({ type: 'UPDATE_TICKET', id: ticket.id, patch: { status: 'Closed', resolvedAt: Date.now() } });
+          }}
+        />
+      )}
     </div>
   );
 }
