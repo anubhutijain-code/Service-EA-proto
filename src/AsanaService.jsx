@@ -16,6 +16,7 @@ import DashboardView from './components/DashboardView';
 import SettingsView, { SettingsLandingPage } from './components/SettingsView';
 import OptimizeView from './components/OptimizeView';
 import OptimizeV2View from './components/OptimizeV2View';
+import SuggestionsEAView from './components/SuggestionsEAView';
 import UnifiedHomeView from './components/UnifiedHomeView';
 import Admin2HomeView from './components/Admin2HomeView';
 import RequestsView from './components/RequestsView';
@@ -456,7 +457,9 @@ export default function AsanaService() {
             (version === 'ea' || version === 'ga') ? <ComingSoon /> : <OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/optimize-v2" element={
-            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+            version === 'ea' ? <SuggestionsEAView /> :
+            version === 'ga' ? <ComingSoon /> :
+            <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
           <Route path="/settings" element={<SettingsIndexWrapper />} />
