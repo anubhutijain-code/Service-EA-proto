@@ -9,11 +9,13 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  justify-content: center;
   overflow: hidden;
 }
 
 .SuggestionsLeft {
   flex: 1;
+  max-width: 600px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
