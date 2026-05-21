@@ -442,7 +442,6 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
       <NavItem label="Suggestions"    Icon={LightBulbIcon}  active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
-      {version === 'vision' && <NavItem label="Recommendations" Icon={RecommendationsIcon} badge={7} active={activeItem === 'Recommendations'} onClick={() => onSelect('Recommendations')} />}
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
