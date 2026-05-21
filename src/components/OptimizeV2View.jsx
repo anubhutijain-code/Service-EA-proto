@@ -1,9 +1,8 @@
-// ─── OptimizeV2View — Automations-style card grid + side panel overlay ────────
+// ─── OptimizeV2View — card grid + EA-style split pane ────────────────────────
 
 import { useState } from 'react';
 import { OPTIMIZE_GAPS } from '../data/optimize';
 import { TABS, ImpactPill, CxScorePill, StatusBadge, GapDetailPanel, CATEGORY_CONFIG, TOP_ACTIONS, getPriorityScore, formatEffortHours } from './OptimizeView';
-import RightPanelOverlay from './RightPanelOverlay';
 import Pill from './Pill';
 
 const SFT = '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -117,6 +116,7 @@ function GapCardV2({ item, status, selected, onSelect, showCategory = false }) {
 export default function OptimizeV2View({ onNavigateToTicket }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedItem, setSelectedItem] = useState(null);
+  const [paneClosing, setPaneClosing] = useState(false);
   const [statuses, setStatuses] = useState({});
 
   const allItems = Object.entries(OPTIMIZE_GAPS).flatMap(([tabId, items]) =>
@@ -132,122 +132,146 @@ export default function OptimizeV2View({ onNavigateToTicket }) {
     setStatuses(prev => ({ ...prev, [selectedItem.id]: status === 'open' ? undefined : status }));
   }
 
-  const totalCount = activeFilter === 'all'
-    ? allItems.length
-    : (OPTIMIZE_GAPS[activeFilter] ?? []).length;
+  function handleSelectItem(item) {
+    setSelectedItem(item);
+    setPaneClosing(false);
+  }
+
+  function handleClosePane() {
+    setPaneClosing(true);
+    setTimeout(() => {
+      setSelectedItem(null);
+      setPaneClosing(false);
+    }, 260);
+  }
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '32px 32px 48px', background: 'var(--background-weak)', position: 'relative' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
 
       {/* Page header */}
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: '0 0 4px' }}>
+      <div style={{ flexShrink: 0, padding: '16px 24px', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <p style={{ margin: 0, fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', color: 'var(--text)' }}>
           Optimize
-        </h1>
+        </p>
         <p style={{ fontSize: 13, color: 'var(--text-weak)', margin: 0, fontFamily: SFT }}>
           Patterns detected across tickets in the last 30 days — gaps in knowledge, capability, intake quality, and AI response effectiveness.
         </p>
       </div>
 
-      {/* Filter pills */}
-      <div style={{ display: 'flex', gap: 6, marginBottom: 28, flexWrap: 'wrap' }}>
-        {FILTERS.map(f => {
-          const count = f.id === 'all' ? allItems.length : (OPTIMIZE_GAPS[f.id] ?? []).length;
-          const active = activeFilter === f.id;
-          return (
-            <Pill
-              key={f.id}
-              as="button"
-              label={`${f.label} ${count}`}
-              bg={active ? 'var(--text)' : 'var(--background-medium)'}
-              color={active ? 'var(--background-weak)' : 'var(--text-weak)'}
-              onClick={() => { setActiveFilter(f.id); setSelectedItem(null); }}
-            />
-          );
-        })}
-      </div>
+      {/* Content row */}
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
 
-      {/* Sectioned card grid */}
-      {(() => {
-        const visibleSections = SECTIONS
-          .map(s => ({
-            ...s,
-            items: (activeFilter === 'all' ? (OPTIMIZE_GAPS[s.id] ?? []) : (s.id === activeFilter ? (OPTIMIZE_GAPS[s.id] ?? []) : []))
-              .map(item => ({ ...item, _tabId: s.id })),
-          }))
-          .filter(s => s.items.length > 0);
+        {/* Left scrollable panel */}
+        <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: '24px 32px 48px' }}>
 
-        const prioritySection = activeFilter === 'all' ? (
-          <div key="__priority" style={{ marginBottom: 40 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', fontFamily: SFT }}>Priority</span>
-              <span style={{ fontSize: 13, color: 'var(--text-disabled)', fontFamily: SFT }}>ranked by return on time</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
-              {priorityItems.map(item => (
-                <GapCardV2
-                  key={item.id}
-                  item={item}
-                  status={statuses[item.id]}
-                  selected={selectedItem?.id === item.id}
-                  onSelect={i => setSelectedItem(i)}
-                  showCategory
+          {/* Filter pills */}
+          <div style={{ display: 'flex', gap: 6, marginBottom: 28, flexWrap: 'wrap' }}>
+            {FILTERS.map(f => {
+              const count = f.id === 'all' ? allItems.length : (OPTIMIZE_GAPS[f.id] ?? []).length;
+              const active = activeFilter === f.id;
+              return (
+                <Pill
+                  key={f.id}
+                  as="button"
+                  label={`${f.label} ${count}`}
+                  bg={active ? 'var(--text)' : 'var(--background-medium)'}
+                  color={active ? 'var(--background-weak)' : 'var(--text-weak)'}
+                  onClick={() => { setActiveFilter(f.id); setSelectedItem(null); }}
                 />
-              ))}
-            </div>
+              );
+            })}
           </div>
-        ) : null;
 
-        if (visibleSections.length === 0) {
-          return (
-            <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-disabled)', fontSize: 14, fontFamily: SFT }}>
-              No gaps in this category.
-            </div>
-          );
-        }
+          {/* Sectioned card grid */}
+          {(() => {
+            const visibleSections = SECTIONS
+              .map(s => ({
+                ...s,
+                items: (activeFilter === 'all' ? (OPTIMIZE_GAPS[s.id] ?? []) : (s.id === activeFilter ? (OPTIMIZE_GAPS[s.id] ?? []) : []))
+                  .map(item => ({ ...item, _tabId: s.id })),
+              }))
+              .filter(s => s.items.length > 0);
 
-        return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-            {prioritySection}
-            {visibleSections.map(section => (
-              <div key={section.id}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                  <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', fontFamily: SFT }}>{section.label}</span>
-                  <span style={{ fontSize: 13, color: 'var(--text-disabled)', fontFamily: SFT }}>{section.items.length}</span>
+            const prioritySection = activeFilter === 'all' ? (
+              <div key="__priority" style={{ marginBottom: 40 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', fontFamily: SFT }}>Priority</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-disabled)', fontFamily: SFT }}>ranked by return on time</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
-                  {section.items.map(item => (
+                  {priorityItems.map(item => (
                     <GapCardV2
                       key={item.id}
                       item={item}
                       status={statuses[item.id]}
                       selected={selectedItem?.id === item.id}
-                      onSelect={item => setSelectedItem(item)}
+                      onSelect={handleSelectItem}
+                      showCategory
                     />
                   ))}
                 </div>
               </div>
-            ))}
+            ) : null;
+
+            if (visibleSections.length === 0) {
+              return (
+                <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-disabled)', fontSize: 14, fontFamily: SFT }}>
+                  No gaps in this category.
+                </div>
+              );
+            }
+
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+                {prioritySection}
+                {visibleSections.map(section => (
+                  <div key={section.id}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                      <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', fontFamily: SFT }}>{section.label}</span>
+                      <span style={{ fontSize: 13, color: 'var(--text-disabled)', fontFamily: SFT }}>{section.items.length}</span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+                      {section.items.map(item => (
+                        <GapCardV2
+                          key={item.id}
+                          item={item}
+                          status={statuses[item.id]}
+                          selected={selectedItem?.id === item.id}
+                          onSelect={handleSelectItem}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Right detail pane — EA-style slide-in */}
+        {(selectedItem || paneClosing) && (
+          <div style={{
+            width: 648,
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            borderLeft: '1px solid var(--border)',
+            overflow: 'hidden',
+            transform: paneClosing ? 'translateX(100%)' : 'translateX(0)',
+            transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}>
+            <GapDetailPanel
+              item={selectedItem}
+              tabConfig={activeTabConfig}
+              status={selectedItem ? statuses[selectedItem.id] : null}
+              onStatusChange={handleStatusChange}
+              onClose={handleClosePane}
+              onTicketClick={onNavigateToTicket}
+            />
           </div>
-        );
-      })()}
+        )}
 
-      {/* Side panel overlay (same as original) */}
-      <RightPanelOverlay
-        open={!!selectedItem}
-        onClose={() => setSelectedItem(null)}
-        width="min(660px, 72%)"
-      >
-        <GapDetailPanel
-          item={selectedItem}
-          tabConfig={activeTabConfig}
-          status={selectedItem ? statuses[selectedItem.id] : null}
-          onStatusChange={handleStatusChange}
-          onClose={() => setSelectedItem(null)}
-          onTicketClick={onNavigateToTicket}
-        />
-      </RightPanelOverlay>
-
+      </div>
     </div>
   );
 }

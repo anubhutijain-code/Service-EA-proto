@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import { StatusChip, Button } from '../ui';
 import Pill from './Pill';
+import styles from './_suggestions_ea_view.module.scss';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
@@ -62,6 +64,17 @@ function ThumbsDownIcon() {
       strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M11 8.5V13.5a1 1 0 0 1-1 1h-.3L7 10V3h5.5A1.5 1.5 0 0 1 14 4.5V7A1.5 1.5 0 0 1 12.5 8.5H11Z" />
       <path d="M7 10H4A1.5 1.5 0 0 1 2.5 8.5l1-5.5H7" />
+    </svg>
+  );
+}
+
+function ArchiveIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="1.5" y="2" width="13" height="3" rx="1" />
+      <path d="M2.5 5v7.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V5" />
+      <path d="M6.5 8.5h3" />
     </svg>
   );
 }
@@ -135,8 +148,8 @@ Your new device is now registered. Your previous device will be automatically de
 If you're unable to complete enrollment, submit a ticket via the IT portal or reach out in #it-help on Slack.`,
     targetProjectId: 'it-kb',
     tickets: [
-      { id: 'TICKET-44', title: 'TICKET-44: Software blocked', queue: 'IT Ops - T1', status: 'Resolved' },
-      { id: 'TICKET-29', title: 'TICKET-29: Admin install request', queue: 'IT Ops - T1', status: 'Resolved' },
+      { id: 'TICKET-44', title: 'TICKET-44: Software blocked', queue: 'IT Ops - T1', status: 'Resolved', quote: 'To re-enroll MFA on your new device, go to acme.okta.com → account settings → Security → Extra Verification, then click Re-enroll next to your authenticator app and scan the QR code. Your old device will be de-authorized within 24 hours.' },
+      { id: 'TICKET-29', title: 'TICKET-29: Admin install request', queue: 'IT Ops - T1', status: 'Resolved', quote: 'After a wipe or reimaging, you\'ll need to manually re-enroll your MFA factor. Sign into acme.okta.com with your password, go to Security → Extra Verification, and set up your authenticator app again from scratch.' },
     ],
   },
   {
@@ -149,6 +162,18 @@ If you're unable to complete enrollment, submit a ticket via the IT portal or re
     moreCount: 0,
     confidence: 91,
     description: 'The current article uses the deprecated -g flag for global npm installs. On Node 18+ with strict package managers in monorepo setups, this silently fails. Three recent tickets referenced the same outdated step.',
+    originalContent: `## Installing Global npm Packages
+
+To install a package globally so it's available system-wide, use the \`-g\` flag:
+
+  npm install -g <package-name>
+
+**Example:**
+
+  npm install -g typescript
+  npm install -g eslint
+
+Note: you may need to prefix the command with \`sudo\` on some systems.`,
     suggestedContent: `## Installing Global npm Packages
 
 As of npm v9+, use the explicit \`--location=global\` flag instead of the shorthand \`-g\` to install packages globally. The shorthand can behave unexpectedly in monorepo and workspace environments.
@@ -171,8 +196,8 @@ The \`-g\` flag was deprecated in npm v9 and may resolve to a local workspace ro
 If you use nvm or fnm to manage Node.js versions, global packages are scoped to the active Node version. You will need to reinstall global packages after switching versions.`,
     linkedArticle: { projectId: 'eng-kb', articleId: 'eng-001' },
     tickets: [
-      { id: 'TICKET-028', title: 'TICKET-028: npm install failing', queue: 'IT Ops - T1', status: 'Resolved' },
-      { id: 'TICKET-031', title: 'TICKET-031: Node.js setup error', queue: 'IT Ops - T1', status: 'Resolved' },
+      { id: 'TICKET-028', title: 'TICKET-028: npm install failing', queue: 'IT Ops - T1', status: 'Resolved', quote: 'The `-g` flag was deprecated in npm v9 and behaves inconsistently in monorepo setups. Use `npm install --location=global <package>` instead — this explicitly targets your global node_modules regardless of your working directory.' },
+      { id: 'TICKET-031', title: 'TICKET-031: Node.js setup error', queue: 'IT Ops - T1', status: 'Resolved', quote: 'Since Node 18, you should replace `-g` with `--location=global` for global installs. So: `npm install --location=global eslint`. If you use nvm, remember global packages are scoped per Node version.' },
     ],
   },
   {
@@ -185,6 +210,21 @@ If you use nvm or fnm to manage Node.js versions, global packages are scoped to 
     moreCount: 1,
     confidence: 87,
     description: 'The VPN Setup guide only describes full-tunnel mode. Engineering team members regularly need split-tunnel to route internal traffic through VPN while keeping external traffic direct.',
+    originalContent: `## VPN Configuration
+
+To connect to the Acme Corp VPN, download the Acme VPN client from the IT portal at it.acme.com/downloads.
+
+### Connecting
+
+1. Open the Acme VPN client and click Connect.
+2. Enter your Okta credentials when prompted.
+3. Complete MFA to finish authentication.
+
+Once connected, all network traffic is routed through the corporate VPN (full-tunnel mode). Disconnect when finished to restore direct internet access.
+
+### Troubleshooting
+
+If you cannot connect, ensure you are not already connected to another VPN. Submit a ticket to IT if the issue persists.`,
     suggestedContent: `## Split-Tunnel VPN Configuration
 
 Split-tunnel mode allows your device to route only internal Acme Corp traffic through the VPN while keeping external internet traffic on your local network. This is recommended for engineers who need reliable performance when accessing both internal tools and external services simultaneously.
@@ -208,8 +248,8 @@ Split-tunnel mode is not enabled by default. To request access:
 Once approved, open the Acme VPN client and navigate to Settings → Connection Mode → Split Tunnel. Internal subnets (10.x.x.x and 172.16.x.x) will route through VPN automatically.`,
     linkedArticle: { projectId: 'it-kb', articleId: 'it-001' },
     tickets: [
-      { id: 'TICKET-012', title: 'TICKET-012: VPN performance issues', queue: 'IT Ops - T1', status: 'Resolved' },
-      { id: 'TICKET-017', title: "TICKET-017: Can't access internal tools", queue: 'IT Ops - T1', status: 'Resolved' },
+      { id: 'TICKET-012', title: 'TICKET-012: VPN performance issues', queue: 'IT Ops - T1', status: 'Resolved', quote: 'You can request split-tunnel mode, which routes only internal traffic (10.x.x.x and 172.16.x.x) through the VPN and keeps everything else direct. Submit a request with your manager\'s name and I\'ll enable it on your profile within one business day.' },
+      { id: 'TICKET-017', title: "TICKET-017: Can't access internal tools", queue: 'IT Ops - T1', status: 'Resolved', quote: 'Once split-tunnel is enabled on your account, open the Acme VPN client → Settings → Connection Mode → Split Tunnel. Internal subnets will route through VPN automatically without affecting your regular internet traffic.' },
     ],
   },
   {
@@ -247,11 +287,83 @@ Slack uses Okta SSO for authentication. When your Okta password changes, your ac
 If Slack shows a persistent error after following these steps, submit a ticket or message #it-help. Common causes include cached credentials or browser SSO sessions that need to be cleared.`,
     targetProjectId: 'it-kb',
     tickets: [
-      { id: 'HR-041', title: 'HR-041: Slack login not working', queue: 'HR Payroll', status: 'Resolved' },
-      { id: 'HR-055', title: 'HR-055: SSO authentication error', queue: 'HR Payroll', status: 'Resolved' },
+      { id: 'HR-041', title: 'HR-041: Slack login not working', queue: 'HR Payroll', status: 'Resolved', quote: 'After a password reset, your Slack SSO session is invalidated. Open Slack and click "Sign in with Okta," enter your new password, complete MFA, and Slack will reconnect. If you\'re fully signed out, use your work email to start the Okta SSO flow again.' },
+      { id: 'HR-055', title: 'HR-055: SSO authentication error', queue: 'HR Payroll', status: 'Resolved', quote: 'The redirect loop usually means a cached browser session is conflicting. Clear cookies for okta.com and slack.com, then sign into Slack fresh via Okta SSO with your new password. That should break the loop.' },
     ],
   },
 ];
+
+// ── Hover card ────────────────────────────────────────────────────────────────
+
+function statusSentiment(status) {
+  if (status === 'Resolved') return 'success';
+  if (status === 'In Progress') return 'info';
+  if (status === 'On Hold') return 'warning';
+  return 'neutral';
+}
+
+function TicketHoverCard({ ticket, anchorRect }) {
+  const CARD_WIDTH = 300;
+  const OFFSET = 8;
+
+  let top = anchorRect.bottom + OFFSET;
+  let left = anchorRect.left;
+
+  if (left + CARD_WIDTH > window.innerWidth - 16) {
+    left = window.innerWidth - CARD_WIDTH - 16;
+  }
+  if (top + 160 > window.innerHeight - 16) {
+    top = anchorRect.top - 160 - OFFSET;
+  }
+
+  return createPortal(
+    <div
+      className={styles.HoverCard}
+      style={{
+        position: 'fixed',
+        top,
+        left,
+        width: CARD_WIDTH,
+        background: 'var(--background-weak)',
+        border: '1px solid var(--border)',
+        borderRadius: 10,
+        boxShadow: '0 16px 40px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08)',
+        zIndex: 99999,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+      }}
+    >
+      <div style={{
+        padding: '10px 14px',
+        borderBottom: '1px solid var(--border)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {ticket.title}
+          </span>
+          <StatusChip sentiment={statusSentiment(ticket.status)} size="md">
+            {ticket.status}
+          </StatusChip>
+        </div>
+        <span style={{ fontFamily: SFT, fontSize: 12, color: 'var(--text-weak)' }}>
+          {ticket.queue}
+        </span>
+      </div>
+      <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <p style={{ margin: 0, fontFamily: SFT, fontSize: 11, fontWeight: 500, letterSpacing: '0.2px', color: 'var(--text-weak)' }}>
+          Agent resolution
+        </p>
+        <p style={{ margin: 0, fontFamily: SFT, fontSize: 12, fontWeight: 400, lineHeight: '18px', color: 'var(--text)', fontStyle: 'italic' }}>
+          "{ticket.quote}"
+        </p>
+      </div>
+    </div>,
+    document.body
+  );
+}
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
@@ -271,7 +383,7 @@ function ActionChip({ type }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, onClick }) {
+function SuggestionCard({ suggestion, selected, archiving, onClick }) {
   const { topic, topicType, actionType, title, sourceTickets, moreCount, confidence } = suggestion;
   const sourceLine = `Asked in ${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
 
@@ -279,18 +391,7 @@ function SuggestionCard({ suggestion, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      style={{
-        width: '100%',
-        textAlign: 'left',
-        background: selected ? 'var(--selected-background)' : 'var(--background-weak)',
-        border: '0.671px solid var(--border)',
-        borderRadius: 12,
-        padding: '12px 16px',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
+      className={`${styles.SuggestionCard}${selected ? ` ${styles['SuggestionCard--selected']}` : ''}${archiving ? ` ${styles['SuggestionCard--archiving']}` : ''}`}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Pill label={topic} icon={<TopicIcon type={topicType} />} />
@@ -321,7 +422,7 @@ function SuggestionCard({ suggestion, selected, onClick }) {
   );
 }
 
-function ContentBlock({ content, actionLabel, onAction, created }) {
+function ContentBlock({ content, originalContent, actionLabel, onAction, created }) {
   const [copied, setCopied] = useState(false);
 
   function handleCopy() {
@@ -331,12 +432,26 @@ function ContentBlock({ content, actionLabel, onAction, created }) {
     });
   }
 
+  const preStyle = {
+    margin: 0,
+    fontFamily: SFT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: '20px',
+    whiteSpace: 'pre-wrap',
+    wordBreak: 'break-word',
+  };
+
   return (
     <div style={{
       border: '1px solid var(--border)',
       borderRadius: 8,
       overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column',
+      flex: 1,
     }}>
+      {/* Header */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -345,6 +460,7 @@ function ContentBlock({ content, actionLabel, onAction, created }) {
         background: created ? 'var(--color-success-background)' : 'var(--background-medium)',
         borderBottom: '1px solid var(--border)',
         gap: 8,
+        flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <span style={{
@@ -354,7 +470,7 @@ function ContentBlock({ content, actionLabel, onAction, created }) {
             color: 'var(--text-weak)',
             flexShrink: 0,
           }}>
-            {created ? 'New article published' : 'Suggested content'}
+            {created ? 'New article published' : originalContent ? 'Suggested changes' : 'Suggested content'}
           </span>
           {created && (
             <span style={{
@@ -385,24 +501,60 @@ function ContentBlock({ content, actionLabel, onAction, created }) {
           </Button>
         </div>
       </div>
+
+      {/* Body */}
       <div style={{
-        padding: '16px',
-        background: 'var(--background-weak)',
-        maxHeight: 320,
+        flex: 1,
         overflowY: 'auto',
+        background: 'var(--background-weak)',
       }}>
-        <pre style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 13,
-          fontWeight: 400,
-          lineHeight: '20px',
-          color: 'var(--text)',
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-        }}>
-          {content}
-        </pre>
+        {originalContent ? (
+          <>
+            {/* Removed content */}
+            <div style={{ padding: '16px 16px 12px', borderBottom: '1px solid var(--border)' }}>
+              <p style={{
+                margin: '0 0 8px',
+                fontFamily: SFT,
+                fontSize: 11,
+                fontWeight: 500,
+                letterSpacing: '0.2px',
+                color: 'var(--color-error-text, #c0392b)',
+              }}>
+                Current
+              </p>
+              <pre style={{
+                ...preStyle,
+                color: 'var(--text-disabled)',
+                textDecoration: 'line-through',
+                textDecorationColor: 'var(--color-error-text, #c0392b)',
+              }}>
+                {originalContent}
+              </pre>
+            </div>
+            {/* New content */}
+            <div style={{ padding: '12px 16px 16px' }}>
+              <p style={{
+                margin: '0 0 8px',
+                fontFamily: SFT,
+                fontSize: 11,
+                fontWeight: 500,
+                letterSpacing: '0.2px',
+                color: 'var(--color-success-text)',
+              }}>
+                Suggested update
+              </p>
+              <pre style={{ ...preStyle, color: 'var(--text)' }}>
+                {content}
+              </pre>
+            </div>
+          </>
+        ) : (
+          <div style={{ padding: '16px' }}>
+            <pre style={{ ...preStyle, color: 'var(--text)' }}>
+              {content}
+            </pre>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -468,13 +620,34 @@ function TicketItem({ ticket }) {
 export default function SuggestionsEAView() {
   const [selectedId, setSelectedId] = useState(SUGGESTIONS[0].id);
   const [paneClosing, setPaneClosing] = useState(false);
+  const [paneOpening, setPaneOpening] = useState(false);
   const [createdMap, setCreatedMap] = useState(() => {
     try { return JSON.parse(localStorage.getItem('kb_suggestions_created') || '{}'); }
     catch { return {}; }
   });
+  const [hoverState, setHoverState] = useState(null);
+  const [archivedIds, setArchivedIds] = useState(new Set());
+  const [archivingIds, setArchivingIds] = useState(new Set());
   const navigate = useNavigate();
 
-  const selected = SUGGESTIONS.find(s => s.id === selectedId) ?? null;
+  const visible = SUGGESTIONS.filter(s => !archivedIds.has(s.id));
+  const selected = visible.find(s => s.id === selectedId) ?? null;
+
+  function handleArchive() {
+    if (!selected) return;
+    const id = selected.id;
+    const idx = visible.findIndex(s => s.id === id);
+    const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
+
+    setArchivingIds(prev => new Set([...prev, id]));
+    if (next) setSelectedId(next.id);
+    else handleClosePane();
+
+    setTimeout(() => {
+      setArchivedIds(prev => new Set([...prev, id]));
+      setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+    }, 800);
+  }
 
   function handleClosePane() {
     setPaneClosing(true);
@@ -485,6 +658,10 @@ export default function SuggestionsEAView() {
   }
 
   function handleSelectCard(id) {
+    if (selectedId === null) {
+      setPaneOpening(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setPaneOpening(false)));
+    }
     setSelectedId(id);
     setPaneClosing(false);
   }
@@ -506,9 +683,9 @@ export default function SuggestionsEAView() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
+    <div className={styles.SuggestionsRoot} style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
 
-      {/* ── Page header — full width ── */}
+      {/* ── Full-width page header ── */}
       <div style={{
         flexShrink: 0,
         padding: '16px 24px',
@@ -542,41 +719,32 @@ export default function SuggestionsEAView() {
       </div>
 
       {/* ── Content row: list + pane ── */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
+      <div className={styles.SuggestionsContent}>
 
-      {/* ── Left list panel ── */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: 24,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 24,
-        }}>
-          {SUGGESTIONS.map(s => (
-            <SuggestionCard
-              key={s.id}
-              suggestion={s}
-              selected={selectedId === s.id}
-              onClick={() => handleSelectCard(s.id)}
-            />
-          ))}
+        {/* Left list panel */}
+        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
+          <div className={styles.SuggestionsListScroll}>
+            {visible.map(s => (
+              <SuggestionCard
+                key={s.id}
+                suggestion={s}
+                selected={selectedId === s.id}
+                archiving={archivingIds.has(s.id)}
+                onClick={() => handleSelectCard(s.id)}
+              />
+            ))}
+          </div>
         </div>
-      </div>
 
       {/* ── Right detail pane ── */}
       {(selected || paneClosing) && (
-        <div style={{
-          width: 648,
-          flexShrink: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          borderLeft: '1px solid var(--border)',
-          overflow: 'hidden',
-          transform: paneClosing ? 'translateX(100%)' : 'translateX(0)',
-          transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
-        }}>
+        <div
+          className={styles.SuggestionsPane}
+          style={{
+            transform: (paneClosing || paneOpening) ? 'translateX(100%)' : 'translateX(0)',
+            transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
           {/* Pane header */}
           <div style={{
             flexShrink: 0,
@@ -607,6 +775,7 @@ export default function SuggestionsEAView() {
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+              <SubtleIconButton aria-label="Archive suggestion" onClick={handleArchive}><ArchiveIcon /></SubtleIconButton>
               <SubtleIconButton aria-label="Helpful"><ThumbsUpIcon /></SubtleIconButton>
               <SubtleIconButton aria-label="Not helpful"><ThumbsDownIcon /></SubtleIconButton>
               <SubtleIconButton aria-label="Close detail pane" onClick={handleClosePane}>
@@ -616,7 +785,7 @@ export default function SuggestionsEAView() {
           </div>
 
           {/* Pane body */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ flex: 1, overflow: 'hidden', padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* Description */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -646,17 +815,23 @@ export default function SuggestionsEAView() {
               }}>
                 Source tickets
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {selected.tickets.map(t => (
-                  <div key={t.id} style={{
-                    display: 'inline-flex',
-                    alignItems: 'baseline',
-                    gap: 6,
-                    background: 'var(--background-medium)',
-                    borderRadius: 4,
-                    padding: '3px 8px',
-                    alignSelf: 'flex-start',
-                  }}>
+                  <div
+                    key={t.id}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'baseline',
+                      gap: 6,
+                      background: hoverState?.ticket?.id === t.id ? 'var(--background-hover)' : 'var(--background-medium)',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      alignSelf: 'flex-start',
+                      cursor: 'default',
+                    }}
+                    onMouseEnter={e => setHoverState({ ticket: t, rect: e.currentTarget.getBoundingClientRect() })}
+                    onMouseLeave={() => setHoverState(null)}
+                  >
                     <span style={{
                       fontFamily: SFT,
                       fontSize: 12,
@@ -679,17 +854,24 @@ export default function SuggestionsEAView() {
               </div>
             </div>
 
-            {/* Suggested content block */}
-            <ContentBlock
-              content={selected.suggestedContent}
-              actionLabel={selected.actionType === 'draft' ? 'Create new article' : 'Edit article'}
-              onAction={handlePrimaryAction}
-              created={createdMap[selected.id] ?? null}
-            />
+            {/* Suggested content block — fills remaining pane height */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+              <ContentBlock
+                content={selected.suggestedContent}
+                originalContent={selected.originalContent ?? null}
+                actionLabel={selected.actionType === 'draft' ? 'Create new article' : 'Edit article'}
+                onAction={handlePrimaryAction}
+                created={createdMap[selected.id] ?? null}
+              />
+            </div>
           </div>
         </div>
       )}
-      </div>
+      </div>{/* end content row */}
+
+      {hoverState && (
+        <TicketHoverCard ticket={hoverState.ticket} anchorRect={hoverState.rect} />
+      )}
     </div>
   );
 }

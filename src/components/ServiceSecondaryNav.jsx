@@ -442,7 +442,6 @@ function Admin2NavContent({ activeItem, onSelect }) {
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
       <NavItem label="Suggestions"    Icon={LightBulbIcon}  active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
-      {version === 'vision' && <NavItem label="Recommendations" Icon={RecommendationsIcon} badge={7} active={activeItem === 'Recommendations'} onClick={() => onSelect('Recommendations')} />}
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
@@ -488,22 +487,36 @@ function FlagToggle({ value, onChange }) {
 
 function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const [flyoutPos, setFlyoutPos] = useState({ left: 0, bottom: 0 });
+  const triggerRef = useRef(null);
+  const flyoutRef = useRef(null);
 
   useEffect(() => {
     if (!open) return;
     function onClick(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        triggerRef.current && !triggerRef.current.contains(e.target) &&
+        flyoutRef.current && !flyoutRef.current.contains(e.target)
+      ) setOpen(false);
     }
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
 
+  function handleToggle() {
+    if (!open && triggerRef.current) {
+      const r = triggerRef.current.getBoundingClientRect();
+      setFlyoutPos({ left: r.left, bottom: window.innerHeight - r.top + 6 });
+    }
+    setOpen(o => !o);
+  }
+
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div>
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen(o => !o)}
+        onClick={handleToggle}
         className="flex items-center gap-1.5 w-full px-2 py-1
                    text-[12px] font-medium text-[var(--color-text-disabled)]
                    hover:text-[var(--color-text-weak)] transition-colors duration-150 cursor-pointer
@@ -518,18 +531,18 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, set
 
       {open && (
         <div
+          ref={flyoutRef}
           style={{
-            position: 'absolute',
-            bottom: '100%',
-            left: 8,
-            marginBottom: 6,
+            position: 'fixed',
+            left: flyoutPos.left,
+            bottom: flyoutPos.bottom,
             minWidth: 180,
             background: 'var(--color-surface)',
             border: '1px solid var(--color-border)',
             borderRadius: 8,
             boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
             padding: '8px 0',
-            zIndex: 100,
+            zIndex: 1000,
           }}
         >
           <div style={{
