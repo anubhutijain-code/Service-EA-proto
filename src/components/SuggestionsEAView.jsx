@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import { StatusChip, Button } from '../ui';
 import Pill from './Pill';
+import styles from './_suggestions_ea_view.module.scss';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
@@ -279,18 +280,7 @@ function SuggestionCard({ suggestion, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      style={{
-        width: '100%',
-        textAlign: 'left',
-        background: selected ? 'var(--selected-background)' : 'var(--background-weak)',
-        border: '0.671px solid var(--border)',
-        borderRadius: 12,
-        padding: '12px 16px',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
+      className={`${styles.SuggestionCard}${selected ? ` ${styles['SuggestionCard--selected']}` : ''}`}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Pill label={topic} icon={<TopicIcon type={topicType} />} />
@@ -468,6 +458,7 @@ function TicketItem({ ticket }) {
 export default function SuggestionsEAView() {
   const [selectedId, setSelectedId] = useState(SUGGESTIONS[0].id);
   const [paneClosing, setPaneClosing] = useState(false);
+  const [paneOpening, setPaneOpening] = useState(false);
   const [createdMap, setCreatedMap] = useState(() => {
     try { return JSON.parse(localStorage.getItem('kb_suggestions_created') || '{}'); }
     catch { return {}; }
@@ -485,6 +476,10 @@ export default function SuggestionsEAView() {
   }
 
   function handleSelectCard(id) {
+    if (selectedId === null) {
+      setPaneOpening(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setPaneOpening(false)));
+    }
     setSelectedId(id);
     setPaneClosing(false);
   }
@@ -542,18 +537,11 @@ export default function SuggestionsEAView() {
       </div>
 
       {/* ── Content row: list + pane ── */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
+      <div className={styles.SuggestionsContent}>
 
       {/* ── Left list panel ── */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: 24,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 24,
-        }}>
+      <div className={styles.SuggestionsList}>
+        <div className={styles.SuggestionsListScroll}>
           {SUGGESTIONS.map(s => (
             <SuggestionCard
               key={s.id}
@@ -567,16 +555,13 @@ export default function SuggestionsEAView() {
 
       {/* ── Right detail pane ── */}
       {(selected || paneClosing) && (
-        <div style={{
-          width: 648,
-          flexShrink: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          borderLeft: '1px solid var(--border)',
-          overflow: 'hidden',
-          transform: paneClosing ? 'translateX(100%)' : 'translateX(0)',
-          transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
-        }}>
+        <div
+          className={styles.SuggestionsPane}
+          style={{
+            transform: (paneClosing || paneOpening) ? 'translateX(100%)' : 'translateX(0)',
+            transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
           {/* Pane header */}
           <div style={{
             flexShrink: 0,
