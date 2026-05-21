@@ -349,6 +349,21 @@ export default function ArticleDetailViewEA({ role }) {
     }
   }
 
+  if (!article && articleId === 'new') {
+    article = {
+      id: 'new',
+      projectId,
+      title: 'Untitled article',
+      status: 'Draft',
+      category: 'General',
+      author: 'You',
+      team: project?.team ?? '',
+      content: [],
+      updatedAt: new Date().toISOString().split('T')[0],
+      source: 'internal',
+    };
+  }
+
   if (!article) {
     return (
       <div className={styles['ArticleDetailViewEA-notFound']}>

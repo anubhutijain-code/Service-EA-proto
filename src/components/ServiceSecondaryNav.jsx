@@ -148,8 +148,8 @@ function UnassignedIcon({ className }) {
 
 function LightBulbIcon({ className }) {
   return (
-    <svg viewBox="0 0 12 12" className={className} fill="none" aria-hidden="true">
-      <path d="M6 0.5C3.79 0.5 2 2.29 2 4.5C2 5.88 2.7 7.09 3.75 7.82V9C3.75 9.41 4.09 9.75 4.5 9.75H7.5C7.91 9.75 8.25 9.41 8.25 9V7.82C9.3 7.09 10 5.88 10 4.5C10 2.29 8.21 0.5 6 0.5ZM7.25 7.13L7.25 8.75H4.75V7.13C3.81 6.56 3 5.57 3 4.5C3 2.84 4.34 1.5 6 1.5C7.66 1.5 9 2.84 9 4.5C9 5.57 8.19 6.56 7.25 7.13ZM4.75 10.5H7.25V11C7.25 11.41 6.91 11.75 6.5 11.75H5.5C5.09 11.75 4.75 11.41 4.75 11V10.5Z" fill="currentColor"/>
+    <svg viewBox="0 0 16 16" className={className} fill="none" aria-hidden="true">
+      <path d="M11 15.5C11 15.6326 10.9473 15.7598 10.8536 15.8536C10.7598 15.9473 10.6326 16 10.5 16H5.5C5.36739 16 5.24021 15.9473 5.14645 15.8536C5.05268 15.7598 5 15.6326 5 15.5C5 15.3674 5.05268 15.2402 5.14645 15.1464C5.24021 15.0527 5.36739 15 5.5 15H10.5C10.6326 15 10.7598 15.0527 10.8536 15.1464C10.9473 15.2402 11 15.3674 11 15.5ZM1.5 7.5H0.5C0.367392 7.5 0.240215 7.55268 0.146447 7.64645C0.0526784 7.74021 0 7.86739 0 8C0 8.13261 0.0526784 8.25979 0.146447 8.35355C0.240215 8.44732 0.367392 8.5 0.5 8.5H1.5C1.63261 8.5 1.75979 8.44732 1.85355 8.35355C1.94732 8.25979 2 8.13261 2 8C2 7.86739 1.94732 7.74021 1.85355 7.64645C1.75979 7.55268 1.63261 7.5 1.5 7.5ZM3.404 3.904C3.50298 3.90422 3.5998 3.87502 3.68216 3.82012C3.76452 3.76522 3.82871 3.68709 3.86659 3.59564C3.90446 3.50419 3.91432 3.40355 3.89489 3.30649C3.87547 3.20943 3.82765 3.12033 3.7575 3.0505L3.0505 2.3435C3.00408 2.29708 2.94897 2.26025 2.88831 2.23513C2.82766 2.21001 2.76265 2.19708 2.697 2.19708C2.63135 2.19708 2.56634 2.21001 2.50569 2.23513C2.44503 2.26025 2.38992 2.29708 2.3435 2.3435C2.29708 2.38992 2.26025 2.44503 2.23513 2.50569C2.21001 2.56634 2.19708 2.63135 2.19708 2.697C2.19708 2.76265 2.21001 2.82766 2.23513 2.88831C2.26025 2.94897 2.29708 3.00408 2.3435 3.0505L3.0505 3.7575C3.09687 3.804 3.15197 3.84088 3.21263 3.86602C3.2733 3.89116 3.33833 3.90407 3.404 3.904ZM8 2C8.13261 2 8.25979 1.94732 8.35355 1.85355C8.44732 1.75979 8.5 1.63261 8.5 1.5V0.5C8.5 0.367392 8.44732 0.240215 8.35355 0.146447C8.25979 0.0526784 8.13261 0 8 0C7.86739 0 7.74021 0.0526784 7.64645 0.146447C7.55268 0.240215 7.5 0.367392 7.5 0.5V1.5C7.5 1.63261 7.55268 1.75979 7.64645 1.85355C7.74021 1.94732 7.86739 2 8 2ZM12.9495 2.3435L12.2425 3.0505C12.1961 3.09692 12.1593 3.15203 12.1341 3.21269C12.109 3.27334 12.0961 3.33835 12.0961 3.404C12.0961 3.46965 12.109 3.53466 12.1341 3.59531C12.1593 3.65597 12.1961 3.71108 12.2425 3.7575C12.2889 3.80392 12.344 3.84075 12.4047 3.86587C12.4653 3.89099 12.5303 3.90392 12.596 3.90392C12.6617 3.90392 12.7267 3.89099 12.7873 3.86587C12.848 3.84075 12.9031 3.80392 12.9495 3.7575L13.6565 3.0505C13.7029 3.00408 13.7397 2.94897 13.7649 2.88831C13.79 2.82766 13.8029 2.76265 13.8029 2.697C13.8029 2.63135 13.79 2.56634 13.7649 2.50569C13.7397 2.44503 13.7029 2.38992 13.6565 2.3435C13.6101 2.29708 13.555 2.26025 13.4943 2.23513C13.4337 2.21001 13.3687 2.19708 13.303 2.19708C13.2373 2.19708 13.1723 2.21001 13.1117 2.23513C13.051 2.26025 12.9959 2.29708 12.9495 2.3435ZM15.5 7.5H14.5C14.3674 7.5 14.2402 7.55268 14.1464 7.64645C14.0527 7.74021 14 7.86739 14 8C14 8.13261 14.0527 8.25979 14.1464 8.35355C14.2402 8.44732 14.3674 8.5 14.5 8.5H15.5C15.6326 8.5 15.7598 8.44732 15.8536 8.35355C15.9473 8.25979 16 8.13261 16 8C16 7.86739 15.9473 7.74021 15.8536 7.64645C15.7598 7.55268 15.6326 7.5 15.5 7.5ZM11.486 4.4155C11.9669 4.88009 12.349 5.43711 12.6091 6.0531C12.8693 6.66909 13.0023 7.33132 13 8C13.001 8.74038 12.8369 9.47167 12.5197 10.1407C12.2026 10.8097 11.7403 11.3996 11.1665 11.8675C11.113 11.9129 11.0703 11.9697 11.0415 12.0337C11.0127 12.0977 10.9985 12.1673 11 12.2375V13.5C11 13.6326 10.9473 13.7598 10.8536 13.8536C10.7598 13.9473 10.6326 14 10.5 14H5.5C5.36739 14 5.24021 13.9473 5.14645 13.8536C5.05268 13.7598 5 13.6326 5 13.5V12.2375C5.00104 12.1675 4.98671 12.0982 4.95803 12.0343C4.92935 11.9705 4.88701 11.9137 4.834 11.868C4.25534 11.3965 3.79007 10.8009 3.47262 10.1253C3.15517 9.44973 2.99364 8.71142 3 7.965C3.018 5.3925 5.288 3.074 7.8585 3.0025C9.2315 2.958 10.51 3.4665 11.486 4.4155ZM12 8C12 6.9105 11.57 5.892 10.7885 5.1325C10.0075 4.3725 8.9815 3.976 7.8855 4.0015C5.866 4.0575 4.014 5.95 4 7.9715C3.99482 8.56875 4.12407 9.15951 4.37819 9.70003C4.6323 10.2405 5.00477 10.717 5.468 11.094C5.63605 11.2331 5.77099 11.4079 5.86301 11.6057C5.95503 11.8035 6.00183 12.0193 6 12.2375V13H10V12.2375C10 11.788 10.1945 11.371 10.533 11.094C10.992 10.7197 11.3619 10.2478 11.6157 9.71255C11.8694 9.17735 12.0007 8.59232 12 8Z" fill="currentColor"/>
     </svg>
   );
 }
@@ -292,8 +292,8 @@ function Agent2NavContent({ activeItem, onSelect }) {
       { label: 'HR Tickets', Icon: TicketsIcon, badge: 1 },
     ],
     [
-      { label: 'Dashboard', Icon: DashboardIcon },
-      { label: 'Optimize',  Icon: OptimizeIcon  },
+      { label: 'Dashboard',   Icon: DashboardIcon  },
+      { label: 'Suggestions', Icon: LightBulbIcon, activeKey: 'Optimize' },
       ...(version === 'vision' ? [{ label: 'Assets', Icon: AssetsIcon, badge: 5 }] : []),
     ],
   ];
@@ -303,9 +303,9 @@ function Agent2NavContent({ activeItem, onSelect }) {
       {NAV_SECTIONS.map((items, si) => (
         <div key={si}>
           {si > 0 && <hr className="my-1 border-[var(--color-border)]" />}
-          {items.map(({ label, Icon, badge }) => (
+          {items.map(({ label, Icon, badge, activeKey }) => (
             <NavItem key={label} label={label} Icon={Icon} badge={badge}
-              active={activeItem === label} onClick={() => onSelect(label)} />
+              active={activeItem === (activeKey || label)} onClick={() => onSelect(activeKey || label)} />
           ))}
         </div>
       ))}
@@ -333,7 +333,7 @@ function AdminNavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Insights" />
       <NavItem label="Dashboard" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
-      <NavItem label="Optimize" Icon={OptimizeIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      <NavItem label="Suggestions" Icon={LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Resources" />
       <NavItem label="Knowledge" Icon={BookIcon}
@@ -407,6 +407,7 @@ function Admin2NavContent({ activeItem, onSelect }) {
   return (
     <>
       {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
+      {version === 'vision' && <NavItem label="Activity"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
       {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
@@ -415,8 +416,7 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Reporting" />
       <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
-      {version === 'vision' && <NavItem label="AI Deflections" Icon={InboxIcon} badge={24} active={activeItem === 'Requests'}                        onClick={() => onSelect('Requests')} />}
-      <NavItem label="Optimize"       Icon={OptimizeIcon}   active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      <NavItem label="Suggestions"    Icon={LightBulbIcon}  active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       <SectionLabel label="Toolkit" />
       {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
