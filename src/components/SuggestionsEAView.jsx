@@ -107,6 +107,16 @@ function CopyIcon() {
   );
 }
 
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.5 6A6 6 0 1 0 12 11.5" />
+      <polyline points="13.5,2.5 13.5,6 10,6" />
+    </svg>
+  );
+}
+
 // ── Font helpers ───────────────────────────────────────────────────────────────
 
 const SFT = '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif';
@@ -450,6 +460,7 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
       display: 'flex',
       flexDirection: 'column',
       flex: 1,
+      background: 'var(--background-medium)',
     }}>
       {/* Header */}
       <div style={{
@@ -506,7 +517,7 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
       <div style={{
         flex: 1,
         overflowY: 'auto',
-        background: 'var(--background-weak)',
+        background: 'var(--background-medium)',
       }}>
         {originalContent ? (
           <>
@@ -682,59 +693,73 @@ export default function SuggestionsEAView() {
     }
   }
 
+  function handleRefresh() {
+    localStorage.removeItem('kb_suggestions_created');
+    setCreatedMap({});
+    setArchivedIds(new Set());
+    setArchivingIds(new Set());
+    setSelectedId(SUGGESTIONS[0].id);
+    setPaneClosing(false);
+    setPaneOpening(false);
+  }
+
   return (
-    <div className={styles.SuggestionsRoot} style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
+    <div className={styles.SuggestionsRoot} style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
 
-      {/* ── Full-width page header ── */}
-      <div style={{
-        flexShrink: 0,
-        padding: '16px 24px',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-      }}>
-        <p style={{
-          margin: 0,
-          fontFamily: SFD,
-          fontSize: 20,
-          fontWeight: 500,
-          lineHeight: '28px',
-          letterSpacing: '0.38px',
-          color: 'var(--text)',
+      {/* ── Left list panel ── */}
+      <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
+
+        {/* Page header */}
+        <div style={{
+          flexShrink: 0,
+          padding: '16px 24px',
+          borderBottom: '1px solid var(--border)',
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 8,
         }}>
-          Suggestions
-        </p>
-        <p style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 14,
-          fontWeight: 400,
-          lineHeight: '22px',
-          letterSpacing: '-0.15px',
-          color: 'var(--text-weak)',
-        }}>
-          Patterns detected across your ticket history. Each recommendation includes source evidence and a suggested action.
-        </p>
-      </div>
-
-      {/* ── Content row: list + pane ── */}
-      <div className={styles.SuggestionsContent}>
-
-        {/* Left list panel */}
-        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
-          <div className={styles.SuggestionsListScroll}>
-            {visible.map(s => (
-              <SuggestionCard
-                key={s.id}
-                suggestion={s}
-                selected={selectedId === s.id}
-                archiving={archivingIds.has(s.id)}
-                onClick={() => handleSelectCard(s.id)}
-              />
-            ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <p style={{
+              margin: 0,
+              fontFamily: SFD,
+              fontSize: 20,
+              fontWeight: 500,
+              lineHeight: '28px',
+              letterSpacing: '0.38px',
+              color: 'var(--text)',
+            }}>
+              Suggestions
+            </p>
+            <p style={{
+              margin: 0,
+              fontFamily: SFT,
+              fontSize: 14,
+              fontWeight: 400,
+              lineHeight: '22px',
+              letterSpacing: '-0.15px',
+              color: 'var(--text-weak)',
+            }}>
+              Patterns detected across your ticket history. Each recommendation includes source evidence and a suggested action.
+            </p>
           </div>
+          <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
+            <RefreshIcon />
+          </SubtleIconButton>
         </div>
+
+        <div className={styles.SuggestionsListScroll}>
+          {visible.map(s => (
+            <SuggestionCard
+              key={s.id}
+              suggestion={s}
+              selected={selectedId === s.id}
+              archiving={archivingIds.has(s.id)}
+              onClick={() => handleSelectCard(s.id)}
+            />
+          ))}
+        </div>
+      </div>
 
       {/* ── Right detail pane ── */}
       {(selected || paneClosing) && (
@@ -867,7 +892,6 @@ export default function SuggestionsEAView() {
           </div>
         </div>
       )}
-      </div>{/* end content row */}
 
       {hoverState && (
         <TicketHoverCard ticket={hoverState.ticket} anchorRect={hoverState.rect} />

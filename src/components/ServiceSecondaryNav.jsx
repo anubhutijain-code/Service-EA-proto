@@ -435,19 +435,26 @@ function Admin2NavContent({ activeItem, onSelect }) {
       {version === 'vision' && <NavItem label="Activity"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
       {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
 
+      <NavItem label="Performance" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
+
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
       <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
       <NavItem label="HR Payroll"  Icon={TicketsIcon} badge={9}  active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
 
-      <SectionLabel label="Reporting" />
-      <NavItem label="Performance"    Icon={DashboardIcon}  active={activeItem === 'Dashboard'}                              onClick={() => onSelect('Dashboard')} />
-      <NavItem label="Suggestions"    Icon={LightBulbIcon}  active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      <SectionLabel label="Knowledge base" />
+      <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
+      <NavItem label="Suggestions"    Icon={LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
-      <SectionLabel label="Toolkit" />
-      {version === 'vision' && <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
-      {version === 'vision' && <NavItem label="Agents" Icon={AgentsIcon} active={activeItem === 'Agents'} onClick={() => onSelect('Agents')} />}
-      <NavItem label="Knowledge Base" Icon={BookIcon}  active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
-      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
+      {version === 'vision' && (
+        <>
+          <SectionLabel label="Toolkit" />
+          <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />
+          <NavItem label="Agents"    Icon={AgentsIcon}     active={activeItem === 'Agents'}       onClick={() => onSelect('Agents')} />
+          <NavItem label="Assets"    Icon={AssetsIcon}     active={activeItem === 'Assets'}       onClick={() => onSelect('Assets')} />
+        </>
+      )}
+
+      <SectionLabel label="Admin" />
       <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
 
       {uiDevPlayground && (

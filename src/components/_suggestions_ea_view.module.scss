@@ -5,14 +5,6 @@
 
 /* ── Layout ── */
 
-.SuggestionsContent {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-}
-
 .SuggestionsLeft {
   flex: 1;
   max-width: 600px;
@@ -102,9 +94,10 @@
 /* ── Narrow breakpoint (<1280px): horizontal card strip above detail pane ── */
 
 @media (max-width: 1279px) {
-  /* Content row switches to column — list stacks above pane */
-  .SuggestionsContent {
+  /* Root switches to column — list stacks above pane */
+  .SuggestionsRoot {
     flex-direction: column;
+    justify-content: flex-start;
   }
 
   .SuggestionsLeft {
