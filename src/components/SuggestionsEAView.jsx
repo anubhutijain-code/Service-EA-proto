@@ -5,6 +5,8 @@ import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_bu
 import { StatusChip, Button } from '../ui';
 import Pill from './Pill';
 import styles from './_suggestions_ea_view.module.scss';
+import writeIcon from '../../assets/icons/write.svg';
+import iterateIcon from '../../assets/icons/iterate.svg';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
@@ -114,6 +116,33 @@ function RefreshIcon() {
       <path d="M13.5 6A6 6 0 1 0 12 11.5" />
       <polyline points="13.5,2.5 13.5,6 10,6" />
     </svg>
+  );
+}
+
+function CompleteIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M7.99951 0.00354004C3.58851 0.00354004 -0.000488281 3.55754 -0.000488281 7.96854C-0.000488281 12.3795 3.58851 15.9685 7.99951 15.9685C12.4105 15.9685 15.9995 12.3795 15.9995 7.96854C15.9995 3.55754 12.4105 0.00354004 7.99951 0.00354004ZM7.99951 14.9685C4.13951 14.9685 0.999512 11.8285 0.999512 7.96854C0.999512 4.10854 4.13951 0.96854 7.99951 0.96854C11.8595 0.96854 14.9995 4.10854 14.9995 7.96854C14.9995 11.8285 11.8595 14.9685 7.99951 14.9685ZM11.35 5.72354C11.4444 5.81649 11.498 5.94309 11.4992 6.07555C11.5003 6.20801 11.4488 6.3355 11.356 6.43004L6.75251 11.106C6.70594 11.1533 6.65045 11.1908 6.58924 11.2164C6.52804 11.2421 6.46236 11.2552 6.39601 11.2552C6.32967 11.2552 6.26398 11.2421 6.20278 11.2164C6.14158 11.1908 6.08608 11.1533 6.03951 11.106L4.14301 9.17904C4.09698 9.13222 4.06063 9.0768 4.03602 9.01593C4.01141 8.95507 3.99903 8.88995 3.99959 8.8243C4.00014 8.75865 4.01363 8.69375 4.03927 8.63331C4.0649 8.57287 4.1022 8.51807 4.14901 8.47204C4.19583 8.42601 4.25125 8.38966 4.31212 8.36505C4.37299 8.34044 4.4381 8.32806 4.50375 8.32862C4.56941 8.32917 4.6343 8.34266 4.69474 8.36829C4.75519 8.39393 4.80998 8.43122 4.85601 8.47804L6.39601 10.043L10.643 5.72904C10.736 5.6345 10.8627 5.58076 10.9953 5.57964C11.1279 5.57851 11.2555 5.6306 11.35 5.72354Z" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function DismissIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M7.98 0C10.125 0 12.1353 0.82996 13.6353 2.33496C15.1602 3.83493 16 5.85005 16 8C16 10.15 15.1602 12.16 13.6353 13.665C12.1353 15.17 10.125 16 7.98 16C5.835 16 3.82518 15.17 2.3252 13.665C0.825195 12.165 0 10.15 0 8C3.1227e-05 5.85005 0.825225 3.83493 2.3252 2.33496C3.82516 0.830075 5.8351 2.07869e-05 7.98 0ZM7.98 1C6.10505 1.00002 4.34513 1.72512 3.03516 3.04004C1.72519 4.35501 1.00003 6.11505 1 8C1 9.885 1.72518 11.645 3.03516 12.96C4.34514 14.275 6.1 15 7.98 15C9.86 15 11.6152 14.275 12.9302 12.96C14.2651 11.64 15 9.88495 15 8C15 6.11505 14.2651 4.35501 12.9302 3.04004C11.6152 1.72504 9.855 1 7.98 1ZM9.7202 5.2202C10.0102 4.92525 10.4853 4.92523 10.7802 5.2202C11.0751 5.5102 11.0752 5.9853 10.7802 6.28025L9.06005 8L10.7802 9.7202C11.0751 10.0102 11.0752 10.4853 10.7802 10.7802C10.6352 10.9252 10.44 11 10.25 11C10.0601 11 9.8652 10.9251 9.7202 10.7802L8 9.06005L6.28025 10.7802C6.13525 10.9252 5.94 11 5.75 11C5.5601 11 5.3652 10.9251 5.2202 10.7802C4.92522 10.4902 4.92522 10.0152 5.2202 9.7202L6.93995 8L5.2202 6.28025C4.92522 5.99025 4.92522 5.5152 5.2202 5.2202C5.5102 4.92525 5.9853 4.92523 6.28025 5.2202L8 6.93995L9.7202 5.2202Z" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function CardActionIcon({ type }) {
+  return (
+    <img
+      src={type === 'edit' ? iterateIcon : writeIcon}
+      width={16}
+      height={16}
+      alt=""
+    />
   );
 }
 
@@ -393,8 +422,53 @@ function ActionChip({ type }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, archiving, onClick }) {
-  const { topic, topicType, actionType, title, sourceTickets, moreCount, confidence } = suggestion;
+function CardToolbarTooltip({ label, children }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div
+      style={{ position: 'relative', display: 'flex' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      {children}
+      {visible && (
+        <div style={{
+          position: 'absolute',
+          bottom: 'calc(100% + 6px)',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: '#1e1f21',
+          color: '#fff',
+          borderRadius: 4,
+          padding: '6px 10px',
+          fontSize: 12,
+          fontWeight: 400,
+          lineHeight: '16px',
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+          zIndex: 10,
+          boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
+        }}>
+          {label}
+          <div style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 0,
+            height: 0,
+            borderLeft: '5px solid transparent',
+            borderRight: '5px solid transparent',
+            borderTop: '5px solid #1e1f21',
+          }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SuggestionCard({ suggestion, selected, archiving, onClick, onComplete, onDismiss }) {
+  const { actionType, title, sourceTickets, moreCount } = suggestion;
   const sourceLine = `Asked in ${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
 
   return (
@@ -403,12 +477,11 @@ function SuggestionCard({ suggestion, selected, archiving, onClick }) {
       onClick={onClick}
       className={`${styles.SuggestionCard}${selected ? ` ${styles['SuggestionCard--selected']}` : ''}${archiving ? ` ${styles['SuggestionCard--archiving']}` : ''}`}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Pill label={topic} icon={<TopicIcon type={topicType} />} />
-        <ActionChip type={actionType} />
+      <div className={`${styles['SuggestionCard-iconChip']}${actionType === 'edit' ? ` ${styles['SuggestionCard-iconChip--warning']}` : ''}`}>
+        <CardActionIcon type={actionType} />
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <p style={{
+      <div className={styles['SuggestionCard-text']}>
+        <p className={styles['SuggestionCard-title']} style={{
           margin: 0,
           fontFamily: SFT,
           fontSize: 14,
@@ -416,17 +489,41 @@ function SuggestionCard({ suggestion, selected, archiving, onClick }) {
           lineHeight: '20px',
           letterSpacing: '-0.15px',
           color: 'var(--text)',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
         }}>
           {title}
         </p>
-        <p style={{ margin: 0, fontFamily: SFT, fontSize: 12, fontWeight: 400, lineHeight: '18px', color: 'var(--text-weak)' }}>
+        <p className={styles['SuggestionCard-subtitle']} style={{
+          margin: 0,
+          fontFamily: SFT,
+          fontSize: 12,
+          fontWeight: 400,
+          lineHeight: '18px',
+          color: 'var(--text-weak)',
+        }}>
           {sourceLine}
         </p>
+      </div>
+      <div className={styles['SuggestionCard-toolbar']}>
+        <CardToolbarTooltip label="Mark as done">
+          <button
+            type="button"
+            className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--success']}`}
+            onClick={e => { e.stopPropagation(); onComplete?.(); }}
+            aria-label="Mark as done"
+          >
+            <CompleteIcon />
+          </button>
+        </CardToolbarTooltip>
+        <CardToolbarTooltip label="Dismiss">
+          <button
+            type="button"
+            className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--danger']}`}
+            onClick={e => { e.stopPropagation(); onDismiss?.(); }}
+            aria-label="Dismiss"
+          >
+            <DismissIcon />
+          </button>
+        </CardToolbarTooltip>
       </div>
     </button>
   );
@@ -693,6 +790,36 @@ export default function SuggestionsEAView() {
     }
   }
 
+  function handleArchiveById(id) {
+    const remaining = visible.filter(s => s.id !== id);
+    setArchivingIds(prev => new Set([...prev, id]));
+    if (selectedId === id) {
+      const idx = visible.findIndex(s => s.id === id);
+      const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+      if (next) setSelectedId(next.id);
+      else handleClosePane();
+    }
+    setTimeout(() => {
+      setArchivedIds(prev => new Set([...prev, id]));
+      setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+    }, 800);
+  }
+
+  function handleCompleteCard(suggestion) {
+    if (suggestion.actionType === 'draft') {
+      if (!createdMap[suggestion.id]) {
+        const entry = { by: 'You', at: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
+        const updated = { ...createdMap, [suggestion.id]: entry };
+        setCreatedMap(updated);
+        localStorage.setItem('kb_suggestions_created', JSON.stringify(updated));
+      }
+      navigate(`/knowledge-base/${suggestion.targetProjectId}/new`);
+    } else {
+      const { projectId, articleId } = suggestion.linkedArticle;
+      navigate(`/knowledge-base/${projectId}/${articleId}`);
+    }
+  }
+
   function handleRefresh() {
     localStorage.removeItem('kb_suggestions_created');
     setCreatedMap({});
@@ -704,62 +831,66 @@ export default function SuggestionsEAView() {
   }
 
   return (
-    <div className={styles.SuggestionsRoot} style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
+    <div className={styles.SuggestionsRoot} style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--background-weak)' }}>
 
-      {/* ── Left list panel ── */}
-      <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
-
-        {/* Page header */}
-        <div style={{
-          flexShrink: 0,
-          padding: '16px 24px',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <p style={{
-              margin: 0,
-              fontFamily: SFD,
-              fontSize: 20,
-              fontWeight: 500,
-              lineHeight: '28px',
-              letterSpacing: '0.38px',
-              color: 'var(--text)',
-            }}>
-              Suggestions
-            </p>
-            <p style={{
-              margin: 0,
-              fontFamily: SFT,
-              fontSize: 14,
-              fontWeight: 400,
-              lineHeight: '22px',
-              letterSpacing: '-0.15px',
-              color: 'var(--text-weak)',
-            }}>
-              Patterns detected across your ticket history. Each recommendation includes source evidence and a suggested action.
-            </p>
-          </div>
-          <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
-            <RefreshIcon />
-          </SubtleIconButton>
+      {/* ── Page header (full width) ── */}
+      <div style={{
+        flexShrink: 0,
+        padding: '16px 24px',
+        borderBottom: '1px solid var(--border)',
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: 8,
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <p style={{
+            margin: 0,
+            fontFamily: SFD,
+            fontSize: 20,
+            fontWeight: 500,
+            lineHeight: '28px',
+            letterSpacing: '0.38px',
+            color: 'var(--text)',
+          }}>
+            Suggestions
+          </p>
+          <p style={{
+            margin: 0,
+            fontFamily: SFT,
+            fontSize: 14,
+            fontWeight: 400,
+            lineHeight: '22px',
+            letterSpacing: '-0.15px',
+            color: 'var(--text-weak)',
+          }}>
+            Patterns detected across your ticket history. Each recommendation includes source evidence and a suggested action.
+          </p>
         </div>
-
-        <div className={styles.SuggestionsListScroll}>
-          {visible.map(s => (
-            <SuggestionCard
-              key={s.id}
-              suggestion={s}
-              selected={selectedId === s.id}
-              archiving={archivingIds.has(s.id)}
-              onClick={() => handleSelectCard(s.id)}
-            />
-          ))}
-        </div>
+        <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
+          <RefreshIcon />
+        </SubtleIconButton>
       </div>
+
+      {/* ── Content: list + pane ── */}
+      <div className={styles.SuggestionsContent}>
+
+        {/* Left list panel */}
+        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
+          <div className={styles.SuggestionsListScroll}>
+            {visible.map(s => (
+              <SuggestionCard
+                key={s.id}
+                suggestion={s}
+                selected={selectedId === s.id}
+                archiving={archivingIds.has(s.id)}
+                onClick={() => handleSelectCard(s.id)}
+                onComplete={() => handleCompleteCard(s)}
+                onDismiss={() => handleArchiveById(s.id)}
+              />
+            ))}
+          </div>
+        </div>
 
       {/* ── Right detail pane ── */}
       {(selected || paneClosing) && (
@@ -892,6 +1023,8 @@ export default function SuggestionsEAView() {
           </div>
         </div>
       )}
+
+      </div>{/* end SuggestionsContent */}
 
       {hoverState && (
         <TicketHoverCard ticket={hoverState.ticket} anchorRect={hoverState.rect} />
