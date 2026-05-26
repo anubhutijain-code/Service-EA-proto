@@ -7,6 +7,8 @@ import Pill from './Pill';
 import styles from './_suggestions_ea_view.module.scss';
 import writeIcon from '../../assets/icons/write.svg';
 import iterateIcon from '../../assets/icons/iterate.svg';
+import ticketHIcon from '../../assets/icons/TicketHorizontalIcon (16px).svg';
+import closePaneIcon from '../../assets/icons/closepane.svg';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
@@ -150,6 +152,7 @@ function CardActionIcon({ type }) {
 
 const SFT = '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif';
 const SFD = '"SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif';
+const SFM = '"SF Mono", ui-monospace, monospace';
 
 // ── Mock data ──────────────────────────────────────────────────────────────────
 
@@ -529,7 +532,7 @@ function SuggestionCard({ suggestion, selected, archiving, onClick, onComplete, 
   );
 }
 
-function ContentBlock({ content, originalContent, actionLabel, onAction, created }) {
+function ContentBlock({ content, originalContent, created, targetName, targetType, onTargetClick }) {
   const [copied, setCopied] = useState(false);
 
   function handleCopy() {
@@ -541,10 +544,10 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
 
   const preStyle = {
     margin: 0,
-    fontFamily: SFT,
-    fontSize: 13,
+    fontFamily: SFM,
+    fontSize: 14,
     fontWeight: 400,
-    lineHeight: '20px',
+    lineHeight: '22px',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
   };
@@ -557,69 +560,88 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
       display: 'flex',
       flexDirection: 'column',
       flex: 1,
-      background: 'var(--background-medium)',
+      background: 'var(--background-weak)',
     }}>
       {/* Header */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '8px 12px',
-        background: created ? 'var(--color-success-background)' : 'var(--background-medium)',
+        padding: '16px',
+        background: 'var(--background-medium)',
         borderBottom: '1px solid var(--border)',
         gap: 8,
         flexShrink: 0,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
           <span style={{
             fontFamily: SFT,
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: 500,
             color: 'var(--text-weak)',
             flexShrink: 0,
           }}>
-            {created ? 'New article published' : originalContent ? 'Suggested changes' : 'Suggested content'}
+            {created ? 'New article published' : originalContent ? 'Suggested changes in' : 'Suggested content in'}
           </span>
-          {created && (
-            <span style={{
+          <button
+            type="button"
+            onClick={onTargetClick}
+            style={{
               display: 'inline-flex',
               alignItems: 'center',
-              fontFamily: SFT,
-              fontSize: 11,
-              fontWeight: 400,
-              color: 'var(--color-success-text)',
-              background: 'var(--color-success-background)',
+              gap: 4,
+              height: 20,
+              padding: '0 6px 0 4px',
+              background: 'var(--background-strong)',
               borderRadius: 4,
-              padding: '1px 6px',
+              border: 'none',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', color: 'var(--text-weak)' }}>
+              {targetType === 'project' ? <PortfolioMiniIcon /> : <BookMiniIcon />}
+            </span>
+            <span style={{
+              fontFamily: SFT,
+              fontSize: 12,
+              fontWeight: 400,
+              color: 'var(--text)',
               whiteSpace: 'nowrap',
             }}>
-              Created by {created.by} · {created.at}
+              {targetName}
+            </span>
+          </button>
+          {created && (
+            <span style={{
+              fontFamily: SFT,
+              fontSize: 12,
+              fontWeight: 400,
+              color: 'var(--color-success-text)',
+              whiteSpace: 'nowrap',
+            }}>
+              · Created by {created.by} · {created.at}
             </span>
           )}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          {!created && (
-            <Button variant="secondary" size="sm" onClick={handleCopy}>
-              <CopyIcon />
-              {copied ? 'Copied' : 'Copy'}
-            </Button>
-          )}
-          <Button variant={created ? 'secondary' : 'primary'} size="sm" onClick={onAction}>
-            {created ? 'View details' : actionLabel}
+        {!created && (
+          <Button variant="subtle" size="sm" onClick={handleCopy} style={{ flexShrink: 0 }}>
+            <CopyIcon />
+            {copied ? 'Copied' : 'Copy'}
           </Button>
-        </div>
+        )}
       </div>
 
       {/* Body */}
       <div style={{
         flex: 1,
         overflowY: 'auto',
-        background: 'var(--background-medium)',
+        background: 'var(--background-weak)',
       }}>
         {originalContent ? (
           <>
             {/* Removed content */}
-            <div style={{ padding: '16px 16px 12px', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ padding: '16px 24px 12px', borderBottom: '1px solid var(--border)' }}>
               <p style={{
                 margin: '0 0 8px',
                 fontFamily: SFT,
@@ -640,7 +662,7 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
               </pre>
             </div>
             {/* New content */}
-            <div style={{ padding: '12px 16px 16px' }}>
+            <div style={{ padding: '12px 24px 16px' }}>
               <p style={{
                 margin: '0 0 8px',
                 fontFamily: SFT,
@@ -651,14 +673,14 @@ function ContentBlock({ content, originalContent, actionLabel, onAction, created
               }}>
                 Suggested update
               </p>
-              <pre style={{ ...preStyle, color: 'var(--text)' }}>
+              <pre style={{ ...preStyle, color: 'var(--text-weak)' }}>
                 {content}
               </pre>
             </div>
           </>
         ) : (
-          <div style={{ padding: '16px' }}>
-            <pre style={{ ...preStyle, color: 'var(--text)' }}>
+          <div style={{ padding: '16px 24px' }}>
+            <pre style={{ ...preStyle, color: 'var(--text-weak)' }}>
               {content}
             </pre>
           </div>
@@ -901,50 +923,62 @@ export default function SuggestionsEAView() {
             transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
-          {/* Pane header */}
+          {/* Action bar */}
           <div style={{
             flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '14px 16px',
-            borderBottom: '1px solid var(--border)',
-            gap: 8,
+            padding: '24px 32px 0',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
-              <div style={{ flexShrink: 0, color: 'var(--text-weak)', display: 'flex', alignItems: 'center' }}>
-                {selected.actionType === 'draft' ? <PencilMiniIcon /> : <IterateMiniIcon />}
-              </div>
-              <p style={{
-                margin: 0,
-                fontFamily: SFT,
-                fontSize: 16,
-                fontWeight: 500,
-                lineHeight: '20px',
-                letterSpacing: '-0.32px',
-                color: 'var(--text)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}>
-                {selected.actionType === 'draft' ? 'Create a new article' : 'Edit article'}
-              </p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-              <SubtleIconButton aria-label="Archive suggestion" onClick={handleArchive}><ArchiveIcon /></SubtleIconButton>
-              <SubtleIconButton aria-label="Helpful"><ThumbsUpIcon /></SubtleIconButton>
-              <SubtleIconButton aria-label="Not helpful"><ThumbsDownIcon /></SubtleIconButton>
+            <Button
+              variant={createdMap[selected.id] ? 'secondary' : 'primary'}
+              size="sm"
+              onClick={handlePrimaryAction}
+            >
+              {createdMap[selected.id]
+                ? 'View details'
+                : selected.actionType === 'draft' ? 'Create article' : 'Edit article'}
+            </Button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <button
+                type="button"
+                className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--success']}`}
+                aria-label="Mark as done"
+                onClick={() => handleCompleteCard(selected)}
+              >
+                <CompleteIcon />
+              </button>
+              <button
+                type="button"
+                className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--danger']}`}
+                aria-label="Dismiss"
+                onClick={handleArchive}
+              >
+                <DismissIcon />
+              </button>
               <SubtleIconButton aria-label="Close detail pane" onClick={handleClosePane}>
-                <PaneForwardIcon />
+                <img src={closePaneIcon} width={16} height={16} alt="" />
               </SubtleIconButton>
             </div>
           </div>
 
           {/* Pane body */}
-          <div style={{ flex: 1, overflow: 'hidden', padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ flex: 1, overflow: 'hidden', padding: '16px 32px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-            {/* Description */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {/* Title + description + ticket chips */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+              <p style={{
+                margin: 0,
+                fontFamily: SFD,
+                fontSize: 20,
+                fontWeight: 500,
+                lineHeight: '28px',
+                letterSpacing: '0.38px',
+                color: 'var(--text)',
+              }}>
+                {selected.title}
+              </p>
               <p style={{
                 margin: 0,
                 fontFamily: SFT,
@@ -956,54 +990,33 @@ export default function SuggestionsEAView() {
               }}>
                 {selected.description}
               </p>
-            </div>
-
-            {/* Source tickets */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p style={{
-                margin: 0,
-                fontFamily: SFT,
-                fontSize: 14,
-                fontWeight: 500,
-                lineHeight: '20px',
-                letterSpacing: '-0.15px',
-                color: 'var(--text-weak)',
-              }}>
-                Source tickets
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>
                 {selected.tickets.map(t => (
                   <div
                     key={t.id}
                     style={{
                       display: 'inline-flex',
-                      alignItems: 'baseline',
-                      gap: 6,
+                      alignItems: 'center',
+                      gap: 4,
+                      height: 24,
+                      padding: '0 8px 0 4px',
                       background: hoverState?.ticket?.id === t.id ? 'var(--background-hover)' : 'var(--background-medium)',
                       borderRadius: 4,
-                      padding: '3px 8px',
-                      alignSelf: 'flex-start',
                       cursor: 'default',
                     }}
                     onMouseEnter={e => setHoverState({ ticket: t, rect: e.currentTarget.getBoundingClientRect() })}
                     onMouseLeave={() => setHoverState(null)}
                   >
+                    <img src={ticketHIcon} width={16} height={16} alt="" />
                     <span style={{
                       fontFamily: SFT,
-                      fontSize: 12,
-                      fontWeight: 500,
-                      color: 'var(--text-weak)',
-                      flexShrink: 0,
-                    }}>
-                      {t.id}
-                    </span>
-                    <span style={{
-                      fontFamily: SFT,
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: 400,
                       color: 'var(--text)',
+                      letterSpacing: '-0.15px',
+                      whiteSpace: 'nowrap',
                     }}>
-                      {t.title.replace(/^[^:]+:\s*/, '')}
+                      {t.id}
                     </span>
                   </div>
                 ))}
@@ -1015,9 +1028,17 @@ export default function SuggestionsEAView() {
               <ContentBlock
                 content={selected.suggestedContent}
                 originalContent={selected.originalContent ?? null}
-                actionLabel={selected.actionType === 'draft' ? 'Create new article' : 'Edit article'}
-                onAction={handlePrimaryAction}
                 created={createdMap[selected.id] ?? null}
+                targetName={selected.topic}
+                targetType={selected.topicType}
+                onTargetClick={() => {
+                  if (selected.actionType === 'draft') {
+                    navigate(`/knowledge-base/${selected.targetProjectId}`);
+                  } else {
+                    const { projectId, articleId } = selected.linkedArticle;
+                    navigate(`/knowledge-base/${projectId}/${articleId}`);
+                  }
+                }}
               />
             </div>
           </div>
