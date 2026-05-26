@@ -234,7 +234,7 @@ export default function AsanaService() {
 
   useEffect(() => {
     if (location.pathname !== '/') return;
-    if (role === 'agent')            navigate('/my-tickets');
+    if (role === 'agent')            navigate(version === 'ea' ? '/tickets' : '/my-tickets');
     else if (role === 'agent3')      navigate('/agent-home');
     else if (role === 'admin')       navigate('/dashboard');
     else if (role === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
@@ -244,7 +244,7 @@ export default function AsanaService() {
 
   function handleRoleChange(newRole) {
     setRole(newRole);
-    if (newRole === 'agent')            navigate('/my-tickets');
+    if (newRole === 'agent')            navigate(version === 'ea' ? '/tickets' : '/my-tickets');
     else if (newRole === 'agent3')      navigate('/agent-home');
     else if (newRole === 'admin')       navigate('/dashboard');
     else if (newRole === 'admin2')      navigate(version === 'vision' ? '/home' : '/dashboard');
@@ -262,7 +262,7 @@ export default function AsanaService() {
   function handleSelectMode(mode) {
     if (mode === 'work')          navigate('/');
     else if (mode === 'service') {
-      if (role === 'agent')           navigate('/my-tickets');
+      if (role === 'agent')           navigate(version === 'ea' ? '/tickets' : '/my-tickets');
       else if (role === 'agent3')     navigate('/agent-home');
       else if (role === 'admin')      navigate('/dashboard');
       else if (role === 'admin2')     navigate(version === 'vision' ? '/home' : '/dashboard');
@@ -411,7 +411,7 @@ export default function AsanaService() {
             <InboxView defaultTab="Activity" />
           } />
           <Route path="/tickets" element={
-            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <TicketsDashboard
+            (version === 'ea' || version === 'ga') && role !== 'agent' ? <ComingSoon /> : <TicketsDashboard
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -420,7 +420,7 @@ export default function AsanaService() {
             />
           } />
           <Route path="/tickets/:ticketId" element={
-            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <TicketsRouteWrapper
+            (version === 'ea' || version === 'ga') && role !== 'agent' ? <ComingSoon /> : <TicketsRouteWrapper
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}

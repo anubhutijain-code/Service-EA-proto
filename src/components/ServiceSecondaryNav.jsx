@@ -377,14 +377,14 @@ function AgentNavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
-      <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />
+      {version !== 'ea' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
+      {version !== 'ea' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
 
       <SectionLabel label="Queues" />
       <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
 
-      <SectionLabel label="Reporting" />
-      <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />
+      {version !== 'ea' && <SectionLabel label="Reporting" />}
+      {version !== 'ea' && <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />}
 
       <SectionLabel label="Toolkit" />
       <NavItem label="Knowledge Base" Icon={BookIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
