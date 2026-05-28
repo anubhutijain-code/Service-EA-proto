@@ -85,6 +85,32 @@
   --color-avatar-pink-background: #ffafc1;          --color-avatar-pink-text: #4e1929;
   --color-avatar-cool-gray-background: #aaaaaa;     --color-avatar-cool-gray-text: #2b2b2b;
 
+  /* Customization light color tones (Sol) — queue icons, project swatches */
+  --customization-blue-light:             #dce9ff;
+  --customization-blue-border-prototype:  #bdd5fc;
+  --customization-blue-border:            #93b8f8;
+  --customization-blue-medium:            #4273d1;
+  --customization-green-light:             #d8f3e8;
+  --customization-green-border-prototype:  #a8ddd2;
+  --customization-green-border:            #6bbfab;
+  --customization-green-medium:            #14865e;
+  --customization-orange-light:             #fff0e0;
+  --customization-orange-border-prototype:  #f5cba8;
+  --customization-orange-border:            #e8a97a;
+  --customization-orange-medium:            #c4621a;
+  --customization-purple-light:             #ede8ff;
+  --customization-purple-border-prototype:  #cec4f5;
+  --customization-purple-border:            #b5a4e8;
+  --customization-purple-medium:            #7c5cbf;
+  --customization-red-light:             #ffe8e8;
+  --customization-red-border-prototype:  #f5b8c6;
+  --customization-red-border:            #e8899a;
+  --customization-red-medium:            #c4384e;
+  --customization-neutral-light:             #f0f1f2;
+  --customization-neutral-border-prototype:  #cfd1d3;
+  --customization-neutral-border:            #b0b2b4;
+  --customization-neutral-medium:            #757677;
+
   /* Asana logo wordmark text */
   --asana-logo-text: #690031;
 
