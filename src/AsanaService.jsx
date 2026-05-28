@@ -411,7 +411,7 @@ export default function AsanaService() {
             <InboxView defaultTab="Activity" />
           } />
           <Route path="/tickets" element={
-            (version === 'ea' || version === 'ga') && role !== 'agent' ? <ComingSoon /> : <TicketsDashboard
+            <TicketsDashboard
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -420,7 +420,7 @@ export default function AsanaService() {
             />
           } />
           <Route path="/tickets/:ticketId" element={
-            (version === 'ea' || version === 'ga') && role !== 'agent' ? <ComingSoon /> : <TicketsRouteWrapper
+            <TicketsRouteWrapper
               onRouteToHR={handleAddHRTicket}
               onCreateHRTicket={handleAddHRTicket}
               linkedHRTickets={linkedHRTickets}
@@ -429,14 +429,14 @@ export default function AsanaService() {
             />
           } />
           <Route path="/hr-tickets" element={
-            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <HRTicketsDashboard
+            <HRTicketsDashboard
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}
             />
           } />
           <Route path="/hr-tickets/:ticketId" element={
-            (version === 'ea' || version === 'ga') ? <ComingSoon /> : <HRTicketsRouteWrapper
+            <HRTicketsRouteWrapper
               extraTickets={routedHRTickets}
               onHRCaseStatusChange={handleHRCaseStatusChange}
               onGoToLinkedITTicket={handleGoToLinkedITTicket}

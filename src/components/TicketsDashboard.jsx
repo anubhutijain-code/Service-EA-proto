@@ -12,6 +12,11 @@ import { SFT, SFM, LIGA } from '../constants/typography';
 import { StatusIcon, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
 
+// ─── Icon paths ───────────────────────────────────────────────────────────────
+const TICKET_ICON_PATH = "M10.2427 9.56012C10.2427 9.84512 10.0227 10.0801 9.74766 10.0801C9.61266 10.0801 9.48766 10.0201 9.39766 9.93012C9.30766 9.84012 9.25266 9.70512 9.25266 9.56512V9.01512C9.25266 8.73012 9.47266 8.49512 9.74766 8.49512C10.0227 8.49512 10.2427 8.72512 10.2427 9.01512V9.56512V9.56012ZM10.2427 6.44012C10.2427 6.15512 10.0227 5.92012 9.74766 5.92012C9.47266 5.92012 9.25266 6.15012 9.25266 6.44012V6.99012C9.25266 7.13512 9.30766 7.26512 9.39766 7.35512C9.48766 7.44512 9.61266 7.50512 9.74766 7.50512C10.0227 7.50512 10.2427 7.27512 10.2427 6.98512V6.43512V6.44012ZM14.0077 13.0001H1.98768C1.71268 13.0001 1.46768 12.8851 1.28768 12.6951C1.10768 12.5051 0.997681 12.2501 0.997681 11.9601V10.1551C0.997681 9.94512 1.11768 9.75512 1.30768 9.67512C1.96268 9.39512 2.38768 8.73512 2.38768 7.99512C2.38768 7.25512 1.96768 6.60012 1.30768 6.31512C1.12268 6.23512 0.997681 6.04512 0.997681 5.83512V4.03012C0.997681 3.46012 1.44268 2.99512 1.98768 2.99512H14.0077C14.5527 2.99512 14.9977 3.46012 14.9977 4.03012V5.83512C14.9977 6.04512 14.8777 6.23512 14.6877 6.31512C14.0327 6.59512 13.6077 7.25512 13.6077 7.99512C13.6077 8.73512 14.0327 9.39512 14.6877 9.67512C14.8727 9.75512 14.9927 9.94512 14.9977 10.1551V11.9601C14.9977 12.5301 14.5527 12.9951 14.0077 12.9951V13.0001ZM14.0077 11.9651V10.5001C13.1577 10.0001 12.6177 9.04512 12.6227 8.00012C12.6227 6.95512 13.1477 6.00012 13.9977 5.50012V4.00012H10.2377V4.70012C10.2377 4.98512 10.0177 5.22012 9.74266 5.22012C9.60766 5.22012 9.48266 5.16012 9.39266 5.07012C9.30266 4.98012 9.24766 4.84512 9.24766 4.70512V4.00012H1.9934L1.99768 5.50012C2.84768 6.00012 3.37268 6.96012 3.36768 8.00512C3.36768 9.05012 2.84768 10.0001 1.99768 10.5001V12.0001H9.24766V11.3051C9.24766 11.0201 9.46766 10.7851 9.74266 10.7851C10.0177 10.7851 10.2377 11.0151 10.2377 11.3051V12.0001H14.0077V11.9651Z";
+const SETTINGS_ICON_PATH = "M10.4995 8H4.94701C4.8314 7.43595 4.52482 6.92903 4.07897 6.5647C3.63313 6.20037 3.07528 6.00093 2.49951 6C1.12101 6 -0.000488281 7.1215 -0.000488281 8.5C-0.000488281 9.8785 1.12101 11 2.49951 11C3.07528 10.9991 3.63313 10.7996 4.07897 10.4353C4.52482 10.071 4.8314 9.56405 4.94701 9H10.4995C10.6321 9 10.7593 8.94732 10.8531 8.85355C10.9468 8.75979 10.9995 8.63261 10.9995 8.5C10.9995 8.36739 10.9468 8.24021 10.8531 8.14645C10.7593 8.05268 10.6321 8 10.4995 8ZM2.49951 10C1.67251 10 0.999512 9.327 0.999512 8.5C0.999512 7.673 1.67251 7 2.49951 7C3.32651 7 3.99951 7.673 3.99951 8.5C3.99951 9.327 3.32651 10 2.49951 10ZM9.49951 1C8.92374 1.00093 8.3659 1.20037 7.92005 1.5647C7.4742 1.92903 7.16763 2.43595 7.05201 3H1.49951C1.3669 3 1.23973 3.05268 1.14596 3.14645C1.05219 3.24021 0.999512 3.36739 0.999512 3.5C0.999512 3.63261 1.05219 3.75979 1.14596 3.85355C1.23973 3.94732 1.3669 4 1.49951 4H7.05201C7.16763 4.56405 7.4742 5.07097 7.92005 5.4353C8.3659 5.79963 8.92374 5.99907 9.49951 6C10.878 6 11.9995 4.8785 11.9995 3.5C11.9995 2.1215 10.878 1 9.49951 1ZM9.49951 5C8.67251 5 7.99951 4.327 7.99951 3.5C7.99951 2.673 8.67251 2 9.49951 2C10.3265 2 10.9995 2.673 10.9995 3.5C10.9995 4.327 10.3265 5 9.49951 5Z";
+const IT_FACEPILE = [{ i: 'ML', bg: '#79ABFF' }, { i: 'JK', bg: '#E8817D' }, { i: 'PS', bg: '#6FC991' }];
+
 // ─── Filter config ────────────────────────────────────────────────────────────
 const TICKET_FIELDS = [
   { id: 'status',   label: 'Status',   type: 'select', options: ['Not started', 'In Progress', 'On hold', 'Resolved', 'Closed'] },
@@ -376,17 +381,39 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
   return (
     <div className="flex flex-col h-full overflow-hidden bg-background-weak">
 
-      {/* ── Stat cards — always visible ──────────────────────────────────── */}
-      <div className="shrink-0 px-6 pt-8 pb-6">
-        <div className="flex gap-4">
-          {STATS.map(s => <StatCard key={s.label} {...s} />)}
+      {/* ── Queue header + tabs + search — always visible ────────────────── */}
+      <div className="shrink-0 px-6 pt-5">
+
+        {/* Object header: title row */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--background-medium)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ color: 'var(--customization-blue-medium)' }}>
+                <path d={TICKET_ICON_PATH} fill="currentColor" />
+              </svg>
+            </div>
+            <h2 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', color: 'var(--text)', margin: 0 }}>IT Ops - T1</h2>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              {IT_FACEPILE.map((a, idx) => (
+                <div key={idx} style={{ width: 24, height: 24, borderRadius: '50%', background: a.bg, border: '1.5px solid var(--background-weak)', marginLeft: idx === 0 ? 0 : -6, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 - idx }}>
+                  <span style={{ fontSize: 9, fontWeight: 600, color: 'white', lineHeight: 1 }}>{a.i}</span>
+                </div>
+              ))}
+              <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--background-medium)', border: '1.5px solid var(--background-weak)', marginLeft: -6, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 0 }}>
+                <span style={{ fontSize: 9, fontWeight: 600, color: 'var(--text-weak)', lineHeight: 1 }}>+5</span>
+              </div>
+            </div>
+            <div style={{ width: 1, height: 20, background: 'var(--border)' }} />
+            <button type="button" style={{ display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true" style={{ color: 'var(--icon)' }}>
+                <path d={SETTINGS_ICON_PATH} fill="currentColor" />
+              </svg>
+              Manage
+            </button>
+          </div>
         </div>
-      </div>
-
-      {/* ── Ticket feed title + tabs + search — always visible ───────────── */}
-      <div className="shrink-0 px-6">
-
-        <h2 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', margin: '0 0 16px' }}>Ticket feed</h2>
 
         {/* Tab bar */}
         <div className="flex border-b border-border gap-6">
@@ -408,13 +435,15 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
                 ].join(' ')}
               >
                 {tab}
-                <span className={[
-                  'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1',
-                  'rounded text-[11px] font-medium leading-none',
-                  isActive ? 'bg-background-strong text-text' : 'bg-background-medium text-text-disabled',
-                ].join(' ')}>
-                  {count}
-                </span>
+                {version === 'vision' && (
+                  <span className={[
+                    'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1',
+                    'rounded text-[11px] font-medium leading-none',
+                    isActive ? 'bg-background-strong text-text' : 'bg-background-medium text-text-disabled',
+                  ].join(' ')}>
+                    {count}
+                  </span>
+                )}
               </button>
             );
           })}
