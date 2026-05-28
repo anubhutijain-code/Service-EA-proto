@@ -23,7 +23,8 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 | Playbooks / Automations page | ✗ | ✗ | ✓ |
 | admin2: Overview (Home) nav item | ✗ | ✗ | ✓ |
 | admin2: My Tickets nav item | ✗ | ✗ | ✓ |
-| admin2: AI Deflections (Requests) nav item | ✗ | ✗ | ✓ |
+| admin2: "AI resolved" nav item (Vision label for Activity/Inbox) | ✗ | ✗ | ✓ |
+| admin2: Inbox nav item (Service mode, 2nd position) | ✓ | ✓ | ✗ |
 | IT queue (`/tickets`, `/tickets/:id`) | ✗ | ✗ | ✓ |
 | HR queue (`/hr-tickets`, `/hr-tickets/:id`) | ✗ | ✗ | ✓ |
 | Optimize page (`/optimize`) | ✗ | ✗ | ✓ |

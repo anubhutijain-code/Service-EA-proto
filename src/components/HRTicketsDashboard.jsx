@@ -9,6 +9,10 @@ import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, SFM, LIGA } from '../constants/typography';
 import { StatusIcon, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
+import { TabState } from 'asana/web/ui/tabs/state/tab_state';
+import { TabList } from 'asana/web/ui/tabs/tab_list';
+import { Tab } from 'asana/web/ui/tabs/tab';
+import { useServices } from '../contexts/ServicesContext';
 
 // ─── Icon paths ───────────────────────────────────────────────────────────────
 const TICKET_ICON_PATH = "M10.6211 2C11.1883 2.0001 11.714 2.29344 12.0059 2.77246L14.7695 7.30859C14.9201 7.5558 15 7.83967 15 8.12793V12.0762C14.9998 12.9546 14.2767 13.6669 13.3848 13.667H2.61523C1.72329 13.6669 1.00023 12.9546 1 12.0762V8.12793C1 7.83967 1.07992 7.5558 1.23047 7.30859L3.99414 2.77246C4.28604 2.29344 4.81166 2.0001 5.37891 2H10.6211ZM2.07715 12.0762C2.07738 12.3688 2.31806 12.6064 2.61523 12.6064H13.3848C13.6819 12.6064 13.9226 12.3688 13.9229 12.0762V8.89355H11.8955C11.6917 8.89366 11.5052 9.00795 11.4141 9.1875L10.9326 10.1357C10.659 10.6747 10.0991 11.0156 9.4873 11.0156H6.51074C5.89909 11.0155 5.34 10.6745 5.06641 10.1357L4.58496 9.1875C4.49374 9.00787 4.30647 8.89355 4.10254 8.89355H2.07715V12.0762ZM5.37891 3.06055C5.19 3.06065 5.01527 3.1589 4.91797 3.31836L2.16602 7.83301H4.10254C4.71438 7.83301 5.27421 8.17395 5.54785 8.71289L6.0293 9.66113C6.12045 9.84063 6.30698 9.95394 6.51074 9.9541H9.4873C9.69124 9.9541 9.87753 9.84076 9.96875 9.66113L10.4512 8.71289C10.7248 8.17403 11.2838 7.83311 11.8955 7.83301H13.834L11.082 3.31836C10.9847 3.1589 10.81 3.06065 10.6211 3.06055H5.37891Z";
@@ -65,14 +69,6 @@ function SortIcon() {
   );
 }
 
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2" y="3" width="12" height="11" rx="1.5" />
-      <path d="M2 7h12M5 1v4M11 1v4" />
-    </svg>
-  );
-}
 
 // ─── Issue type pill ──────────────────────────────────────────────────────────
 
@@ -103,71 +99,68 @@ function StatusCell({ status }) {
 
 const COL  = 'text-xs font-medium text-text-weak px-2 py-2 text-left whitespace-nowrap flex items-center';
 const CELL = 'px-2 flex items-center';
-const divStyle = { borderRight: '1px solid var(--border)' };
+const divStyle = {};
+const NAME_SHADOW = { boxShadow: '4px 0 6px -2px rgba(0,0,0,0.07)' };
 
-function TableHeader() {
+function TableHeader({ isScrolled }) {
   return (
     <div
       className="flex items-stretch w-full bg-[var(--surface)] sticky top-0 z-[2]"
       style={{ borderBottom: '1px solid var(--border)' }}
     >
-      <div className={`${COL} sticky left-0       bg-[var(--surface)] z-[3] w-[120px] shrink-0`} style={divStyle}>Case number</div>
-      <div className={`${COL} sticky left-[120px] bg-[var(--surface)] z-[3] w-[280px] shrink-0`} style={divStyle}>Name</div>
-      <div className={`${COL} w-[150px] shrink-0`} style={divStyle}>Issue type</div>
-      <div className={`${COL} w-[175px] shrink-0`} style={divStyle}>Status</div>
-      <div className={`${COL} w-[155px] shrink-0`} style={divStyle}>Last updated</div>
-      <div className={`${COL} w-[101px] shrink-0`} style={divStyle}>SLA</div>
+      <div className={`${COL} sticky left-0      bg-[var(--surface)] z-[3] w-[100px] shrink-0`} style={divStyle}>#number</div>
+      <div className={`${COL} sticky left-[100px] bg-[var(--surface)] z-[3] w-[280px] shrink-0`} style={isScrolled ? NAME_SHADOW : {}}>Name</div>
       <div className={`${COL} w-[130px] shrink-0`} style={divStyle}>Priority</div>
-      <div className={`${COL} w-[165px] shrink-0`} style={divStyle}>Employee</div>
+      <div className={`${COL} w-[175px] shrink-0`} style={divStyle}>Status</div>
+      <div className={`${COL} w-[101px] shrink-0`} style={divStyle}>SLA</div>
       <div className={`${COL} w-[165px] shrink-0`} style={divStyle}>Assigned to</div>
+      <div className={`${COL} w-[150px] shrink-0`} style={divStyle}>Issue type</div>
+      <div className={`${COL} w-[155px] shrink-0`} style={divStyle}>Created on</div>
+      <div className={`${COL} w-[155px] shrink-0`} style={divStyle}>Last updated</div>
+      <div className={`${COL} w-[165px] shrink-0`} style={divStyle}>Employee</div>
       <div className={`${COL} flex-1 min-w-[165px]`}>Requested by</div>
     </div>
   );
 }
 
-function TableRow({ ticket, onClick, onMoreAction }) {
+function TableRow({ ticket, onClick, onMoreAction, isScrolled }) {
   return (
     <div
       onClick={onClick}
       className="group relative flex items-stretch w-full h-[64px] bg-background-weak hover:bg-background-medium transition-colors cursor-pointer"
       style={{ borderBottom: '1px solid var(--border)' }}
     >
-      <div className={`${CELL} sticky left-0       z-[1] bg-background-weak group-hover:bg-background-medium w-[120px] shrink-0 flex items-center`}
+      <div className={`${CELL} sticky left-0      z-[1] bg-background-weak group-hover:bg-background-medium w-[100px] shrink-0 flex items-center`}
            style={{ ...divStyle, ...typoTicketNo }}>
         {ticket.id}
       </div>
-      <div className={`${CELL} sticky left-[120px] z-[1] bg-background-weak group-hover:bg-background-medium w-[280px] shrink-0 flex flex-col justify-center`}
-           style={divStyle}>
-        <div className="flex flex-col gap-0.5 w-full min-w-0" style={typoName}>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="truncate">{ticket.name}</span>
-          </div>
-          <span className="flex items-center gap-1" style={{ fontSize: 12, color: 'var(--text-disabled)' }}>
-            <CalendarIcon />
-            {ticket.date}
-          </span>
-        </div>
-      </div>
-      <div className={`${CELL} w-[150px] shrink-0 flex items-center`} style={divStyle}>
-        <IssueTypePill type={ticket.issueType} />
-      </div>
-      <div className={`${CELL} w-[175px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoStatus }}>
-        <StatusCell status={ticket.status} />
-      </div>
-      <div className={`${CELL} w-[155px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoUpdated }}>
-        {ticket.updated}
-      </div>
-      <div className={`${CELL} w-[101px] shrink-0 flex items-center`} style={divStyle}>
-        <SlaCell sla={ticket.sla} slaType={ticket.slaType} />
+      <div className={`${CELL} sticky left-[100px] z-[1] bg-background-weak group-hover:bg-background-medium w-[280px] shrink-0`}
+           style={{ ...(isScrolled ? NAME_SHADOW : {}), ...typoName }}>
+        <span className="truncate">{ticket.name}</span>
       </div>
       <div className={`${CELL} w-[130px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoPriority }}>
         <PriorityPill priority={ticket.priority} />
       </div>
-      <div className={`${CELL} w-[165px] shrink-0 overflow-hidden flex items-center`} style={divStyle}>
-        <PersonCell person={ticket.employee} />
+      <div className={`${CELL} w-[175px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoStatus }}>
+        <StatusCell status={ticket.status} />
+      </div>
+      <div className={`${CELL} w-[101px] shrink-0 flex items-center`} style={divStyle}>
+        <SlaCell sla={ticket.sla} slaType={ticket.slaType} />
       </div>
       <div className={`${CELL} w-[165px] shrink-0 overflow-hidden flex items-center`} style={divStyle}>
         <PersonCell person={ticket.assignee} />
+      </div>
+      <div className={`${CELL} w-[150px] shrink-0 flex items-center`} style={divStyle}>
+        <IssueTypePill type={ticket.issueType} />
+      </div>
+      <div className={`${CELL} w-[155px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoUpdated }}>
+        {ticket.date}
+      </div>
+      <div className={`${CELL} w-[155px] shrink-0 flex items-center`} style={{ ...divStyle, ...typoUpdated }}>
+        {ticket.updated}
+      </div>
+      <div className={`${CELL} w-[165px] shrink-0 overflow-hidden flex items-center`} style={divStyle}>
+        <PersonCell person={ticket.employee} />
       </div>
       <div className={`${CELL} flex-1 min-w-[165px] overflow-hidden`}>
         <PersonCell person={ticket.requester ?? ticket.employee} />
@@ -187,11 +180,13 @@ function TableRow({ ticket, onClick, onMoreAction }) {
 export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusChange, onGoToLinkedITTicket, deepLinkTicketId, onDeepLinkHandled, onURLBack = null, initialTab = 'All Cases' }) {
   const navigate = useNavigate();
   const { version } = useVersion();
+  const services = useServices();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [hrStatusOverrides, setHrStatusOverrides] = useState({});
+  const [isScrolled, setIsScrolled] = useState(false);
 
   function handleMoreAction(actionId, ticketId) {
     if (actionId === 'mark_resolved') {
@@ -276,38 +271,21 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
         </div>
 
         {/* Tab bar */}
-        <div className="flex border-b border-border gap-6">
-          {HR_TABS.map(tab => {
-            const count = filterHRTickets(allTickets, tab, '').length;
-            const isActive = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={[
-                  'flex items-center gap-1.5 pb-2.5 text-sm cursor-pointer border-0 bg-transparent whitespace-nowrap',
-                  'transition-colors duration-150',
-                  isActive
-                    ? 'text-text font-medium shadow-[inset_0_-2px_0_var(--icon)]'
-                    : 'text-text-weak hover:text-text',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                ].join(' ')}
-              >
-                {tab}
-                {version === 'vision' && (
-                  <span className={[
-                    'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1',
-                    'rounded text-[11px] font-medium leading-none',
-                    isActive ? 'bg-background-strong text-text' : 'bg-background-medium text-text-disabled',
-                  ].join(' ')}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <TabState services={services} selectedId={activeTab}>
+          {state => (
+            <TabList state={state} aria-label="HR case queue tabs">
+              {HR_TABS.map(tab => (
+                <Tab
+                  key={tab}
+                  state={state}
+                  id={tab}
+                  label={tab}
+                  onClick={() => setActiveTab(tab)}
+                />
+              ))}
+            </TabList>
+          )}
+        </TabState>
 
         {/* Search + filter row */}
         <div className="flex flex-wrap items-center justify-between py-4 gap-3">
@@ -356,11 +334,12 @@ export default function HRTicketsDashboard({ extraTickets = [], onHRCaseStatusCh
         <div
           className="h-full overflow-auto"
           style={{ overscrollBehavior: 'none' }}
+          onScroll={e => setIsScrolled(e.currentTarget.scrollLeft > 0)}
         >
           <div style={{ minWidth: '100%', width: 'max-content' }}>
-            <TableHeader />
+            <TableHeader isScrolled={isScrolled} />
             {rows.length > 0
-              ? rows.map(t => <TableRow key={t.id} ticket={t} onClick={() => { if (!hideDetail) navigate(`/hr-tickets/${t.id}`); }} onMoreAction={handleMoreAction} />)
+              ? rows.map(t => <TableRow key={t.id} ticket={t} isScrolled={isScrolled} onClick={() => { if (!hideDetail) navigate(`/hr-tickets/${t.id}`); }} onMoreAction={handleMoreAction} />)
               : (
                 <div
                   className="flex items-center justify-center py-16 w-full text-sm text-text-disabled"
