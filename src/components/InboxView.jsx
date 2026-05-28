@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import ApprovalTaskView from './ApprovalTaskView';
+import { useVersion } from '../contexts/VersionContext';
 
 // ── Toolbar icons (stroke, 14 px grid) ────────────────────────────────────────
 
@@ -481,9 +482,13 @@ function Section({ label, items, activeId, onNotifClick }) {
 // ── InboxView ──────────────────────────────────────────────────────────────────
 
 const TABS = ['Activity', 'Bookmarks', 'Archive', 'Service'];
+const GA_SERVICE_TABS = ['Tickets assigned to me', '@mentions', 'Collaborating'];
 
 export default function InboxView({ defaultTab = 'Activity' }) {
-  const [activeTab, setActiveTab] = useState(defaultTab);
+  const { version } = useVersion();
+  const isGAService = version === 'ga' && defaultTab === 'Service';
+  const tabs = isGAService ? GA_SERVICE_TABS : TABS;
+  const [activeTab, setActiveTab] = useState(isGAService ? GA_SERVICE_TABS[0] : defaultTab);
   const [activeNotifId, setActiveNotifId] = useState(null);
   const [approvalState, setApprovalState] = useState('pending');
 
@@ -509,20 +514,20 @@ export default function InboxView({ defaultTab = 'Activity' }) {
         <div className="shrink-0 px-8 pt-7">
 
           <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', marginBottom: '12px' }}>
-            Inbox
+            {isGAService ? 'Activity' : 'Inbox'}
           </h1>
 
           {/* Tab bar */}
           <div className="flex items-end justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
             <div className="flex items-end">
-              {TABS.map(tab => (
+              {tabs.map(tab => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
                   className="cursor-pointer border-0 bg-transparent transition-colors duration-100 border-b-2"
                   style={{
-                    padding: `0 12px 10px ${tab === TABS[0] ? '0' : '12px'}`,
+                    padding: `0 12px 10px ${tab === tabs[0] ? '0' : '12px'}`,
                     fontSize: '14px',
                     fontWeight: activeTab === tab ? 600 : 400,
                     color: activeTab === tab ? 'var(--text)' : 'var(--text-weak)',
@@ -592,6 +597,18 @@ export default function InboxView({ defaultTab = 'Activity' }) {
             Object.entries(SERVICE_NOTIFICATIONS).map(([label, items]) => (
               <Section key={label} label={label} items={items} activeId={activeNotifId} />
             ))
+          )}
+          {activeTab === 'Tickets assigned to me' && (
+            Object.entries(SERVICE_NOTIFICATIONS).map(([label, items]) => (
+              <Section key={label} label={label} items={items} activeId={activeNotifId} />
+            ))
+          )}
+          {(activeTab === '@mentions' || activeTab === 'Collaborating') && (
+            <div className="flex items-center justify-center h-full">
+              <p style={{ fontSize: '14px', color: 'var(--text-disabled)' }}>
+                {activeTab} — coming soon
+              </p>
+            </div>
           )}
           {(activeTab === 'Bookmarks' || activeTab === 'Archive') && (
             <div className="flex items-center justify-center h-full">

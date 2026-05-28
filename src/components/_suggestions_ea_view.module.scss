@@ -2,8 +2,17 @@
 
 @use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
 @use "asana/web/ui/scss/tokens/color/box_shadow/box_shadow_color_tokens" as BoxShadowColorTokens;
+@use "asana/web/ui/scss/tokens/border_radius/border_radius_tokens" as BorderRadiusTokens;
 
 /* ── Layout ── */
+
+.SuggestionsContent {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  overflow: hidden;
+}
 
 .SuggestionsLeft {
   flex: 1;
@@ -69,11 +78,90 @@
   background: var(--color-background-weak);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: 12px 16px;
+  padding: 16px;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: 16px;
+  position: relative;
+}
+
+.SuggestionCard-iconChip {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: BorderRadiusTokens.$medium;
+  background: ColorTokens.$selected-background;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.SuggestionCard-iconChip--warning {
+  background: ColorTokens.$warning-background;
+}
+
+.SuggestionCard-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.SuggestionCard-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.SuggestionCard-subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.SuggestionCard-toolbar {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: ColorTokens.$background-weak;
+  border: 1px solid ColorTokens.$border;
+  border-radius: BorderRadiusTokens.$medium;
+  padding: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  z-index: 2;
+}
+
+.SuggestionCard-toolbarBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: BorderRadiusTokens.$small;
+  cursor: pointer;
+  padding: 0;
+  color: ColorTokens.$icon;
+}
+
+.SuggestionCard-toolbarBtn--success:hover {
+  background: ColorTokens.$success-background;
+  color: ColorTokens.$success-icon;
+}
+
+.SuggestionCard-toolbarBtn--danger:hover {
+  background: ColorTokens.$danger-background;
+  color: ColorTokens.$danger-icon;
 }
 
 .SuggestionCard--archiving {
@@ -83,6 +171,12 @@
 
 .SuggestionCard:hover:not(.SuggestionCard--selected) {
   background: var(--color-background-hover);
+  border-color: ColorTokens.$border-hover;
+}
+
+.SuggestionCard:hover:not(.SuggestionCard--selected) .SuggestionCard-toolbar {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .SuggestionCard--selected {
@@ -94,8 +188,8 @@
 /* ── Narrow breakpoint (<1280px): horizontal card strip above detail pane ── */
 
 @media (max-width: 1279px) {
-  /* Root switches to column — list stacks above pane */
-  .SuggestionsRoot {
+  /* Content area switches to column — list stacks above pane */
+  .SuggestionsContent {
     flex-direction: column;
     justify-content: flex-start;
   }

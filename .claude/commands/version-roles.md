@@ -30,6 +30,22 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 | Optimize V2 page (`/optimize-v2`) | ✗ | ✗ | ✓ |
 | *(add new flags here as they are introduced)* | | | |
 
+### Runtime feature flags (FeatureFlagContext)
+
+These are **cross-version** toggles stored in localStorage, independent of the version selector. Hook: `const { bulkCreation } = useFeatureFlags()` from `src/contexts/FeatureFlagContext.jsx`.
+
+| Flag | localStorage key | Default | EA effect | GA/Vision effect |
+|------|-----------------|---------|-----------|-----------------|
+| `bulkCreation` | `ff_bulkCreation` | `false` | Empty state → two-button mode (Sync from GDrive + Create from scratch); "Add KB" opens `CreateKnowledgeBaseModal`; `GoogleDriveConnectModal` uses multi-select checkboxes; `handleFoldersSync` creates article stubs immediately | `GoogleDriveConnectModal` uses multi-select |
+
+**Gate pattern for runtime flags:**
+```jsx
+const { bulkCreation } = useFeatureFlags();
+{bulkCreation ? <MultiSelectFlow /> : <SingleSelectFlow />}
+```
+
+Never conflate runtime flags (FeatureFlagContext) with version gates (VersionContext). Runtime flags layer on top of the version.
+
 **Gate pattern:**
 ```jsx
 const { version } = useVersion();
@@ -73,7 +89,7 @@ Remaining modes appear in an expandable More/Less toggle.
 
 **admin2** — *Queues*: IT Ops T1 + HR Payroll, *Reporting*: Performance · Optimize, *Toolkit*: Knowledge Base · Queue settings; **Vision only**: Overview (Home) · My Tickets · AI Deflections · Playbooks · Assets
 
-**agent** — My Tickets, @mentions/Collaborating, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets
+**agent** — **EA**: *Queues*: IT Ops T1 (default landing), *Toolkit*: Knowledge Base; **GA/Vision**: My Tickets, @mentions/Collaborating, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets (Vision only)
 
 **agent3** — Overview (Agent Home), My Tickets, Collaborating, *Team*: Unassigned · All Tickets, *Reference*: Knowledge Base · Assets
 

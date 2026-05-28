@@ -15,13 +15,43 @@ function InboxIcon({ className }) {
   );
 }
 
-function TicketsIcon({ className }) {
+const TICKET_HORIZONTAL_PATH =
+  "M10.2427 9.56012C10.2427 9.84512 10.0227 10.0801 9.74766 10.0801C9.61266 10.0801 9.48766 10.0201 9.39766 9.93012C9.30766 9.84012 9.25266 9.70512 9.25266 9.56512V9.01512C9.25266 8.73012 9.47266 8.49512 9.74766 8.49512C10.0227 8.49512 10.2427 8.72512 10.2427 9.01512V9.56512V9.56012ZM10.2427 6.44012C10.2427 6.15512 10.0227 5.92012 9.74766 5.92012C9.47266 5.92012 9.25266 6.15012 9.25266 6.44012V6.99012C9.25266 7.13512 9.30766 7.26512 9.39766 7.35512C9.48766 7.44512 9.61266 7.50512 9.74766 7.50512C10.0227 7.50512 10.2427 7.27512 10.2427 6.98512V6.43512V6.44012ZM14.0077 13.0001H1.98768C1.71268 13.0001 1.46768 12.8851 1.28768 12.6951C1.10768 12.5051 0.997681 12.2501 0.997681 11.9601V10.1551C0.997681 9.94512 1.11768 9.75512 1.30768 9.67512C1.96268 9.39512 2.38768 8.73512 2.38768 7.99512C2.38768 7.25512 1.96768 6.60012 1.30768 6.31512C1.12268 6.23512 0.997681 6.04512 0.997681 5.83512V4.03012C0.997681 3.46012 1.44268 2.99512 1.98768 2.99512H14.0077C14.5527 2.99512 14.9977 3.46012 14.9977 4.03012V5.83512C14.9977 6.04512 14.8777 6.23512 14.6877 6.31512C14.0327 6.59512 13.6077 7.25512 13.6077 7.99512C13.6077 8.73512 14.0327 9.39512 14.6877 9.67512C14.8727 9.75512 14.9927 9.94512 14.9977 10.1551V11.9601C14.9977 12.5301 14.5527 12.9951 14.0077 12.9951V13.0001ZM14.0077 11.9651V10.5001C13.1577 10.0001 12.6177 9.04512 12.6227 8.00012C12.6227 6.95512 13.1477 6.00012 13.9977 5.50012V4.00012H10.2377V4.70012C10.2377 4.98512 10.0177 5.22012 9.74266 5.22012C9.60766 5.22012 9.48266 5.16012 9.39266 5.07012C9.30266 4.98012 9.24766 4.84512 9.24766 4.70512V4.00012H1.9934L1.99768 5.50012C2.84768 6.00012 3.37268 6.96012 3.36768 8.00512C3.36768 9.05012 2.84768 10.0001 1.99768 10.5001V12.0001H9.24766V11.3051C9.24766 11.0201 9.46766 10.7851 9.74266 10.7851C10.0177 10.7851 10.2377 11.0151 10.2377 11.3051V12.0001H14.0077V11.9651Z";
+
+function QueueColorIcon({ color, className }) {
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" aria-hidden="true">
-      <path d="M10.665 7.45901C10.7138 7.50487 10.7529 7.56008 10.78 7.62136C10.8071 7.68264 10.8216 7.74874 10.8226 7.81573C10.8237 7.88272 10.8113 7.94923 10.7861 8.01132C10.7609 8.07342 10.7235 8.12981 10.6761 8.17717C10.6287 8.22453 10.5723 8.26188 10.5102 8.287C10.4481 8.31213 10.3816 8.32452 10.3146 8.32343C10.2476 8.32234 10.1815 8.3078 10.1203 8.28067C10.059 8.25354 10.0038 8.21438 9.95798 8.16551L9.58298 7.79051C9.49561 7.69558 9.44831 7.57054 9.45098 7.44155C9.45365 7.31255 9.50609 7.18958 9.59732 7.09835C9.68855 7.00712 9.81152 6.95468 9.94052 6.95201C10.0695 6.94934 10.1945 6.99663 10.2895 7.08401L10.665 7.45901ZM8.54098 5.33501C8.44605 5.24763 8.32101 5.20034 8.19202 5.20301C8.06302 5.20568 7.94005 5.25812 7.84882 5.34935C7.75759 5.44058 7.70515 5.56355 7.70248 5.69255C7.69981 5.82154 7.7471 5.94658 7.83448 6.04151L8.20948 6.41651C8.25581 6.4631 8.31089 6.50008 8.37155 6.52531C8.43222 6.55054 8.49728 6.56353 8.56298 6.56353C8.62868 6.56353 8.69374 6.55054 8.75441 6.52531C8.81507 6.50008 8.87015 6.4631 8.91648 6.41651C9.01006 6.32277 9.06262 6.19572 9.06262 6.06326C9.06262 5.9308 9.01006 5.80375 8.91648 5.71001L8.54098 5.33501ZM15.703 7.11251L7.11298 15.7025C6.91898 15.8975 6.66248 15.9945 6.40698 15.9945C6.27575 15.9947 6.14577 15.969 6.02453 15.9188C5.90328 15.8686 5.79315 15.7949 5.70048 15.702L4.47048 14.472C4.40018 14.4018 4.35241 14.3122 4.33326 14.2146C4.31411 14.1171 4.32446 14.0161 4.36298 13.9245C4.49902 13.6045 4.53619 13.2512 4.46972 12.9099C4.40324 12.5686 4.23617 12.255 3.98998 12.0095C3.74456 11.763 3.43089 11.5957 3.08944 11.5292C2.748 11.4627 2.39447 11.5001 2.07448 11.6365C1.98295 11.675 1.88202 11.6853 1.78459 11.6662C1.68716 11.647 1.59765 11.5993 1.52748 11.529L0.29748 10.299C0.110162 10.1115 0.00494385 9.8573 0.00494385 9.59226C0.00494385 9.32722 0.110162 9.07302 0.29748 8.88551L8.88748 0.29701C9.0749 0.109722 9.32902 0.0045166 9.59398 0.0045166C9.85894 0.0045166 10.1131 0.109722 10.3005 0.29701L11.5305 1.52701C11.6008 1.59725 11.6486 1.68685 11.6677 1.78437C11.6868 1.88189 11.6765 1.9829 11.638 2.07451C11.5018 2.39455 11.4646 2.74801 11.5311 3.08939C11.5976 3.43077 11.7647 3.74444 12.011 3.99001C12.2565 4.23623 12.5701 4.40329 12.9114 4.46968C13.2527 4.53607 13.6061 4.49875 13.926 4.36251C14.0175 4.32372 14.1186 4.31323 14.2162 4.33239C14.3138 4.35154 14.4034 4.39948 14.4735 4.47001L15.7035 5.70001C15.8908 5.88752 15.996 6.14172 15.996 6.40676C15.996 6.6718 15.8908 6.926 15.7035 7.11351L15.703 7.11251ZM14.9965 6.40601L13.988 5.39751C13.5188 5.53067 13.0225 5.53584 12.5506 5.41248C12.0788 5.28913 11.6485 5.04175 11.3045 4.69601C10.9588 4.35183 10.7115 3.92148 10.5882 3.44955C10.4648 2.97763 10.4699 2.4813 10.603 2.01201L9.59498 1.00351L6.90248 3.69601L7.35498 4.14851C7.40382 4.19437 7.44294 4.24958 7.47003 4.31086C7.49711 4.37214 7.5116 4.43824 7.51265 4.50523C7.51369 4.57222 7.50125 4.63873 7.47608 4.70082C7.45092 4.76291 7.41353 4.81931 7.36613 4.86667C7.31874 4.91403 7.26232 4.95138 7.20021 4.9765C7.1381 5.00163 7.07158 5.01401 7.00459 5.01293C6.9376 5.01184 6.87151 4.9973 6.81025 4.97017C6.74899 4.94304 6.69381 4.90388 6.64798 4.85501L6.19548 4.40251L1.00448 9.59301L2.01298 10.6015C2.48218 10.4684 2.97846 10.4632 3.45033 10.5865C3.92221 10.7099 4.35247 10.9573 4.69648 11.303C5.04213 11.6472 5.28944 12.0775 5.41278 12.5495C5.53613 13.0214 5.53102 13.5177 5.39798 13.987L6.40598 14.9955L11.597 9.80501L11.1445 9.35251C11.0571 9.25758 11.0098 9.13254 11.0125 9.00355C11.0152 8.87455 11.0676 8.75158 11.1588 8.66035C11.2501 8.56912 11.373 8.51668 11.502 8.51401C11.631 8.51134 11.756 8.55863 11.851 8.64601L12.3035 9.09851L14.9955 6.40651L14.9965 6.40601Z" fill="currentColor"/>
-    </svg>
+    <div
+      className={className}
+      style={{
+        width: 16,
+        height: 16,
+        borderRadius: 4,
+        backgroundColor: `var(--customization-${color}-light)`,
+        border: `1px solid var(--customization-${color}-border)`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        color: `var(--customization-${color}-medium)`,
+        boxSizing: 'border-box',
+      }}
+    >
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d={TICKET_HORIZONTAL_PATH} fill="currentColor" />
+      </svg>
+    </div>
   );
 }
+
+function makeQueueIcon(color) {
+  return function QueueIcon({ className }) {
+    return <QueueColorIcon color={color} className={className} />;
+  };
+}
+
+const ItQueueIcon         = makeQueueIcon('blue');
+const HrQueueIcon         = makeQueueIcon('green');
+const AllTicketsQueueIcon = makeQueueIcon('neutral');
 
 function DashboardIcon({ className }) {
   return (
@@ -313,8 +343,8 @@ function Agent2NavContent({ activeItem, onSelect }) {
   const NAV_SECTIONS = [
     [{ label: 'Inbox', Icon: InboxIcon, badge: 4 }],
     [
-      { label: 'IT Tickets', Icon: TicketsIcon, badge: 3 },
-      { label: 'HR Tickets', Icon: TicketsIcon, badge: 1 },
+      { label: 'IT Tickets', Icon: ItQueueIcon, badge: 3 },
+      { label: 'HR Tickets', Icon: HrQueueIcon, badge: 1 },
     ],
     [
       { label: 'Dashboard',   Icon: DashboardIcon  },
@@ -353,8 +383,8 @@ function AdminNavContent({ activeItem, onSelect }) {
   return (
     <>
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
-      <NavItem label="IT Tickets" Icon={TicketsIcon} badge={3} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
-      <NavItem label="HR Tickets" Icon={TicketsIcon} badge={1} active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      <NavItem label="IT Tickets" Icon={ItQueueIcon} badge={3} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
+      <NavItem label="HR Tickets" Icon={HrQueueIcon} badge={1} active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
 
       <SectionLabel label="Insights" />
       <NavItem label="Dashboard" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
@@ -377,14 +407,14 @@ function AgentNavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
-      <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />
+      {version !== 'ea' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
+      {version !== 'ea' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
 
       <SectionLabel label="Queues" />
-      <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
+      <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
 
-      <SectionLabel label="Reporting" />
-      <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />
+      {version !== 'ea' && <SectionLabel label="Reporting" />}
+      {version !== 'ea' && <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />}
 
       <SectionLabel label="Toolkit" />
       <NavItem label="Knowledge Base" Icon={BookIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
@@ -405,7 +435,7 @@ function Agent3NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Team" />
       <NavItem label="Unassigned" Icon={UnassignedIcon} badge={8} active={activeItem === 'Unassigned'} onClick={() => onSelect('Unassigned')} />
-      <NavItem label="All tickets" Icon={TicketsIcon} badge={20} active={activeItem === 'All Tickets'} onClick={() => onSelect('All Tickets')} />
+      <NavItem label="All tickets" Icon={AllTicketsQueueIcon} badge={20} active={activeItem === 'All Tickets'} onClick={() => onSelect('All Tickets')} />
 
       <SectionLabel label="Reference" />
       <NavItem label="Knowledge" Icon={BookIcon}
@@ -432,14 +462,15 @@ function Admin2NavContent({ activeItem, onSelect }) {
   return (
     <>
       {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
-      {version === 'vision' && <NavItem label="Activity"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
+      {version === 'vision' && <NavItem label="AI resolved"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
       {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
 
       <NavItem label="Performance" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
+      {(version === 'ea' || version === 'ga') && <NavItem label={version === 'ga' ? 'Activity' : 'Inbox'} Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
-      <NavItem label="IT Ops - T1" Icon={TicketsIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
-      <NavItem label="HR Payroll"  Icon={TicketsIcon} badge={9}  active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
+      <NavItem label="HR Payroll"  Icon={HrQueueIcon} badge={9}  active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
 
       <SectionLabel label="Knowledge base" />
       <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
