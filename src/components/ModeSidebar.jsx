@@ -285,32 +285,6 @@ export default function ModeSidebar({ active, onSelect, role, onRoleChange }) {
       </div>
 
       <div className="flex flex-col items-center gap-3 pb-4 pt-2">
-        {/* Create button */}
-        <button
-          type="button"
-          aria-label="Create new"
-          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0
-                     bg-[var(--color-creation)] text-white fill-white border-0
-                     hover:bg-[var(--color-creation-hover)] active:bg-[#e52e19]
-                     shadow-sm transition-colors duration-150 cursor-pointer
-                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-creation)] focus-visible:ring-offset-1"
-        >
-          <PlusIcon className="w-3.5 h-3.5 fill-current" />
-        </button>
-
-        {/* Inbox */}
-        <button
-          type="button"
-          aria-label="Inbox"
-          className="w-7 h-7 rounded-md flex items-center justify-center shrink-0
-                     text-[var(--color-icon)] fill-current border-0 bg-transparent
-                     hover:text-[var(--color-text)]
-                     transition-colors duration-150 cursor-pointer
-                     focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        >
-          <InboxIcon className="w-4 h-4 fill-current" />
-        </button>
-
         {/* Avatar — shows active role's initials + color */}
         {(() => {
           const activeRole = ROLES.find(r => r.id === role) || ROLES[0];
