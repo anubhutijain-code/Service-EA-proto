@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useVersion } from '../contexts/VersionContext';
-import Pill from './Pill';
 import StatCard from './StatCard';
 import { STATS, TABS, filterTickets, HR_TICKETS } from '../data/tickets';
 import { useTickets } from '../store/useTickets';
@@ -9,7 +8,7 @@ import { useAppStore } from '../store/AppStore';
 import TicketDetailView from './TicketDetailView';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, SFM, LIGA } from '../constants/typography';
-import { StatusIcon, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
+import { StatusCell, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
 import { TabState } from 'asana/web/ui/tabs/state/tab_state';
 import { TabList } from 'asana/web/ui/tabs/tab_list';
@@ -71,13 +70,6 @@ function SortIcon() {
   );
 }
 
-
-// ─── Status cell — uses existing Pill + StatusIcon ────────────────────────────
-
-function StatusCell({ status }) {
-  if (status === 'Routed') return <Pill icon={<StatusIcon status={status} />} label={status} bg="var(--priority-low-bg)" color="var(--priority-low-text)" />;
-  return <Pill icon={<StatusIcon status={status} />} label={status} />;
-}
 
 // ─── Table ────────────────────────────────────────────────────────────────────
 // Row widths:  120 + 300 + 130 + 175 + 155 + 101 + 165 + flex
@@ -142,7 +134,7 @@ function TableRow({ ticket, onClick, onMoreAction, isScrolled }) {
         {ticket.updated}
       </div>
       <div className={`${CELL} flex-1 min-w-[165px] overflow-hidden`}>
-        <PersonCell person={ticket.requester} />
+        <PersonCell person={ticket.requester} nameOnly />
       </div>
       {/* More button — floats over right side on row hover */}
       <div
@@ -161,7 +153,7 @@ function TableRow({ ticket, onClick, onMoreAction, isScrolled }) {
 // Only the table rows scroll, inside a single overflow:auto container.
 // That container is also the sticky context for the header and frozen cols.
 
-export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTicket = () => {}, deepLinkTicketId = null, onDeepLinkHandled = () => {}, onURLBack = null, linkedHRTickets = {}, onLinkHRTicket = () => {}, onGoToLinkedHRTicket, initialTab = 'My Tickets' }) {
+export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTicket = () => {}, deepLinkTicketId = null, onDeepLinkHandled = () => {}, onURLBack = null, linkedHRTickets = {}, onLinkHRTicket = () => {}, onGoToLinkedHRTicket, initialTab = 'All Tickets' }) {
   const navigate = useNavigate();
   const { version } = useVersion();
   const { dispatch } = useAppStore();
@@ -402,7 +394,7 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
         <TabState services={services} selectedId={activeTab}>
           {state => (
             <TabList state={state} aria-label="Ticket queue tabs">
-              {TABS.map(tab => (
+              {TABS.filter(t => t !== 'My Tickets').map(tab => (
                 <Tab
                   key={tab}
                   state={state}

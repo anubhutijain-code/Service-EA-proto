@@ -10,6 +10,10 @@
 import { useState } from 'react';
 import ApprovalTaskView from './ApprovalTaskView';
 import { useVersion } from '../contexts/VersionContext';
+import { TabState } from 'asana/web/ui/tabs/state/tab_state';
+import { TabList } from 'asana/web/ui/tabs/tab_list';
+import { Tab } from 'asana/web/ui/tabs/tab';
+import { useServices } from '../contexts/ServicesContext';
 
 // ── Toolbar icons (stroke, 14 px grid) ────────────────────────────────────────
 
@@ -486,6 +490,7 @@ const GA_SERVICE_TABS = ['Tickets assigned to me', '@mentions', 'Collaborating']
 
 export default function InboxView({ defaultTab = 'Activity' }) {
   const { version } = useVersion();
+  const services = useServices();
   const isGAService = version === 'ga' && defaultTab === 'Service';
   const tabs = isGAService ? GA_SERVICE_TABS : TABS;
   const [activeTab, setActiveTab] = useState(isGAService ? GA_SERVICE_TABS[0] : defaultTab);
@@ -511,49 +516,38 @@ export default function InboxView({ defaultTab = 'Activity' }) {
         }}
       >
         {/* Header */}
-        <div className="shrink-0 px-8 pt-7">
+        <div className="shrink-0 px-6 pt-5">
 
-          <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', fontFeatureSettings: "'liga' off, 'clig' off", color: 'var(--text)', marginBottom: '12px' }}>
-            {isGAService ? 'Activity' : 'Inbox'}
-          </h1>
-
-          {/* Tab bar */}
-          <div className="flex items-end justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
-            <div className="flex items-end">
-              {tabs.map(tab => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveTab(tab)}
-                  className="cursor-pointer border-0 bg-transparent transition-colors duration-100 border-b-2"
-                  style={{
-                    padding: `0 12px 10px ${tab === tabs[0] ? '0' : '12px'}`,
-                    fontSize: '14px',
-                    fontWeight: activeTab === tab ? 600 : 400,
-                    color: activeTab === tab ? 'var(--text)' : 'var(--text-weak)',
-                    borderBottomColor: activeTab === tab ? 'var(--text)' : 'transparent',
-                    marginBottom: activeTab === tab ? '-1px' : '0',
-                  }}
-                >
-                  {tab}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="cursor-pointer border-0 bg-transparent transition-colors border-b-2 border-transparent"
-                style={{ padding: '0 8px 10px', fontSize: '14px', color: 'var(--text-disabled)' }}
-              >
-                +
-              </button>
-            </div>
+          {/* Title row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10 }}>
+            <h1 style={{ fontFamily: '"SF Pro Display"', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px', color: 'var(--text)', margin: 0 }}>
+              {isGAService ? 'Activity' : 'Inbox'}
+            </h1>
             <button
               type="button"
               className="cursor-pointer border-0 bg-transparent hover:text-text transition-colors"
-              style={{ padding: '0 0 10px', fontSize: '13px', color: 'var(--text-weak)' }}
+              style={{ fontSize: '13px', color: 'var(--text-weak)', padding: 0 }}
             >
               Manage notifications
             </button>
           </div>
+
+          {/* Tab bar */}
+          <TabState services={services} selectedId={activeTab}>
+            {state => (
+              <TabList state={state} aria-label="Inbox tabs">
+                {tabs.map(tab => (
+                  <Tab
+                    key={tab}
+                    id={tab}
+                    label={tab}
+                    state={state}
+                    onClick={() => setActiveTab(tab)}
+                  />
+                ))}
+              </TabList>
+            )}
+          </TabState>
 
           {/* Toolbar */}
           <div className="flex items-center justify-between py-2.5">
@@ -586,7 +580,7 @@ export default function InboxView({ defaultTab = 'Activity' }) {
         {/* Notification list */}
         <div
           className="flex-1 min-h-0 overflow-auto"
-          style={{ borderTop: '1px solid var(--border)', overscrollBehavior: 'none' }}
+          style={{ overscrollBehavior: 'none' }}
         >
           {activeTab === 'Activity' && (
             Object.entries(ACTIVITY_NOTIFICATIONS).map(([label, items]) => (

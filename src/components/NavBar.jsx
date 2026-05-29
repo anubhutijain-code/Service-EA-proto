@@ -80,6 +80,16 @@ function AiIcon() {
   );
 }
 
+// PlusCircleFillIcon (16px) — coral fill with white plus
+function PlusCircleIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" fill="#FF584A" />
+      <path d="M8 5v6M5 8h6" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // ─── Shared ghost button wrapper ──────────────────────────────────────────────
 
 function GhostBtn({ label, onClick, children }) {
@@ -99,6 +109,22 @@ function GhostBtn({ label, onClick, children }) {
   );
 }
 
+function CreateButton() {
+  return (
+    <button
+      type="button"
+      className="inline-flex items-center gap-2 pl-2 pr-4 py-[6px] rounded-full
+                 bg-[var(--color-background-weak)] border border-[var(--color-border)]
+                 text-[14px] text-[var(--color-text)] tracking-[-0.15px] leading-[22px]
+                 cursor-pointer font-normal whitespace-nowrap
+                 hover:bg-[var(--color-background-hover)] transition-colors duration-150"
+    >
+      <PlusCircleIcon />
+      Create
+    </button>
+  );
+}
+
 // ─── NavBar ───────────────────────────────────────────────────────────────────
 //
 // Matches Mode Topbar.png exactly:
@@ -109,17 +135,16 @@ function GhostBtn({ label, onClick, children }) {
 export default function NavBar({ onToggleSidebar, onOpenSearch, searchOpen = false, pillRef }) {
   const navigate = useNavigate();
   return (
-    <header className="flex items-center h-12 bg-[var(--color-background-medium)] shrink-0 px-4">
+    <header className="flex items-center h-[48px] bg-[var(--color-background-medium)] shrink-0 pr-4">
 
-      {/* ── Left: burger + logo ──────────────────────────────────────────────── */}
-      <div className="flex items-center gap-3 shrink-0">
-        <GhostBtn label="Toggle sidebar" onClick={onToggleSidebar}>
-          <BurgerIcon />
-        </GhostBtn>
-
-        <a href="/" className="flex items-center shrink-0" aria-label="Asana home">
-          <AsanaLogo />
-        </a>
+      {/* ── Left: burger (64px container) + create ───────────────────────────── */}
+      <div className="flex items-center shrink-0">
+        <div className="flex items-center justify-center w-[64px] shrink-0">
+          <GhostBtn label="Toggle sidebar" onClick={onToggleSidebar}>
+            <BurgerIcon />
+          </GhostBtn>
+        </div>
+        <CreateButton />
       </div>
 
       {/* ── Centre: history nav + search ────────────────────────────────────── */}
@@ -149,11 +174,16 @@ export default function NavBar({ onToggleSidebar, onOpenSearch, searchOpen = fal
         </div>
       </div>
 
-      {/* ── Right: help + AI ─────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-1 shrink-0">
+      {/* ── Right: help + logo + AI ──────────────────────────────────────────── */}
+      <div className="flex items-center gap-3 shrink-0">
         <GhostBtn label="Help">
           <HelpIcon />
         </GhostBtn>
+
+        <a href="/" className="flex items-center shrink-0" aria-label="Asana home">
+          <AsanaLogo />
+        </a>
+
         <GhostBtn label="AI features">
           <AiIcon />
         </GhostBtn>
