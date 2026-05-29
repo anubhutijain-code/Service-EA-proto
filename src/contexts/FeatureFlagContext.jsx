@@ -3,6 +3,7 @@ import { createContext, useContext, useState } from 'react';
 const FeatureFlagContext = createContext({
   bulkCreation: false, setBulkCreation: () => {},
   uiDevPlayground: false, setUiDevPlayground: () => {},
+  filteredInbox: false, setFilteredInbox: () => {},
 });
 
 export function FeatureFlagProvider({ children }) {
@@ -11,6 +12,9 @@ export function FeatureFlagProvider({ children }) {
   );
   const [uiDevPlayground, setUiDevPlayground] = useState(
     () => localStorage.getItem('ff_uiDevPlayground') === 'true'
+  );
+  const [filteredInbox, setFilteredInbox] = useState(
+    () => localStorage.getItem('ff_filteredInbox') === 'true'
   );
 
   function toggleBulkCreation(v) {
@@ -21,11 +25,16 @@ export function FeatureFlagProvider({ children }) {
     localStorage.setItem('ff_uiDevPlayground', String(v));
     setUiDevPlayground(v);
   }
+  function toggleFilteredInbox(v) {
+    localStorage.setItem('ff_filteredInbox', String(v));
+    setFilteredInbox(v);
+  }
 
   return (
     <FeatureFlagContext.Provider value={{
       bulkCreation, setBulkCreation: toggleBulkCreation,
       uiDevPlayground, setUiDevPlayground: toggleUiDevPlayground,
+      filteredInbox, setFilteredInbox: toggleFilteredInbox,
     }}>
       {children}
     </FeatureFlagContext.Provider>
