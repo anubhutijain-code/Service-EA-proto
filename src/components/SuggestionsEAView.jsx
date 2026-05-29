@@ -789,7 +789,7 @@ export default function SuggestionsEAView() {
     catch { return {}; }
   });
   const [hoverState, setHoverState] = useState(null);
-  const [viewMode, setViewMode] = useState('list');
+  const [viewMode, setViewMode] = useState('compact');
   const [archivedIds, setArchivedIds] = useState(new Set());
   const [archivingIds, setArchivingIds] = useState(new Set());
   const navigate = useNavigate();
