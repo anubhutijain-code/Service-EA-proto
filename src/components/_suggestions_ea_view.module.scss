@@ -26,11 +26,11 @@
 .SuggestionsListScroll {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 24px;
+  align-items: stretch;
+  gap: 0;
 }
 
 .SuggestionsPane {
@@ -73,12 +73,12 @@
 
 .SuggestionCard {
   width: 100%;
-  max-width: 600px;
   text-align: left;
   background: var(--color-background-weak);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: 16px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 12px 16px;
   cursor: pointer;
   display: flex;
   flex-direction: row;
@@ -88,18 +88,15 @@
 }
 
 .SuggestionCard-iconChip {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: BorderRadiusTokens.$medium;
-  background: ColorTokens.$selected-background;
+  background: ColorTokens.$background-medium;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.SuggestionCard-iconChip--warning {
-  background: ColorTokens.$warning-background;
+  color: ColorTokens.$icon;
 }
 
 .SuggestionCard-text {
@@ -181,8 +178,21 @@
 
 .SuggestionCard--selected {
   background: var(--color-primary-background);
-  border-color: ColorTokens.$selected-border;
-  box-shadow: BoxShadowColorTokens.$box-shadow-medium;
+}
+
+.SuggestionCard--compact {
+  padding: 7px 16px;
+}
+
+.SuggestionCard--compact .SuggestionCard-iconChip {
+  width: 24px;
+  height: 24px;
+  border-radius: BorderRadiusTokens.$small;
+}
+
+.SuggestionCard--selected .SuggestionCard-iconChip {
+  background: ColorTokens.$selected-background;
+  color: ColorTokens.$selected-icon;
 }
 
 /* ── Narrow breakpoint (<1280px): horizontal card strip above detail pane ── */
@@ -207,6 +217,7 @@
     overflow-y: hidden;
     padding: 16px 24px;
     gap: 12px;
+    align-items: flex-start;
   }
 
   .SuggestionsPane {
@@ -217,5 +228,13 @@
   .SuggestionCard {
     width: 400px;
     flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+  }
+
+  .SuggestionCard--selected {
+    border-color: ColorTokens.$selected-border;
+    box-shadow: BoxShadowColorTokens.$box-shadow-medium;
   }
 }
