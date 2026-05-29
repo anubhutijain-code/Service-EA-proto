@@ -474,44 +474,71 @@ function CardToolbarTooltip({ label, children }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, archiving, compact, onClick, onComplete, onDismiss }) {
+function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, index, onClick, onComplete, onDismiss }) {
   const { actionType, title, sourceTickets, moreCount } = suggestion;
   const sourceLine = `${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
 
+  const className = [
+    styles.SuggestionCard,
+    selected && styles['SuggestionCard--selected'],
+    archiving && styles['SuggestionCard--archiving'],
+    compact && styles['SuggestionCard--compact'],
+    compact && paneOpen && styles['SuggestionCard--paneOpen'],
+  ].filter(Boolean).join(' ');
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${styles.SuggestionCard}${selected ? ` ${styles['SuggestionCard--selected']}` : ''}${archiving ? ` ${styles['SuggestionCard--archiving']}` : ''}${compact ? ` ${styles['SuggestionCard--compact']}` : ''}`}
-    >
-      <div className={styles['SuggestionCard-iconChip']}>
-        <CardActionIcon type={actionType} />
-      </div>
-      <div className={styles['SuggestionCard-text']}>
-        <p className={styles['SuggestionCard-title']} style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: compact ? 13 : 14,
-          fontWeight: 500,
-          lineHeight: compact ? '18px' : '20px',
-          letterSpacing: '-0.15px',
-          color: 'var(--text)',
-        }}>
-          {title}
-        </p>
-        {!compact && (
-          <p className={styles['SuggestionCard-subtitle']} style={{
-            margin: 0,
-            fontFamily: SFT,
-            fontSize: 12,
-            fontWeight: 400,
-            lineHeight: '18px',
-            color: 'var(--text-weak)',
-          }}>
-            {sourceLine}
-          </p>
-        )}
-      </div>
+    <button type="button" onClick={onClick} className={className}>
+      {compact ? (
+        <>
+          <span className={styles['SuggestionCard-rowNumber']}>{index}</span>
+          <span className={styles['SuggestionCard-titleCell']}>{title}</span>
+          <span className={styles['SuggestionCard-actionCell']}>
+            <span className={`${styles['SuggestionCard-actionPill']} ${styles[`SuggestionCard-actionPill--${actionType}`]}`}>
+              {actionType === 'draft' ? 'New article' : 'Update'}
+            </span>
+          </span>
+          <span className={styles['SuggestionCard-ticketsCell']}>
+            {sourceTickets.map(t => (
+              <span key={t} className={styles['SuggestionCard-ticketPill']}>
+                <img src={ticketHIcon} width={12} height={12} alt="" />
+                {t}
+              </span>
+            ))}
+            {moreCount > 0 && (
+              <span className={styles['SuggestionCard-ticketMorePill']}>+{moreCount} more</span>
+            )}
+          </span>
+        </>
+      ) : (
+        <>
+          <div className={styles['SuggestionCard-iconChip']}>
+            <CardActionIcon type={actionType} />
+          </div>
+          <div className={styles['SuggestionCard-text']}>
+            <p className={styles['SuggestionCard-title']} style={{
+              margin: 0,
+              fontFamily: SFT,
+              fontSize: 14,
+              fontWeight: 500,
+              lineHeight: '20px',
+              letterSpacing: '-0.15px',
+              color: 'var(--text)',
+            }}>
+              {title}
+            </p>
+            <p className={styles['SuggestionCard-subtitle']} style={{
+              margin: 0,
+              fontFamily: SFT,
+              fontSize: 12,
+              fontWeight: 400,
+              lineHeight: '18px',
+              color: 'var(--text-weak)',
+            }}>
+              {sourceLine}
+            </p>
+          </div>
+        </>
+      )}
       <div className={styles['SuggestionCard-toolbar']}>
         <CardToolbarTooltip label="Mark as done">
           <button
@@ -882,7 +909,7 @@ export default function SuggestionsEAView() {
             letterSpacing: '0.38px',
             color: 'var(--text)',
           }}>
-            Knowledge gaps
+            Suggestions
           </p>
           <p style={{
             margin: 0,
@@ -905,7 +932,7 @@ export default function SuggestionsEAView() {
       <div className={styles.SuggestionsContent}>
 
         {/* Left list panel */}
-        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
+        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none', maxWidth: 'none' }}>
           {/* Filter / Sort toolbar */}
           <div style={{
             display: 'flex',
@@ -972,11 +999,21 @@ export default function SuggestionsEAView() {
               </button>
             </div>
           </div>
+          {viewMode === 'compact' && (
+            <div className={`${styles.SuggestionsCompactHeader}${(selected || paneClosing) ? ` ${styles['SuggestionsCompactHeader--paneOpen']}` : ''}`}>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellNumber']}`}>#</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>Suggestion</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellAction']}`}>Action type</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTickets']}`}>Source tickets</span>
+            </div>
+          )}
           <div className={styles.SuggestionsListScroll}>
-            {visible.map(s => (
+            {visible.map((s, i) => (
               <SuggestionCard
                 key={s.id}
                 suggestion={s}
+                index={i + 1}
+                paneOpen={!!(selected || paneClosing)}
                 selected={selectedId === s.id}
                 archiving={archivingIds.has(s.id)}
                 compact={viewMode === 'compact'}

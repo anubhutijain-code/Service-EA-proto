@@ -481,7 +481,7 @@ function Admin2NavContent({ activeItem, onSelect }) {
 
       <SectionLabel label="Knowledge base" />
       <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label={version === 'ea' ? 'Knowledge gaps' : 'Suggestions'} Icon={version === 'ea' ? KbContentIcon : LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      <NavItem label="Suggestions" Icon={version === 'ea' ? KbContentIcon : LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
       {version === 'vision' && (
         <>

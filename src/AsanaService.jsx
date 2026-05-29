@@ -490,8 +490,7 @@ export default function AsanaService() {
             (version === 'ea' || version === 'ga') ? <ComingSoon /> : <OptimizeView onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/optimize-v2" element={
-            version === 'ea' ? <SuggestionsEAView /> :
-            version === 'ga' ? <ComingSoon /> :
+            (version === 'ea' || version === 'ga') ? <SuggestionsEAView /> :
             <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
