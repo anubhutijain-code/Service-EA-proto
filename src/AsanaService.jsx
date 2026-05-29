@@ -175,6 +175,29 @@ function SettingsIndexWrapper() {
     : <SettingsLandingPage />;
 }
 
+// ── Version-gated routes ─────────────────────────────────────────────────────
+// Routes not listed here are available on all versions.
+const ROUTE_VERSION_GATES = {
+  '/inbox':          ['ea'],
+  '/home':           ['vision'],
+  '/requests':       ['vision'],
+  '/assets':         ['vision'],
+  '/automations':    ['vision'],
+  '/agents':         ['vision'],
+  '/my-tickets':     ['ga', 'vision'],
+  '/my-performance': ['ga', 'vision'],
+  '/collaborating':  ['vision'],
+};
+
+function isRouteAvailableForVersion(pathname, version) {
+  for (const [route, versions] of Object.entries(ROUTE_VERSION_GATES)) {
+    if (pathname === route || pathname.startsWith(route + '/')) {
+      return versions.includes(version);
+    }
+  }
+  return true;
+}
+
 // ── Service nav label → URL ───────────────────────────────────────────────────
 const SERVICE_NAV_URL = {
   'Inbox':           '/inbox',
@@ -242,6 +265,15 @@ export default function AsanaService() {
     else if (role === 'submitter')   navigate('/my-tickets');
     else                             navigate('/inbox');
   }, []);
+
+  const prevVersionRef = useRef(version);
+  useEffect(() => {
+    if (prevVersionRef.current === version) return;
+    prevVersionRef.current = version;
+    if (!isRouteAvailableForVersion(location.pathname, version)) {
+      navigate('/tickets');
+    }
+  }, [version]);
 
   function handleRoleChange(newRole) {
     setRole(newRole);
