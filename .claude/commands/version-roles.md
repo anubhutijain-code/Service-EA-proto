@@ -22,9 +22,9 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 | Assets page | ✗ | ✗ | ✓ |
 | Playbooks / Automations page | ✗ | ✗ | ✓ |
 | admin2: Overview (Home) nav item | ✗ | ✗ | ✓ |
-| admin2: My Tickets nav item | ✗ | ✗ | ✓ |
+| admin2: My Tickets nav item | ✗ | ✓ | ✓ |
 | admin2: "AI resolved" nav item (Vision label for Activity/Inbox) | ✗ | ✗ | ✓ |
-| admin2: Inbox nav item (Service mode, 2nd position) | ✓ | ✓ | ✗ |
+| admin2: Inbox nav item (Service mode, 2nd position) | ✓ | ✗ | ✗ |
 | IT queue (`/tickets`, `/tickets/:id`) | ✗ | ✗ | ✓ |
 | HR queue (`/hr-tickets`, `/hr-tickets/:id`) | ✗ | ✗ | ✓ |
 | Optimize page (`/optimize`) | ✗ | ✗ | ✓ |
@@ -88,7 +88,7 @@ Remaining modes appear in an expandable More/Less toggle.
 
 ### Nav items per role (secondary nav)
 
-**admin2** — *Queues*: IT Ops T1 + HR Payroll, *Reporting*: Performance · Optimize, *Toolkit*: Knowledge Base · Queue settings; **Vision only**: Overview (Home) · My Tickets · AI Deflections · Playbooks · Assets
+**admin2** — Performance · *Queues*: IT Ops T1 + HR Payroll · *Knowledge base*: All KB · Suggestions · *Admin*: Queue settings; **EA only**: Inbox (2nd position); **GA+Vision**: My Tickets (2nd position); **Vision only**: Overview (Home) · AI resolved · Toolkit (Playbooks · Agents · Assets)
 
 **agent** — **EA**: *Queues*: IT Ops T1 (default landing), *Toolkit*: Knowledge Base; **GA/Vision**: My Tickets, @mentions/Collaborating, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets (Vision only)
 

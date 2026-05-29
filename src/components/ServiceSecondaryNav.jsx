@@ -463,10 +463,9 @@ function Admin2NavContent({ activeItem, onSelect }) {
     <>
       {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
       {version === 'vision' && <NavItem label="AI resolved"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
-      {version === 'vision' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
-
       <NavItem label="Performance" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
-      {(version === 'ea' || version === 'ga') && <NavItem label={version === 'ga' ? 'Activity' : 'Inbox'} Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
+      {(version === 'ga' || version === 'vision') && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
+      {version === 'ea' && <NavItem label="Inbox" Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
       <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />

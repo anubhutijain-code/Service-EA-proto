@@ -1,7 +1,39 @@
 // Shared ticket table cells — used by TicketsDashboard and HRTicketsDashboard
 import { SFT, SFM, LIGA } from '../../constants/typography';
-import Pill from '../Pill';
+import { Pill } from 'asana/web/ui/pills/pill';
+import * as ColorHelpers from 'asana/web/ui/colors/color_helpers';
 import Avatar from './Avatar';
+import { useServices } from '../../contexts/ServicesContext';
+import priorityCriticalIcon from '../../../assets/icons/Priority-Critical.svg';
+import priorityMediumIcon from '../../../assets/icons/Priority-Medium.svg';
+import priorityLowIcon from '../../../assets/icons/Priority-Low.svg';
+
+const PRIORITY_ICONS = {
+  Critical: priorityCriticalIcon,
+  High:     priorityCriticalIcon,
+  Medium:   priorityMediumIcon,
+  Low:      priorityLowIcon,
+};
+
+const STATUS_COLORS = {
+  'In Progress':   ColorHelpers.colorStyles.Blue,
+  'Investigating': ColorHelpers.colorStyles.Blue,
+  'On hold':       ColorHelpers.colorStyles.YellowOrange,
+  'Not started':   ColorHelpers.colorStyles.None,
+  'Resolved':      ColorHelpers.colorStyles.Green,
+  'Closed':        ColorHelpers.colorStyles.None,
+  'Routed':        ColorHelpers.colorStyles.None,
+};
+
+const ISSUE_TYPE_COLORS = {
+  Leave:       ColorHelpers.colorStyles.Purple,
+  Payroll:     ColorHelpers.colorStyles.Yellow,
+  Benefits:    ColorHelpers.colorStyles.Green,
+  Onboarding:  ColorHelpers.colorStyles.Blue,
+  Performance: ColorHelpers.colorStyles.Red,
+  Policy:      ColorHelpers.colorStyles.None,
+  Offboarding: ColorHelpers.colorStyles.Orange,
+};
 
 // ─── Cell typography constants ────────────────────────────────────────────────
 export const typoTicketNo = { fontFamily: SFM, fontSize: '12px', fontWeight: 500, lineHeight: '22px', color: 'var(--text-disabled)', ...LIGA };
@@ -73,15 +105,40 @@ export function SlaIcon({ type }) {
 // ─── Priority pill ────────────────────────────────────────────────────────────
 
 export const PRIORITY_COLORS = {
-  Critical: { bg: 'var(--priority-critical-bg)', color: 'var(--priority-critical-text)' },
-  High:     { bg: 'var(--priority-high-bg)',     color: 'var(--priority-high-text)'     },
-  Medium:   { bg: 'var(--priority-medium-bg)',   color: 'var(--priority-medium-text)'   },
-  Low:      { bg: 'var(--priority-low-bg)',      color: 'var(--priority-low-text)'      },
+  Critical: ColorHelpers.colorStyles.Red,
+  High:     ColorHelpers.colorStyles.Orange,
+  Medium:   ColorHelpers.colorStyles.YellowOrange,
+  Low:      ColorHelpers.colorStyles.Green,
 };
 
 export function PriorityPill({ priority }) {
-  const { bg, color } = PRIORITY_COLORS[priority] ?? PRIORITY_COLORS.Low;
-  return <Pill bg={bg} color={color} label={priority} />;
+  const services = useServices();
+  const iconSrc = PRIORITY_ICONS[priority];
+  return (
+    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+      {iconSrc && <img src={iconSrc} width={12} height={12} alt="" style={{ flexShrink: 0 }} />}
+      {priority}
+    </Pill>
+  );
+}
+
+export function StatusCell({ status }) {
+  const services = useServices();
+  return (
+    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+      <StatusIcon status={status} />
+      {status}
+    </Pill>
+  );
+}
+
+export function IssueTypePill({ type }) {
+  const services = useServices();
+  return (
+    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+      {type}
+    </Pill>
+  );
 }
 
 // ─── SLA cell ─────────────────────────────────────────────────────────────────
@@ -99,14 +156,18 @@ export function SlaCell({ sla, slaType }) {
 
 // ─── Person cell ──────────────────────────────────────────────────────────────
 
-export function PersonCell({ person }) {
+export function PersonCell({ person, nameOnly = false }) {
   if (!person) {
+    if (nameOnly) return <span style={{ ...typoPerson, color: 'var(--text-disabled)' }}>—</span>;
     return (
       <span className="flex items-center gap-2" style={{ ...typoPerson, color: 'var(--text-disabled)' }}>
         <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: '50%', border: '1px dashed var(--border-strong)', background: 'var(--background-medium)' }} />
         Unassigned
       </span>
     );
+  }
+  if (nameOnly) {
+    return <span className="truncate" style={typoPerson}>{person.name}</span>;
   }
   return (
     <span className="flex items-center gap-2 truncate" style={typoPerson}>

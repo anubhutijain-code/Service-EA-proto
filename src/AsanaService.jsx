@@ -23,6 +23,7 @@ import RequestsView from './components/RequestsView';
 import MyApprovalsView from './components/MyApprovalsView';
 import EscalationsView from './components/EscalationsView';
 import AgentMyTicketsView from './components/AgentMyTicketsView';
+import Admin2MyTicketsView from './components/Admin2MyTicketsView';
 import CollaboratingView from './components/CollaboratingView';
 import AgentHomeView from './components/AgentHomeView';
 import AgentPerformanceView from './components/AgentPerformanceView';
@@ -493,7 +494,11 @@ export default function AsanaService() {
           } />
           <Route path="/my-dashboard" element={<DashboardView />} />
           {/* Agent workbench routes */}
-          <Route path="/my-tickets" element={<AgentMyTicketsView />} />
+          <Route path="/my-tickets" element={
+            role === 'admin2' && version === 'ga'
+              ? <Admin2MyTicketsView />
+              : <AgentMyTicketsView />
+          } />
           <Route path="/collaborating" element={<CollaboratingView />} />
           <Route path="/it-unassigned" element={
             <TicketsDashboard

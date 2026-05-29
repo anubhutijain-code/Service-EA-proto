@@ -131,6 +131,7 @@
 
   /* ─── Color — customization ──────────────────────────────────────────────── */
   --color-customization-background-weak: #e8e5e4;
+  --color-customization-cool-gray-background-prototype: #f8f8f8;
 
   /* ─── Color — creation (Asana coral) ─────────────────────────────────────── */
   --color-creation:       #ff584a;
@@ -156,6 +157,13 @@
   --focus-ring-color:  var(--color-primary-background-strong);
   --focus-ring-width:  2px;
   --focus-ring-offset: 2px;
+}
+
+/* Override Sol's cool-gray background to use the prototype value (#f8f8f8).    */
+/* html:root has specificity (0,1,1) > Sol's :root (0,1,0), so this wins even  */
+/* when all_ui_scss_uses.scss loads after this file.                            */
+html:root {
+  --color-customization-cool-gray-background: var(--color-customization-cool-gray-background-prototype);
 }
 
 :root[data-theme="dark"] {

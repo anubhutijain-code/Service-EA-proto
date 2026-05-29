@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useVersion } from '../contexts/VersionContext';
-import Pill from './Pill';
 import StatCard from './StatCard';
 import { HR_STATS, HR_TABS, HR_TICKETS, filterHRTickets } from '../data/tickets';
 import TicketDetailView from './TicketDetailView';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { SFT, SFM, LIGA } from '../constants/typography';
-import { StatusIcon, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
+import { StatusCell, IssueTypePill, SlaIcon, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
 import { TabState } from 'asana/web/ui/tabs/state/tab_state';
 import { TabList } from 'asana/web/ui/tabs/tab_list';
@@ -71,27 +70,6 @@ function SortIcon() {
 
 
 // ─── Issue type pill ──────────────────────────────────────────────────────────
-
-const ISSUE_TYPE_COLORS = {
-  Leave:       { bg: '#EDE9FE', color: '#5B21B6' },
-  Payroll:     { bg: '#FEF3C7', color: '#92400E' },
-  Benefits:    { bg: '#DCFCE7', color: '#166534' },
-  Onboarding:  { bg: '#DBEAFE', color: '#1D4ED8' },
-  Performance: { bg: '#FEE2E2', color: '#991B1B' },
-  Policy:      { bg: 'var(--priority-low-bg)', color: 'var(--priority-low-text)' },
-  Offboarding: { bg: '#FFF7ED', color: '#9A3412' },
-};
-
-function IssueTypePill({ type }) {
-  const { bg, color } = ISSUE_TYPE_COLORS[type] ?? { bg: 'var(--priority-low-bg)', color: 'var(--priority-low-text)' };
-  return <Pill bg={bg} color={color} label={type} />;
-}
-
-// ─── Status cell ──────────────────────────────────────────────────────────────
-
-function StatusCell({ status }) {
-  return <Pill icon={<StatusIcon status={status} />} label={status} />;
-}
 
 // ─── Table ────────────────────────────────────────────────────────────────────
 // Columns: Ticket # (120) · Name (280) · Issue Type (150) · Status (175) ·
@@ -163,7 +141,7 @@ function TableRow({ ticket, onClick, onMoreAction, isScrolled }) {
         <PersonCell person={ticket.employee} />
       </div>
       <div className={`${CELL} flex-1 min-w-[165px] overflow-hidden`}>
-        <PersonCell person={ticket.requester ?? ticket.employee} />
+        <PersonCell person={ticket.requester ?? ticket.employee} nameOnly />
       </div>
       <div
         className="absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
