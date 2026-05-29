@@ -12,25 +12,6 @@ const PRIORITY_ICONS = {
   Low:      priorityLowIcon,
 };
 
-const STATUS_COLORS = {
-  'In Progress':   ColorHelpers.colorStyles.Blue,
-  'Investigating': ColorHelpers.colorStyles.Blue,
-  'On hold':       ColorHelpers.colorStyles.YellowOrange,
-  'Not started':   ColorHelpers.colorStyles.None,
-  'Resolved':      ColorHelpers.colorStyles.Green,
-  'Closed':        ColorHelpers.colorStyles.None,
-  'Routed':        ColorHelpers.colorStyles.None,
-};
-
-const ISSUE_TYPE_COLORS = {
-  Leave:       ColorHelpers.colorStyles.Purple,
-  Payroll:     ColorHelpers.colorStyles.Yellow,
-  Benefits:    ColorHelpers.colorStyles.Green,
-  Onboarding:  ColorHelpers.colorStyles.Blue,
-  Performance: ColorHelpers.colorStyles.Red,
-  Policy:      ColorHelpers.colorStyles.None,
-  Offboarding: ColorHelpers.colorStyles.Orange,
-};
 
 // ─── Cell typography constants ────────────────────────────────────────────────
 export const typoTicketNo = { fontFamily: SFM, fontSize: '12px', fontWeight: 500, lineHeight: '22px', color: 'var(--text-disabled)', ...LIGA };
