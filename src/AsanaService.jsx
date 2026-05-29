@@ -495,7 +495,7 @@ export default function AsanaService() {
           <Route path="/my-dashboard" element={<DashboardView />} />
           {/* Agent workbench routes */}
           <Route path="/my-tickets" element={
-            role === 'admin2' && version === 'ga'
+            (role === 'admin2' || role === 'agent') && version === 'ga'
               ? <Admin2MyTicketsView />
               : <AgentMyTicketsView />
           } />

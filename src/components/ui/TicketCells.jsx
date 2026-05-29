@@ -1,9 +1,6 @@
 // Shared ticket table cells — used by TicketsDashboard and HRTicketsDashboard
 import { SFT, SFM, LIGA } from '../../constants/typography';
-import { Pill } from 'asana/web/ui/pills/pill';
-import * as ColorHelpers from 'asana/web/ui/colors/color_helpers';
 import Avatar from './Avatar';
-import { useServices } from '../../contexts/ServicesContext';
 import priorityCriticalIcon from '../../../assets/icons/Priority-Critical.svg';
 import priorityMediumIcon from '../../../assets/icons/Priority-Medium.svg';
 import priorityLowIcon from '../../../assets/icons/Priority-Low.svg';
@@ -45,38 +42,43 @@ export const typoPerson   = { fontFamily: SFT, fontSize: '14px', fontWeight: 400
 
 // ─── Status icon ──────────────────────────────────────────────────────────────
 
+const STATUS_ICON_COLOR = {
+  'Not started': 'var(--icon)',
+  'Open':        'var(--icon)',
+  'Routed':      'var(--icon)',
+  'Closed':      'var(--icon)',
+  'In Progress': 'var(--selected-text)',
+  'Investigating': 'var(--selected-text)',
+  'On hold':     'var(--warning-text)',
+  'Resolved':    'var(--success-text)',
+};
+
 export function StatusIcon({ status }) {
-  if (status === 'Not started') return (
-    <svg viewBox="4 6 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <path d="M10 8C7.7945 8 6 9.7945 6 12C6 14.2055 7.7945 16 10 16C12.2055 16 14 14.2055 14 12C14 9.795 12.2055 8 10 8ZM10 15C8.3455 15 7 13.6545 7 12C7 10.3455 8.3455 9 10 9C11.6545 9 13 10.3455 13 12C13 13.6545 11.6545 15 10 15Z" fill="var(--icon)"/>
+  const color = STATUS_ICON_COLOR[status] ?? 'var(--icon)';
+  const s = { color };
+
+  if (status === 'In Progress' || status === 'Investigating') return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" style={s} aria-hidden="true">
+      <path d="M6 0C2.6915 0 0 2.6915 0 6C0 9.3085 2.6915 12 6 12C9.3085 12 12 9.3085 12 6C12 2.6915 9.3085 0 6 0ZM6 11C3.243 11 1 8.757 1 6C1 3.243 3.243 1 6 1C8.757 1 11 3.243 11 6C11 8.757 8.757 11 6 11ZM9.5 6C9.5 7.933 7.933 9.5 6 9.5V2.5C7.933 2.5 9.5 4.067 9.5 6Z" fill="currentColor"/>
     </svg>
   );
   if (status === 'On hold') return (
-    <svg viewBox="4 6 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <path d="M10 6C6.692 6 4 8.6915 4 12C4 15.3085 6.692 18 10 18C13.309 18 16 15.3085 16 12C16 8.6915 13.3085 6 10 6ZM10 17C7.2435 17 5 14.757 5 12C5 9.243 7.2435 7 10 7C12.757 7 15 9.243 15 12C15 14.757 12.757 17 10 17ZM12 9.5L12 14.5C12 14.6326 11.9473 14.7598 11.8536 14.8536C11.7598 14.9473 11.6326 15 11.5 15C11.3674 15 11.2402 14.9473 11.1464 14.8536C11.0527 14.7598 11 14.6326 11 14.5L11 9.5C11 9.36739 11.0527 9.24021 11.1464 9.14645C11.2402 9.05268 11.3674 9 11.5 9C11.6326 9 11.7598 9.05268 11.8536 9.14645C11.9473 9.24021 12 9.36739 12 9.5ZM9 9.5L9 14.5C9 14.6326 8.94732 14.7598 8.85355 14.8536C8.75979 14.9473 8.63261 15 8.5 15C8.36739 15 8.24021 14.9473 8.14645 14.8536C8.05268 14.7598 8 14.6326 8 14.5L8 9.5C8 9.36739 8.05268 9.24021 8.14645 9.14645C8.24021 9.05268 8.36739 9 8.5 9C8.63261 9 8.75979 9.05268 8.85355 9.14645C8.94732 9.24021 9 9.36739 9 9.5Z" fill="#F1BD6C"/>
-    </svg>
-  );
-  if (status === 'Investigating') return (
-    <svg viewBox="4 6 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <circle cx="10" cy="12" r="5.5" stroke="var(--selected-text)" fill="none"/>
-      <path d="M7 12H13M13 12L11 10M13 12L11 14" stroke="var(--selected-text)" strokeLinecap="round" strokeLinejoin="round"/>
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" style={s} aria-hidden="true">
+      <circle cx="6" cy="6" r="5.5" stroke="currentColor"/>
+      <rect x="4" y="3" width="1" height="6" rx="0.5" fill="currentColor"/>
+      <rect x="7" y="3" width="1" height="6" rx="0.5" fill="currentColor"/>
     </svg>
   );
   if (status === 'Resolved') return (
-    <svg viewBox="4 6 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <path d="M10 6C6.6915 6 4 8.6915 4 12C4 15.3085 6.6915 18 10 18C13.3085 18 16 15.3085 16 12C16 8.6915 13.3085 6 10 6ZM10 17C7.243 17 5 14.757 5 12C5 9.243 7.243 7 10 7C12.757 7 15 9.243 15 12C15 14.757 12.757 17 10 17ZM12.8535 10.1465C12.9 10.1929 12.9368 10.248 12.962 10.3087C12.9872 10.3693 13.0001 10.4343 13.0001 10.5C13.0001 10.5657 12.9872 10.6307 12.962 10.6913C12.9368 10.752 12.9 10.8071 12.8535 10.8535L9.52 14.187C9.47367 14.2336 9.41859 14.2706 9.35793 14.2958C9.29726 14.321 9.2322 14.334 9.1665 14.334C9.1008 14.334 9.03574 14.321 8.97507 14.2958C8.91441 14.2706 8.85933 14.2336 8.813 14.187L7.1465 12.52C7.05275 12.4262 7.00008 12.2991 7.00008 12.1665C7.00008 12.0339 7.05275 11.9068 7.1465 11.813C7.24025 11.7192 7.36741 11.6666 7.5 11.6666C7.63259 11.6666 7.75975 11.7192 7.8535 11.813L9.1665 13.1265L12.1465 10.1465C12.1929 10.1 12.248 10.0632 12.3087 10.038C12.3693 10.0128 12.4343 9.9999 12.5 9.9999C12.5657 9.9999 12.6307 10.0128 12.6913 10.038C12.752 10.0632 12.8071 10.1 12.8535 10.1465Z" fill="var(--success-text)"/>
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" style={s} aria-hidden="true">
+      <path d="M11.5 6C11.5 9.05 9.05 11.5 6 11.5C2.95 11.5 0.5 9.05 0.5 6C0.5 2.95 2.95 0.5 6 0.5C9.05 0.5 11.5 2.95 11.5 6Z" fill="currentColor" stroke="currentColor"/>
+      <path d="M5.3 8.4498C5.1 8.6498 4.8 8.6498 4.6 8.4498L2.9 6.7498C2.7 6.5498 2.7 6.24981 2.9 6.04981C3.1 5.84981 3.4 5.84981 3.6 6.04981L4.95 7.39981L8.15 4.1998C8.35 3.9998 8.65 3.9998 8.85 4.1998C9.05 4.3998 9.05 4.6998 8.85 4.8998L5.3 8.4498Z" fill="white"/>
     </svg>
   );
-  if (status === 'Routed') return (
-    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <circle cx="6" cy="6" r="5.5" stroke="var(--icon)"/>
-      <path d="M3.5 6H8.5M8.5 6L6.5 4M8.5 6L6.5 8" stroke="var(--icon)" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  );
-  // In Progress / Closed
+  // Open / Not started / Routed / Closed
   return (
-    <svg viewBox="4 6 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <path d="M10 6C6.6915 6 4 8.6915 4 12C4 15.3085 6.6915 18 10 18C13.3085 18 16 15.3085 16 12C16 8.6915 13.3085 6 10 6ZM10 17C7.243 17 5 14.757 5 12C5 9.243 7.243 7 10 7C12.757 7 15 9.243 15 12C15 14.757 12.757 17 10 17ZM12.8535 10.1465C12.9 10.1929 12.9368 10.248 12.962 10.3087C12.9872 10.3693 13.0001 10.4343 13.0001 10.5C13.0001 10.5657 12.9872 10.6307 12.962 10.6913C12.9368 10.752 12.9 10.8071 12.8535 10.8535L9.52 14.187C9.47367 14.2336 9.41859 14.2706 9.35793 14.2958C9.29726 14.321 9.2322 14.334 9.1665 14.334C9.1008 14.334 9.03574 14.321 8.97507 14.2958C8.91441 14.2706 8.85933 14.2336 8.813 14.187L7.1465 12.52C7.05275 12.4262 7.00008 12.2991 7.00008 12.1665C7.00008 12.0339 7.05275 11.9068 7.1465 11.813C7.24025 11.7192 7.36741 11.6666 7.5 11.6666C7.63259 11.6666 7.75975 11.7192 7.8535 11.813L9.1665 13.1265L12.1465 10.1465C12.1929 10.1 12.248 10.0632 12.3087 10.038C12.3693 10.0128 12.4343 9.9999 12.5 9.9999C12.5657 9.9999 12.6307 10.0128 12.6913 10.038C12.752 10.0632 12.8071 10.1 12.8535 10.1465Z" fill="var(--icon)"/>
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" style={s} aria-hidden="true">
+      <path d="M9.822 9.9865C9.9945 10.202 9.959 10.517 9.7435 10.6895C9.0425 11.25 8.211 11.6515 7.3395 11.85C7.302 11.8585 7.265 11.8625 7.228 11.8625C7 11.8625 6.794 11.7055 6.741 11.4735C6.6795 11.2045 6.848 10.9365 7.1175 10.875C7.843 10.7095 8.5355 10.375 9.1195 9.908C9.3355 9.7365 9.6495 9.7705 9.8225 9.9865H9.822ZM10.498 3.8135C10.5845 3.991 10.7625 4.0945 10.948 4.0945C11.021 4.0945 11.096 4.0785 11.1665 4.044C11.415 3.923 11.518 3.624 11.397 3.3755C11.006 2.5725 10.428 1.853 9.7255 1.296C9.509 1.1255 9.195 1.161 9.023 1.377C8.8515 1.5935 8.8875 1.908 9.104 2.0795C9.69 2.544 10.1715 3.1435 10.498 3.8135ZM11.5 5.489C11.224 5.489 11 5.724 11 6C11 6.76 10.834 7.4895 10.5065 8.168C10.3865 8.417 10.491 8.7155 10.7395 8.8355C10.8095 8.869 10.8835 8.885 10.9565 8.885C11.1425 8.885 11.321 8.781 11.407 8.6025C11.8 7.787 11.9995 6.9115 11.9995 5.9995V5.977C11.9995 5.701 11.7755 5.488 11.4995 5.488L11.5 5.489ZM4.892 10.8765C4.1655 10.7125 3.473 10.3795 2.888 9.9135C2.6725 9.7425 2.358 9.777 2.1855 9.993C2.0135 10.209 2.049 10.5235 2.265 10.6955C2.967 11.2545 3.799 11.6545 4.671 11.8515C4.708 11.86 4.745 11.8635 4.782 11.8635C5.0105 11.8635 5.217 11.706 5.2695 11.474C5.3305 11.2045 5.1615 10.9375 4.892 10.8765ZM7.695 0.742C7.7555 0.4725 7.5855 0.2055 7.316 0.145C6.887 0.049 6.444 0 6 0H5.9965C5.542 0 5.0885 0.0515 4.648 0.153C4.379 0.215 4.211 0.4835 4.273 0.7525C4.3265 0.9835 4.5325 1.14 4.76 1.14C4.797 1.14 4.835 1.136 4.873 1.1275C5.24 1.043 5.618 1 5.997 1C6.367 0.9945 6.739 1.0405 7.098 1.121C7.3675 1.1805 7.635 1.012 7.695 0.742ZM0.822 4.0755C0.892 4.109 0.9655 4.1245 1.038 4.1245C1.2245 4.1245 1.403 4.02 1.489 3.841C1.811 3.169 2.2895 2.5665 2.873 2.0985C3.0885 1.9255 3.123 1.611 2.95 1.3955C2.777 1.18 2.462 1.1455 2.247 1.3185C1.548 1.8795 0.974 2.602 0.5875 3.408C0.468001 3.657 0.5735 3.9555 0.822 4.075V4.0755ZM1 6.01C0.9995 5.7345 0.7755 5.511 0.5 5.511H0.499001C0.223001 5.5115 -0.000499162 5.736 8.37291e-07 6.012C0.00200084 6.9235 0.203501 7.7985 0.598 8.613C0.6845 8.791 0.8625 8.895 1.048 8.895C1.121 8.895 1.1955 8.879 1.266 8.845C1.5145 8.7245 1.6185 8.4255 1.498 8.177C1.1695 7.499 1.002 6.77 1 6.0095V6.01Z" fill="currentColor"/>
     </svg>
   );
 }
@@ -104,40 +106,50 @@ export function SlaIcon({ type }) {
 
 // ─── Priority pill ────────────────────────────────────────────────────────────
 
-export const PRIORITY_COLORS = {
-  Critical: ColorHelpers.colorStyles.Red,
-  High:     ColorHelpers.colorStyles.Orange,
-  Medium:   ColorHelpers.colorStyles.YellowOrange,
-  Low:      ColorHelpers.colorStyles.Green,
+const PRIORITY_SENTIMENT = {
+  Critical: { bg: 'var(--danger-background)',  text: 'var(--danger-text)' },
+  High:     { bg: 'var(--warning-background)', text: 'var(--warning-text)' },
+  Medium:   { bg: 'var(--warning-background)', text: 'var(--warning-text)' },
+  Low:      { bg: 'var(--success-background)', text: 'var(--success-text)' },
 };
 
 export function PriorityPill({ priority }) {
-  const services = useServices();
   const iconSrc = PRIORITY_ICONS[priority];
+  const { bg, text } = PRIORITY_SENTIMENT[priority] ?? PRIORITY_SENTIMENT.Medium;
   return (
-    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 4,
+      padding: '2px 6px', borderRadius: 4,
+      background: bg, color: text,
+      fontSize: 12, fontWeight: 400, lineHeight: '16px', whiteSpace: 'nowrap',
+    }}>
       {iconSrc && <img src={iconSrc} width={12} height={12} alt="" style={{ flexShrink: 0 }} />}
       {priority}
-    </Pill>
+    </span>
   );
 }
 
+const PILL_BASE = {
+  display: 'inline-flex', alignItems: 'center', gap: 4,
+  padding: '2px 6px', borderRadius: 4,
+  background: 'var(--background-medium)', color: 'var(--text)',
+  fontSize: 12, fontWeight: 400, lineHeight: '16px', whiteSpace: 'nowrap',
+};
+
 export function StatusCell({ status }) {
-  const services = useServices();
   return (
-    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+    <span style={PILL_BASE}>
       <StatusIcon status={status} />
       {status}
-    </Pill>
+    </span>
   );
 }
 
 export function IssueTypePill({ type }) {
-  const services = useServices();
   return (
-    <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+    <span style={PILL_BASE}>
       {type}
-    </Pill>
+    </span>
   );
 }
 
@@ -147,7 +159,7 @@ export const SLA_TEXT_COLOR = { normal: 'var(--text-weak)', warning: 'var(--text
 
 export function SlaCell({ sla, slaType }) {
   return (
-    <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: SLA_TEXT_COLOR[slaType] }}>
+    <span style={{ ...typoUpdated, display: 'flex', alignItems: 'center', gap: 6, color: SLA_TEXT_COLOR[slaType] }}>
       <SlaIcon type={slaType} />
       {sla}
     </span>

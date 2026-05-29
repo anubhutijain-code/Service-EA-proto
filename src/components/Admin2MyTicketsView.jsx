@@ -3,12 +3,15 @@ import { TICKETS, CURRENT_USER } from '../data/tickets';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
 import { StatusCell, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
-import { Pill } from 'asana/web/ui/pills/pill';
-import * as ColorHelpers from 'asana/web/ui/colors/color_helpers';
 import { TabState } from 'asana/web/ui/tabs/state/tab_state';
 import { TabList } from 'asana/web/ui/tabs/tab_list';
 import { Tab } from 'asana/web/ui/tabs/tab';
 import { useServices } from '../contexts/ServicesContext';
+
+const QUEUE_ICON_COLOR = {
+  'IT Ops - T1': 'var(--customization-blue-light)',
+  'HR Payroll':  'var(--customization-green-light)',
+};
 
 const TICKET_ACCESSORS = {
   status:   t => t.status,
@@ -71,8 +74,8 @@ function TableRow({ ticket, isScrolled }) {
       <div className={`${CELL} sticky left-[20px]  z-[1] bg-background-weak group-hover:bg-background-medium w-[100px] shrink-0`} style={typoTicketNo}>
         {ticket.id}
       </div>
-      <div className={`${CELL} sticky left-[120px] z-[1] bg-background-weak group-hover:bg-background-medium w-[300px] shrink-0`} style={{ ...(isScrolled ? NAME_SHADOW : {}), ...typoName }}>
-        <span className="truncate">{ticket.name}</span>
+      <div className={`${CELL} sticky left-[120px] z-[1] bg-background-weak group-hover:bg-background-medium w-[300px] shrink-0`} style={isScrolled ? NAME_SHADOW : undefined}>
+        <span className="truncate" style={{ ...typoName, fontWeight: ticket.hasActivity ? 600 : 400 }}>{ticket.name}</span>
       </div>
       <div className={`${CELL} w-[130px] shrink-0`} style={typoPriority}>
         <PriorityPill priority={ticket.priority} />
@@ -81,9 +84,12 @@ function TableRow({ ticket, isScrolled }) {
         <StatusCell status={ticket.status} />
       </div>
       <div className={`${CELL} w-[155px] shrink-0`}>
-        <Pill color={ColorHelpers.colorStyles.CoolGray} size="medium" services={services}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 6px', borderRadius: 4, background: 'var(--background-medium)', color: 'var(--text)', fontSize: 12, fontWeight: 400, lineHeight: '16px', whiteSpace: 'nowrap' }}>
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="none" style={{ flexShrink: 0, color: QUEUE_ICON_COLOR[ticket.queue] ?? 'var(--icon)' }} aria-hidden="true">
+            <path d="M3.18012 0H4.77019C5.86335 0 6.26087 0.0987653 6.70807 0.345679C7.10559 0.54321 7.45342 0.888889 7.65217 1.28395C7.85093 1.67901 8 2.07407 8 3.20988V4.79012C8 5.87654 7.90062 6.2716 7.65217 6.71605C7.45342 7.11111 7.10559 7.45679 6.70807 7.65432C6.31056 7.85185 5.91304 8 4.77019 8H3.18012C2.08696 8 1.68944 7.90123 1.24224 7.65432C0.84472 7.45679 0.496894 7.11111 0.298137 6.71605C0.0993788 6.22222 0 5.82716 0 4.74074V3.16049C0 2.07407 0.0993788 1.67901 0.347826 1.23457C0.546584 0.839506 0.89441 0.493827 1.29193 0.296296C1.68944 0.0987654 2.08696 0 3.18012 0Z" fill="currentColor"/>
+          </svg>
           {ticket.queue ?? 'IT Ops - T1'}
-        </Pill>
+        </span>
       </div>
       <div className={`${CELL} w-[101px] shrink-0`}>
         <SlaCell sla={ticket.sla} slaType={ticket.slaType} />

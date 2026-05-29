@@ -90,7 +90,8 @@ Remaining modes appear in an expandable More/Less toggle.
 
 **admin2** — Performance · *Queues*: IT Ops T1 + HR Payroll · *Knowledge base*: All KB · Suggestions · *Admin*: Queue settings; **EA only**: Inbox (2nd position); **GA+Vision**: My Tickets (2nd position); **Vision only**: Overview (Home) · AI resolved · Toolkit (Playbooks · Agents · Assets)
 
-**agent** — **EA**: *Queues*: IT Ops T1 (default landing), *Toolkit*: Knowledge Base; **GA/Vision**: My Tickets, @mentions/Collaborating, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets (Vision only)
+**agent** — **EA**: *Queues*: IT Ops T1 (default landing), *Toolkit*: Knowledge Base; **GA/Vision**: My Tickets, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets (Vision only); **Vision only**: @mentions
+> `/my-tickets` route: GA renders `Admin2MyTicketsView` (queue table) for both `admin2` and `agent`; Vision renders `AgentMyTicketsView` (3-pane workbench). Route condition: `(role === 'admin2' || role === 'agent') && version === 'ga'`.
 
 **agent3** — Overview (Agent Home), My Tickets, Collaborating, *Team*: Unassigned · All Tickets, *Reference*: Knowledge Base · Assets
 

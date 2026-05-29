@@ -408,7 +408,7 @@ function AgentNavContent({ activeItem, onSelect }) {
   return (
     <>
       {version !== 'ea' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
-      {version !== 'ea' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
+      {version === 'vision' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
 
       <SectionLabel label="Queues" />
       <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
