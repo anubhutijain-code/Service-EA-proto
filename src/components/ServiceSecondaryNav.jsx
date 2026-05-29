@@ -407,7 +407,7 @@ function AgentNavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      {version !== 'ea' && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
+      <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
       {version === 'vision' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
 
       <SectionLabel label="Queues" />
@@ -458,14 +458,14 @@ function SubmitterNavContent({ activeItem, onSelect }) {
 // ── Admin 2: command center model ─────────────────────────────────────────────
 function Admin2NavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
-  const { uiDevPlayground } = useFeatureFlags();
+  const { uiDevPlayground, filteredInbox } = useFeatureFlags();
   return (
     <>
       {version === 'vision' && <NavItem label="Overview"   Icon={OverviewIcon}  active={activeItem === 'Home'}       onClick={() => onSelect('Home')} />}
       {version === 'vision' && <NavItem label="AI resolved"    Icon={InboxIcon} badge={24} active={activeItem === 'Requests'} onClick={() => onSelect('Requests')} />}
       <NavItem label="Performance" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
-      {(version === 'ga' || version === 'vision') && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
-      {version === 'ea' && <NavItem label="Inbox" Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
+      {(version !== 'ea' || !filteredInbox) && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
+      {version === 'ea' && filteredInbox && <NavItem label="Inbox" Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
 
       <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
       <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
@@ -522,7 +522,7 @@ function FlagToggle({ value, onChange }) {
   );
 }
 
-function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground }) {
+function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox }) {
   const [open, setOpen] = useState(false);
   const [flyoutPos, setFlyoutPos] = useState({ left: 0, bottom: 0 });
   const triggerRef = useRef(null);
@@ -628,6 +628,24 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, set
             <span>UI-dev-playground</span>
             <FlagToggle value={uiDevPlayground} onChange={setUiDevPlayground} />
           </div>
+          <div
+            onClick={() => setFilteredInbox(!filteredInbox)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--color-text)',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-background-medium)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <span>Filtered inbox</span>
+            <FlagToggle value={filteredInbox} onChange={setFilteredInbox} />
+          </div>
         </div>
       )}
     </div>
@@ -641,7 +659,7 @@ const MAX_WIDTH = 260;
 
 export default function ServiceSecondaryNav({ activeItem, onSelect, role, width = MIN_WIDTH, onResize }) {
   const sharedProps = { activeItem, onSelect };
-  const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground } = useFeatureFlags();
+  const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox } = useFeatureFlags();
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -686,6 +704,8 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
           setBulkCreation={setBulkCreation}
           uiDevPlayground={uiDevPlayground}
           setUiDevPlayground={setUiDevPlayground}
+          filteredInbox={filteredInbox}
+          setFilteredInbox={setFilteredInbox}
         />
       </div>
 

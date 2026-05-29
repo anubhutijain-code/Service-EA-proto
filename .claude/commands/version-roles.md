@@ -22,9 +22,9 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 | Assets page | ✗ | ✗ | ✓ |
 | Playbooks / Automations page | ✗ | ✗ | ✓ |
 | admin2: Overview (Home) nav item | ✗ | ✗ | ✓ |
-| admin2: My Tickets nav item | ✗ | ✓ | ✓ |
+| admin2: My Tickets nav item | ✓ | ✓ | ✓ |
 | admin2: "AI resolved" nav item (Vision label for Activity/Inbox) | ✗ | ✗ | ✓ |
-| admin2: Inbox nav item (Service mode, 2nd position) | ✓ | ✗ | ✗ |
+| admin2: Inbox nav item (Service mode, 2nd position) | ✗ | ✗ | ✗ |
 | IT queue (`/tickets`, `/tickets/:id`) | ✗ | ✗ | ✓ |
 | HR queue (`/hr-tickets`, `/hr-tickets/:id`) | ✗ | ✗ | ✓ |
 | Optimize page (`/optimize`) | ✗ | ✗ | ✓ |
@@ -38,6 +38,7 @@ These are **cross-version** toggles stored in localStorage, independent of the v
 | Flag | localStorage key | Default | EA effect | GA/Vision effect |
 |------|-----------------|---------|-----------|-----------------|
 | `bulkCreation` | `ff_bulkCreation` | `false` | Empty state → two-button mode (Sync from GDrive + Create from scratch); "Add KB" opens `CreateKnowledgeBaseModal`; `GoogleDriveConnectModal` uses multi-select checkboxes; `handleFoldersSync` creates article stubs immediately | `GoogleDriveConnectModal` uses multi-select |
+| `filteredInbox` | `ff_filteredInbox` | `false` | EA only: replaces My Tickets nav item with Inbox; `/my-tickets` route falls back to `AgentMyTicketsView` | no effect (My Tickets always shown in GA/Vision) |
 
 **Gate pattern for runtime flags:**
 ```jsx
@@ -91,7 +92,7 @@ Remaining modes appear in an expandable More/Less toggle.
 **admin2** — Performance · *Queues*: IT Ops T1 + HR Payroll · *Knowledge base*: All KB · Suggestions · *Admin*: Queue settings; **EA only**: Inbox (2nd position); **GA+Vision**: My Tickets (2nd position); **Vision only**: Overview (Home) · AI resolved · Toolkit (Playbooks · Agents · Assets)
 
 **agent** — **EA**: *Queues*: IT Ops T1 (default landing), *Toolkit*: Knowledge Base; **GA/Vision**: My Tickets, *Queues*: IT Ops T1, *Reporting*: My Performance, *Toolkit*: Knowledge Base · Assets (Vision only); **Vision only**: @mentions
-> `/my-tickets` route: GA renders `Admin2MyTicketsView` (queue table) for both `admin2` and `agent`; Vision renders `AgentMyTicketsView` (3-pane workbench). Route condition: `(role === 'admin2' || role === 'agent') && version === 'ga'`.
+> `/my-tickets` route: EA+GA renders `Admin2MyTicketsView` (queue table) for both `admin2` and `agent`; Vision renders `AgentMyTicketsView` (3-pane workbench). Route condition: `(role === 'admin2' || role === 'agent') && (version === 'ea' || version === 'ga')`.
 
 **agent3** — Overview (Agent Home), My Tickets, Collaborating, *Team*: Unassigned · All Tickets, *Reference*: Knowledge Base · Assets
 

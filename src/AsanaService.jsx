@@ -33,7 +33,7 @@ import AgentsView from './components/AgentsView';
 import RecommendationsView from './components/RecommendationsView';
 import ArticleDetailView from './components/ArticleDetailView';
 import { VersionProvider, useVersion } from './contexts/VersionContext';
-import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
+import { FeatureFlagProvider, useFeatureFlags } from './contexts/FeatureFlagContext';
 import VersionToggle from './components/VersionToggle';
 import TestPageView from './components/TestPageView';
 import AdminSettingsView from './components/AdminSettingsView';
@@ -184,7 +184,7 @@ const ROUTE_VERSION_GATES = {
   '/assets':         ['vision'],
   '/automations':    ['vision'],
   '/agents':         ['vision'],
-  '/my-tickets':     ['ga', 'vision'],
+  '/my-tickets':     ['ea', 'ga', 'vision'],
   '/my-performance': ['ga', 'vision'],
   '/collaborating':  ['vision'],
 };
@@ -243,6 +243,7 @@ export default function AsanaService() {
   const { mode: activeMode, serviceNav: activeServiceNav, workItem: workActiveItem } =
     getRouteState(location.pathname);
   const { version } = useVersion();
+  const { filteredInbox } = useFeatureFlags();
 
   const [role, setRole] = useState('admin2');
 
@@ -527,7 +528,7 @@ export default function AsanaService() {
           <Route path="/my-dashboard" element={<DashboardView />} />
           {/* Agent workbench routes */}
           <Route path="/my-tickets" element={
-            (role === 'admin2' || role === 'agent') && version === 'ga'
+            (role === 'admin2' || role === 'agent') && (version === 'ga' || (version === 'ea' && !filteredInbox))
               ? <Admin2MyTicketsView />
               : <AgentMyTicketsView />
           } />
