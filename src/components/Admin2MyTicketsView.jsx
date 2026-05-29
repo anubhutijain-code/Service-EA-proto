@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TICKETS, CURRENT_USER } from '../data/tickets';
 import FilterPanel, { applyFilters } from './ui/FilterPanel';
-import { StatusCell, SlaCell, PriorityPill, PersonCell, typoTicketNo, typoName, typoPriority, typoStatus, typoUpdated } from './ui/TicketCells';
+import { StatusCell, SlaCell, PriorityPill, typoTicketNo, typoName, typoPriority, typoStatus } from './ui/TicketCells';
 import TicketMoreMenu from './ui/TicketMoreMenu';
 import { TabState } from 'asana/web/ui/tabs/state/tab_state';
 import { TabList } from 'asana/web/ui/tabs/tab_list';
@@ -46,14 +46,11 @@ function TableHeader({ isScrolled }) {
       {/* Activity dot column — no label */}
       <div className="sticky left-0 bg-[var(--surface)] z-[3] w-[20px] shrink-0" />
       <div className={`${COL} sticky left-[20px]  bg-[var(--surface)] z-[3] w-[100px] shrink-0`}>#number</div>
-      <div className={`${COL} sticky left-[120px] bg-[var(--surface)] z-[3] w-[300px] shrink-0`} style={isScrolled ? NAME_SHADOW : {}}>Name</div>
+      <div className={`${COL} sticky left-[120px] bg-[var(--surface)] z-[3] flex-1 min-w-[200px]`} style={isScrolled ? NAME_SHADOW : {}}>Name</div>
       <div className={`${COL} w-[130px] shrink-0`}>Priority</div>
       <div className={`${COL} w-[175px] shrink-0`}>Status</div>
       <div className={`${COL} w-[155px] shrink-0`}>Queue</div>
       <div className={`${COL} w-[101px] shrink-0`}>SLA</div>
-      <div className={`${COL} w-[155px] shrink-0`}>Created on</div>
-      <div className={`${COL} w-[155px] shrink-0`}>Last updated</div>
-      <div className={`${COL} flex-1 min-w-[165px]`}>Requested by</div>
     </div>
   );
 }
@@ -74,7 +71,7 @@ function TableRow({ ticket, isScrolled }) {
       <div className={`${CELL} sticky left-[20px]  z-[1] bg-background-weak group-hover:bg-background-medium w-[100px] shrink-0`} style={typoTicketNo}>
         {ticket.id}
       </div>
-      <div className={`${CELL} sticky left-[120px] z-[1] bg-background-weak group-hover:bg-background-medium w-[300px] shrink-0`} style={isScrolled ? NAME_SHADOW : undefined}>
+      <div className={`${CELL} sticky left-[120px] z-[1] bg-background-weak group-hover:bg-background-medium flex-1 min-w-[200px]`} style={isScrolled ? NAME_SHADOW : undefined}>
         <span className="truncate" style={{ ...typoName, fontWeight: ticket.hasActivity ? 600 : 400 }}>{ticket.name}</span>
       </div>
       <div className={`${CELL} w-[130px] shrink-0`} style={typoPriority}>
@@ -93,15 +90,6 @@ function TableRow({ ticket, isScrolled }) {
       </div>
       <div className={`${CELL} w-[101px] shrink-0`}>
         <SlaCell sla={ticket.sla} slaType={ticket.slaType} />
-      </div>
-      <div className={`${CELL} w-[155px] shrink-0`} style={typoUpdated}>
-        {ticket.date}
-      </div>
-      <div className={`${CELL} w-[155px] shrink-0`} style={typoUpdated}>
-        {ticket.updated}
-      </div>
-      <div className={`${CELL} flex-1 min-w-[165px] overflow-hidden`}>
-        <PersonCell person={ticket.requester} nameOnly />
       </div>
       <div
         className="absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
@@ -237,7 +225,7 @@ export default function Admin2MyTicketsView() {
           style={{ overscrollBehavior: 'none' }}
           onScroll={e => setIsScrolled(e.currentTarget.scrollLeft > 0)}
         >
-          <div style={{ minWidth: '100%', width: 'max-content' }}>
+          <div style={{ minWidth: '100%' }}>
             <TableHeader isScrolled={isScrolled} />
             {rows.length > 0
               ? rows.map(t => (
