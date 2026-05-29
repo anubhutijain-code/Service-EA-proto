@@ -37,7 +37,7 @@ import VersionToggle from './components/VersionToggle';
 import TestPageView from './components/TestPageView';
 import AdminSettingsView from './components/AdminSettingsView';
 
-// NavBar height  = h-11 = 2.75rem = 44px
+// NavBar height  = h-[48px] = 48px
 // ModeSidebar    = w-16 = 4rem    = 64px
 // SecondaryNav   = w-[182px]
 
@@ -348,7 +348,7 @@ export default function AsanaService() {
     <div className="fixed inset-0 overflow-hidden" style={{ background: 'var(--surface)' }}>
 
       {/* ── Top bar ─────────────────────────────────────────────── z-50 */}
-      <div className="absolute inset-x-0 top-0 h-12 z-50">
+      <div className="absolute inset-x-0 top-0 h-[48px] z-50">
         <NavBar
           onToggleSidebar={() => setSidebarOpen(o => !o)}
           onOpenSearch={handleOpenSearch}
@@ -359,7 +359,7 @@ export default function AsanaService() {
 
       {/* ── Mode sidebar ────────────────────────────── left-0, below top bar */}
       {sidebarOpen && (
-        <div className="absolute top-12 bottom-0 z-40" style={{ left: 0, width: 64 }}>
+        <div className="absolute top-[48px] bottom-0 z-40" style={{ left: 0, width: 64 }}>
           <ModeSidebar active={activeMode} onSelect={handleSelectMode} role={role} onRoleChange={handleRoleChange} />
         </div>
       )}
@@ -367,7 +367,7 @@ export default function AsanaService() {
       {/* ── Secondary nav ──────────────── left 64px, service or work mode */}
       {secondaryVisible && (
         <div
-          className="absolute top-12 bottom-0 z-40"
+          className="absolute top-[48px] bottom-0 z-40"
           style={{ left: 64, width: secondaryNavWidth }}
         >
           {activeMode === 'service' && (
@@ -392,7 +392,7 @@ export default function AsanaService() {
 
       {/* ── Main content ─────────── fills remaining space, adjusts with sidebars */}
       <div
-        className="absolute top-12 bottom-0 right-0 overflow-hidden"
+        className="absolute top-[48px] bottom-0 right-0 overflow-hidden"
         style={{
           left: mainLeft,
           borderTop: '1px solid var(--color-border)',
