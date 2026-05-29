@@ -26,11 +26,11 @@
 .SuggestionsListScroll {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 24px;
+  align-items: stretch;
+  gap: 0;
 }
 
 .SuggestionsPane {
@@ -69,16 +69,65 @@
   animation: hoverCardIn 160ms cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
+/* ── Compact header ── */
+
+.SuggestionsCompactHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-weak);
+  flex-shrink: 0;
+}
+
+.SuggestionsCompactHeader-cell {
+  font-size: 12px;
+  font-weight: 400;
+  color: ColorTokens.$text-weak;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.SuggestionsCompactHeader-cellNumber {
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.SuggestionsCompactHeader-cellTitle {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.SuggestionsCompactHeader-cellAction {
+  width: 120px;
+  flex-shrink: 0;
+  padding: 0 12px;
+}
+
+.SuggestionsCompactHeader-cellTickets {
+  width: 320px;
+  flex-shrink: 0;
+  padding: 0 12px;
+}
+
+.SuggestionsCompactHeader--paneOpen .SuggestionsCompactHeader-cellAction,
+.SuggestionsCompactHeader--paneOpen .SuggestionsCompactHeader-cellTickets {
+  display: none;
+}
+
 /* ── Cards ── */
 
 .SuggestionCard {
   width: 100%;
-  max-width: 600px;
   text-align: left;
   background: var(--color-background-weak);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: 16px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 12px 16px;
   cursor: pointer;
   display: flex;
   flex-direction: row;
@@ -88,18 +137,15 @@
 }
 
 .SuggestionCard-iconChip {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: BorderRadiusTokens.$medium;
-  background: ColorTokens.$selected-background;
+  background: ColorTokens.$background-medium;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.SuggestionCard-iconChip--warning {
-  background: ColorTokens.$warning-background;
+  color: ColorTokens.$icon;
 }
 
 .SuggestionCard-text {
@@ -120,6 +166,105 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Compact table layout cells */
+
+.SuggestionCard-rowNumber {
+  width: 20px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: ColorTokens.$text-disabled;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.SuggestionCard-titleCell {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  letter-spacing: -0.15px;
+  color: ColorTokens.$text;
+}
+
+.SuggestionCard-actionCell {
+  width: 120px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+}
+
+.SuggestionCard-ticketsCell {
+  width: 320px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.SuggestionCard-actionPill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: BorderRadiusTokens.$small;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.SuggestionCard-actionPill--draft {
+  background: ColorTokens.$selected-background;
+  color: ColorTokens.$selected-text;
+}
+
+.SuggestionCard-actionPill--edit {
+  background: ColorTokens.$warning-background;
+  color: ColorTokens.$warning-text;
+}
+
+.SuggestionCard-ticketPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: BorderRadiusTokens.$small;
+  background: ColorTokens.$background-medium;
+  font-size: 12px;
+  font-weight: 400;
+  color: ColorTokens.$text;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.SuggestionCard-ticketMorePill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: BorderRadiusTokens.$small;
+  background: ColorTokens.$background-medium;
+  font-size: 12px;
+  font-weight: 400;
+  color: ColorTokens.$text-weak;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.SuggestionCard--paneOpen .SuggestionCard-actionCell,
+.SuggestionCard--paneOpen .SuggestionCard-ticketsCell {
+  display: none;
 }
 
 .SuggestionCard-toolbar {
@@ -181,8 +326,17 @@
 
 .SuggestionCard--selected {
   background: var(--color-primary-background);
-  border-color: ColorTokens.$selected-border;
-  box-shadow: BoxShadowColorTokens.$box-shadow-medium;
+}
+
+.SuggestionCard--compact {
+  height: 56px;
+  padding: 0 16px;
+  gap: 0;
+}
+
+.SuggestionCard--selected .SuggestionCard-iconChip {
+  background: ColorTokens.$selected-background;
+  color: ColorTokens.$selected-icon;
 }
 
 /* ── Narrow breakpoint (<1280px): horizontal card strip above detail pane ── */
@@ -207,6 +361,7 @@
     overflow-y: hidden;
     padding: 16px 24px;
     gap: 12px;
+    align-items: flex-start;
   }
 
   .SuggestionsPane {
@@ -217,5 +372,13 @@
   .SuggestionCard {
     width: 400px;
     flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+  }
+
+  .SuggestionCard--selected {
+    border-color: ColorTokens.$selected-border;
+    box-shadow: BoxShadowColorTokens.$box-shadow-medium;
   }
 }

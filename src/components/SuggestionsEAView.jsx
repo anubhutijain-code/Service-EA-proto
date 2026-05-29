@@ -5,8 +5,8 @@ import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_bu
 import { StatusChip, Button } from '../ui';
 import Pill from './Pill';
 import styles from './_suggestions_ea_view.module.scss';
-import writeIcon from '../../assets/icons/write.svg';
-import iterateIcon from '../../assets/icons/iterate.svg';
+import filterIcon from '../../assets/icons/Filter (12px).svg';
+import sortIcon from '../../assets/icons/Sort (12px).svg';
 import ticketHIcon from '../../assets/icons/TicketHorizontalIcon (16px).svg';
 import closePaneIcon from '../../assets/icons/closepane.svg';
 
@@ -138,13 +138,17 @@ function DismissIcon() {
 }
 
 function CardActionIcon({ type }) {
+  if (type === 'edit') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 0C3.589 0 0 3.589 0 8C0 9.779 0.5935 11.4845 1.6585 12.8705L0.0965 14.0255C0.0587483 14.0532 0.0300814 14.0915 0.0141343 14.1356C-0.00181275 14.1796 -0.00432168 14.2274 0.00692566 14.2729C0.018173 14.3184 0.04267 14.3595 0.0773104 14.391C0.111951 14.4225 0.155174 14.4431 0.2015 14.45L4.1375 15.0405C4.267 15.0605 4.3875 14.971 4.4065 14.8415L4.9975 10.906C5.00423 10.8597 4.99713 10.8125 4.97709 10.7703C4.95706 10.7281 4.92498 10.6927 4.8849 10.6687C4.84482 10.6446 4.79853 10.633 4.75184 10.6351C4.70515 10.6373 4.66015 10.6533 4.6225 10.681L2.865 11.9785C1.98096 10.8406 1.50073 9.44093 1.5 8C1.5 4.416 4.416 1.5 8 1.5C11.584 1.5 14.5 4.416 14.5 8C14.5 9.8965 13.6745 11.694 12.235 12.931C12.1603 12.9952 12.099 13.0735 12.0546 13.1614C12.0101 13.2493 11.9835 13.3451 11.9761 13.4434C11.9687 13.5416 11.9807 13.6403 12.0114 13.7339C12.0422 13.8275 12.091 13.9141 12.1552 13.9888C12.2849 14.1396 12.4692 14.2327 12.6676 14.2477C12.7658 14.2551 12.8645 14.2431 12.9581 14.2123C13.0517 14.1816 13.1383 14.1327 13.213 14.0685C14.0875 13.3175 14.7894 12.3864 15.2704 11.3389C15.7514 10.2913 16.0003 9.1522 16 7.9995C16 3.5885 12.41 0 7.9995 0H8Z" fill="currentColor"/>
+      </svg>
+    );
+  }
   return (
-    <img
-      src={type === 'edit' ? iterateIcon : writeIcon}
-      width={16}
-      height={16}
-      alt=""
-    />
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M15.217 0.783039C14.7151 0.282456 14.0351 0.00134277 13.3263 0.00134277C12.6174 0.00134277 11.9374 0.282456 11.4355 0.783039L5.236 6.98204C4.98264 7.23642 4.78941 7.54427 4.6705 7.88304L3.5625 11.047C3.4937 11.2409 3.48152 11.4504 3.52739 11.6509C3.57325 11.8515 3.67527 12.0348 3.8215 12.1795C3.96637 12.3254 4.14968 12.427 4.35009 12.4727C4.55049 12.5184 4.75975 12.5062 4.9535 12.4375L8.118 11.3305C8.45666 11.2112 8.76433 11.0177 9.0185 10.764L15.2175 4.56554C15.4667 4.31784 15.6642 4.02314 15.7986 3.69854C15.933 3.37393 16.0016 3.02587 16.0005 2.67454C16.0015 2.32323 15.9327 1.97522 15.7983 1.65064C15.6639 1.32605 15.4665 1.03134 15.2175 0.783539L15.217 0.783039ZM4.6225 11.4935C4.6095 11.498 4.5695 11.513 4.5285 11.472C4.51563 11.4604 4.50662 11.4451 4.50269 11.4282C4.49876 11.4113 4.50009 11.3937 4.5065 11.3775L5.522 8.47804L7.5225 10.479L4.6225 11.4935ZM14.51 3.85804L8.4125 9.95554L6.045 7.58754L12.1425 1.49004C12.2979 1.33455 12.4825 1.21127 12.6857 1.12727C12.8889 1.04327 13.1066 1.0002 13.3265 1.00054C13.7555 1.00054 14.184 1.16354 14.51 1.49004C14.8265 1.80604 15 2.22704 15 2.67404C15.0006 2.89397 14.9576 3.11184 14.8735 3.31506C14.7894 3.51829 14.6658 3.70283 14.51 3.85804ZM15 7.50004V12C15 13.6545 13.6545 15 12 15H4C2.3455 15 1 13.6545 1 12V4.00004C1 2.34554 2.3455 1.00004 4 1.00004H8.5C8.63261 1.00004 8.75979 1.05272 8.85355 1.14649C8.94732 1.24025 9 1.36743 9 1.50004C9 1.63265 8.94732 1.75982 8.85355 1.85359C8.75979 1.94736 8.63261 2.00004 8.5 2.00004H4C2.897 2.00004 2 2.89704 2 4.00004V12C2 13.103 2.897 14 4 14H12C13.103 14 14 13.103 14 12V7.50004C14 7.36743 14.0527 7.24025 14.1464 7.14649C14.2402 7.05272 14.3674 7.00004 14.5 7.00004C14.6326 7.00004 14.7598 7.05272 14.8536 7.14649C14.9473 7.24025 15 7.50004 15 7.50004Z" fill="currentColor"/>
+    </svg>
   );
 }
 
@@ -470,42 +474,71 @@ function CardToolbarTooltip({ label, children }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, archiving, onClick, onComplete, onDismiss }) {
+function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, index, onClick, onComplete, onDismiss }) {
   const { actionType, title, sourceTickets, moreCount } = suggestion;
-  const sourceLine = `Asked in ${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
+  const sourceLine = `${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
+
+  const className = [
+    styles.SuggestionCard,
+    selected && styles['SuggestionCard--selected'],
+    archiving && styles['SuggestionCard--archiving'],
+    compact && styles['SuggestionCard--compact'],
+    compact && paneOpen && styles['SuggestionCard--paneOpen'],
+  ].filter(Boolean).join(' ');
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${styles.SuggestionCard}${selected ? ` ${styles['SuggestionCard--selected']}` : ''}${archiving ? ` ${styles['SuggestionCard--archiving']}` : ''}`}
-    >
-      <div className={`${styles['SuggestionCard-iconChip']}${actionType === 'edit' ? ` ${styles['SuggestionCard-iconChip--warning']}` : ''}`}>
-        <CardActionIcon type={actionType} />
-      </div>
-      <div className={styles['SuggestionCard-text']}>
-        <p className={styles['SuggestionCard-title']} style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 14,
-          fontWeight: 500,
-          lineHeight: '20px',
-          letterSpacing: '-0.15px',
-          color: 'var(--text)',
-        }}>
-          {title}
-        </p>
-        <p className={styles['SuggestionCard-subtitle']} style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 12,
-          fontWeight: 400,
-          lineHeight: '18px',
-          color: 'var(--text-weak)',
-        }}>
-          {sourceLine}
-        </p>
-      </div>
+    <button type="button" onClick={onClick} className={className}>
+      {compact ? (
+        <>
+          <span className={styles['SuggestionCard-rowNumber']}>{index}</span>
+          <span className={styles['SuggestionCard-titleCell']}>{title}</span>
+          <span className={styles['SuggestionCard-actionCell']}>
+            <span className={`${styles['SuggestionCard-actionPill']} ${styles[`SuggestionCard-actionPill--${actionType}`]}`}>
+              {actionType === 'draft' ? 'New article' : 'Update'}
+            </span>
+          </span>
+          <span className={styles['SuggestionCard-ticketsCell']}>
+            {sourceTickets.map(t => (
+              <span key={t} className={styles['SuggestionCard-ticketPill']}>
+                <img src={ticketHIcon} width={12} height={12} alt="" />
+                {t}
+              </span>
+            ))}
+            {moreCount > 0 && (
+              <span className={styles['SuggestionCard-ticketMorePill']}>+{moreCount} more</span>
+            )}
+          </span>
+        </>
+      ) : (
+        <>
+          <div className={styles['SuggestionCard-iconChip']}>
+            <CardActionIcon type={actionType} />
+          </div>
+          <div className={styles['SuggestionCard-text']}>
+            <p className={styles['SuggestionCard-title']} style={{
+              margin: 0,
+              fontFamily: SFT,
+              fontSize: 14,
+              fontWeight: 500,
+              lineHeight: '20px',
+              letterSpacing: '-0.15px',
+              color: 'var(--text)',
+            }}>
+              {title}
+            </p>
+            <p className={styles['SuggestionCard-subtitle']} style={{
+              margin: 0,
+              fontFamily: SFT,
+              fontSize: 12,
+              fontWeight: 400,
+              lineHeight: '18px',
+              color: 'var(--text-weak)',
+            }}>
+              {sourceLine}
+            </p>
+          </div>
+        </>
+      )}
       <div className={styles['SuggestionCard-toolbar']}>
         <CardToolbarTooltip label="Mark as done">
           <button
@@ -756,6 +789,7 @@ export default function SuggestionsEAView() {
     catch { return {}; }
   });
   const [hoverState, setHoverState] = useState(null);
+  const [viewMode, setViewMode] = useState('compact');
   const [archivedIds, setArchivedIds] = useState(new Set());
   const [archivingIds, setArchivingIds] = useState(new Set());
   const navigate = useNavigate();
@@ -886,7 +920,7 @@ export default function SuggestionsEAView() {
             letterSpacing: '-0.15px',
             color: 'var(--text-weak)',
           }}>
-            Patterns detected across your ticket history. Each recommendation includes source evidence and a suggested action.
+            Patterns detected across your ticket history.
           </p>
         </div>
         <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
@@ -898,14 +932,91 @@ export default function SuggestionsEAView() {
       <div className={styles.SuggestionsContent}>
 
         {/* Left list panel */}
-        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none' }}>
+        <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none', maxWidth: 'none' }}>
+          {/* Filter / Sort toolbar */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '14px 16px',
+            borderBottom: '1px solid var(--border)',
+            background: 'var(--background-weak)',
+            flexShrink: 0,
+          }}>
+            <button style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              padding: '5px 8px', borderRadius: 6, border: 'none',
+              background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+              fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
+            }}>
+              <img src={filterIcon} width={12} height={12} alt="" />
+              Filter
+            </button>
+            <button style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              padding: '5px 8px', borderRadius: 6, border: 'none',
+              background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+              fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
+            }}>
+              <img src={sortIcon} width={12} height={12} alt="" />
+              Sort: Relevance
+            </button>
+            {/* View mode toggle */}
+            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
+              <button
+                onClick={() => setViewMode('list')}
+                aria-label="List view"
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                  background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
+                  color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
+                }}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                  <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                  <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                </svg>
+              </button>
+              <button
+                onClick={() => setViewMode('compact')}
+                aria-label="Compact view"
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                  background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
+                  color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
+                }}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          {viewMode === 'compact' && (
+            <div className={`${styles.SuggestionsCompactHeader}${(selected || paneClosing) ? ` ${styles['SuggestionsCompactHeader--paneOpen']}` : ''}`}>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellNumber']}`}>#</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>Suggestion</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellAction']}`}>Action type</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTickets']}`}>Source tickets</span>
+            </div>
+          )}
           <div className={styles.SuggestionsListScroll}>
-            {visible.map(s => (
+            {visible.map((s, i) => (
               <SuggestionCard
                 key={s.id}
                 suggestion={s}
+                index={i + 1}
+                paneOpen={!!(selected || paneClosing)}
                 selected={selectedId === s.id}
                 archiving={archivingIds.has(s.id)}
+                compact={viewMode === 'compact'}
                 onClick={() => handleSelectCard(s.id)}
                 onComplete={() => handleCompleteCard(s)}
                 onDismiss={() => handleArchiveById(s.id)}
