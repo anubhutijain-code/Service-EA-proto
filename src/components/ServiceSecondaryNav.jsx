@@ -530,7 +530,7 @@ function FlagToggle({ value, onChange }) {
   );
 }
 
-function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox }) {
+function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox, suggestionsTabs, setSuggestionsTabs }) {
   const [open, setOpen] = useState(false);
   const [flyoutPos, setFlyoutPos] = useState({ left: 0, bottom: 0 });
   const triggerRef = useRef(null);
@@ -654,6 +654,24 @@ function FeatureFlagFlyout({ bulkCreation, setBulkCreation, uiDevPlayground, set
             <span>Filtered inbox</span>
             <FlagToggle value={filteredInbox} onChange={setFilteredInbox} />
           </div>
+          <div
+            onClick={() => setSuggestionsTabs(!suggestionsTabs)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--color-text)',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-background-medium)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <span>Suggestions tabs</span>
+            <FlagToggle value={suggestionsTabs} onChange={setSuggestionsTabs} />
+          </div>
         </div>
       )}
     </div>
@@ -667,7 +685,7 @@ const MAX_WIDTH = 260;
 
 export default function ServiceSecondaryNav({ activeItem, onSelect, role, width = MIN_WIDTH, onResize }) {
   const sharedProps = { activeItem, onSelect };
-  const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox } = useFeatureFlags();
+  const { bulkCreation, setBulkCreation, uiDevPlayground, setUiDevPlayground, filteredInbox, setFilteredInbox, suggestionsTabs, setSuggestionsTabs } = useFeatureFlags();
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -714,6 +732,8 @@ export default function ServiceSecondaryNav({ activeItem, onSelect, role, width 
           setUiDevPlayground={setUiDevPlayground}
           filteredInbox={filteredInbox}
           setFilteredInbox={setFilteredInbox}
+          suggestionsTabs={suggestionsTabs}
+          setSuggestionsTabs={setSuggestionsTabs}
         />
       </div>
 
