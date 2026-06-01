@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import { StatusChip, Button } from '../ui';
 import Pill from './Pill';
+import { useVersion } from '../contexts/VersionContext';
 import styles from './_suggestions_ea_view.module.scss';
 import filterIcon from '../../assets/icons/Filter (12px).svg';
 import sortIcon from '../../assets/icons/Sort (12px).svg';
@@ -492,7 +493,7 @@ function CardToolbarTooltip({ label, children }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, index, onClick, onComplete, onDismiss }) {
+function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOpen, index, onClick, onComplete, onDismiss }) {
   const { actionType, title, sourceTickets, moreCount } = suggestion;
   const sourceLine = `${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
 
@@ -500,6 +501,7 @@ function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, in
     styles.SuggestionCard,
     selected && styles['SuggestionCard--selected'],
     archiving && styles['SuggestionCard--archiving'],
+    done && styles['SuggestionCard--done'],
     compact && styles['SuggestionCard--compact'],
     compact && paneOpen && styles['SuggestionCard--paneOpen'],
   ].filter(Boolean).join(' ');
@@ -508,7 +510,13 @@ function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, in
     <button type="button" onClick={onClick} className={className}>
       {compact ? (
         <>
-          <span className={styles['SuggestionCard-rowNumber']}>{index}</span>
+          <span className={styles['SuggestionCard-rowNumber']}>
+            {done ? (
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 6.5L4.5 9L10 3.5" stroke="var(--color-success-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : index}
+          </span>
           <span className={styles['SuggestionCard-titleCell']}>{title}</span>
           <span className={styles['SuggestionCard-actionCell']}>
             <span className={`${styles['SuggestionCard-actionPill']} ${styles[`SuggestionCard-actionPill--${actionType}`]}`}>
@@ -806,6 +814,7 @@ function TicketItem({ ticket }) {
 // ── SuggestionsEAView ─────────────────────────────────────────────────────────
 
 export default function SuggestionsEAView() {
+  const { version } = useVersion();
   const [selectedId, setSelectedId] = useState(SUGGESTIONS[0].id);
   const [paneClosing, setPaneClosing] = useState(false);
   const [paneOpening, setPaneOpening] = useState(false);
@@ -817,6 +826,7 @@ export default function SuggestionsEAView() {
   const [viewMode, setViewMode] = useState('compact');
   const [archivedIds, setArchivedIds] = useState(new Set());
   const [archivingIds, setArchivingIds] = useState(new Set());
+  const [doneIds, setDoneIds] = useState(new Set());
   const navigate = useNavigate();
 
   const visible = SUGGESTIONS.filter(s => !archivedIds.has(s.id));
@@ -835,7 +845,7 @@ export default function SuggestionsEAView() {
     setTimeout(() => {
       setArchivedIds(prev => new Set([...prev, id]));
       setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
-    }, 800);
+    }, 400);
   }
 
   function handleClosePane() {
@@ -883,10 +893,37 @@ export default function SuggestionsEAView() {
     setTimeout(() => {
       setArchivedIds(prev => new Set([...prev, id]));
       setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
-    }, 800);
+    }, 400);
   }
 
   function handleCompleteCard(suggestion) {
+    if (version === 'ea') {
+      const id = suggestion.id;
+      if (doneIds.has(id)) return;
+      setDoneIds(prev => new Set([...prev, id]));
+
+      // Capture current selection/list state before the 2s delay
+      const wasSelected = selectedId === id;
+      const currentVisible = visible;
+
+      setTimeout(() => {
+        setArchivingIds(prev => new Set([...prev, id]));
+        if (wasSelected) {
+          const idx = currentVisible.findIndex(s => s.id === id);
+          const remaining = currentVisible.filter(s => s.id !== id);
+          const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+          if (next) setSelectedId(next.id);
+          else handleClosePane();
+        }
+        setTimeout(() => {
+          setArchivedIds(prev => new Set([...prev, id]));
+          setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+          setDoneIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+        }, 400);
+      }, 1000);
+
+      return;
+    }
     if (suggestion.actionType === 'draft') {
       if (!createdMap[suggestion.id]) {
         const entry = { by: 'You', at: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
@@ -906,6 +943,7 @@ export default function SuggestionsEAView() {
     setCreatedMap({});
     setArchivedIds(new Set());
     setArchivingIds(new Set());
+    setDoneIds(new Set());
     setSelectedId(SUGGESTIONS[0].id);
     setPaneClosing(false);
     setPaneOpening(false);
@@ -1038,6 +1076,7 @@ export default function SuggestionsEAView() {
                 paneOpen={!!(selected || paneClosing)}
                 selected={selectedId === s.id}
                 archiving={archivingIds.has(s.id)}
+                done={doneIds.has(s.id)}
                 compact={viewMode === 'compact'}
                 onClick={() => handleSelectCard(s.id)}
                 onComplete={() => handleCompleteCard(s)}
@@ -1056,6 +1095,7 @@ export default function SuggestionsEAView() {
             transition: 'transform 240ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
+          <div key={selected?.id} className={styles.SuggestionsPaneContent}>
           {/* Action bar */}
           <div style={{
             flexShrink: 0,
@@ -1065,10 +1105,25 @@ export default function SuggestionsEAView() {
             padding: '24px 32px 0',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Button variant="secondary" size="sm" onClick={() => handleCompleteCard(selected)}>
-                <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
-                Mark as done
-              </Button>
+              {selected && doneIds.has(selected.id) ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  style={{
+                    background: 'var(--color-success-background)',
+                    borderColor: 'var(--color-success-text)',
+                    color: 'var(--color-success-text)',
+                  }}
+                >
+                  <span style={{ display: 'flex' }}><CheckIcon /></span>
+                  Suggestion accepted
+                </Button>
+              ) : (
+                <Button variant="secondary" size="sm" onClick={() => handleCompleteCard(selected)}>
+                  <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
+                  Mark as done
+                </Button>
+              )}
               <Button variant="secondary" size="sm" onClick={handleArchive}>
                 <span style={{ color: 'var(--danger-text)', display: 'flex' }}><XIcon /></span>
                 Reject suggestion
@@ -1147,11 +1202,11 @@ export default function SuggestionsEAView() {
                 created={createdMap[selected.id] ?? null}
                 targetName={selected.topic}
                 targetType={selected.topicType}
-                actionLabel={createdMap[selected.id]
+                actionLabel={version !== 'ea' ? (createdMap[selected.id]
                   ? 'View details'
-                  : selected.actionType === 'draft' ? 'Create article' : 'Edit article'}
+                  : selected.actionType === 'draft' ? 'Create article' : 'Edit article') : null}
                 actionVariant={createdMap[selected.id] ? 'secondary' : 'primary'}
-                onAction={handlePrimaryAction}
+                onAction={version !== 'ea' ? handlePrimaryAction : undefined}
                 onTargetClick={() => {
                   if (selected.actionType === 'draft') {
                     navigate(`/knowledge-base/${selected.targetProjectId}`);
@@ -1163,6 +1218,7 @@ export default function SuggestionsEAView() {
               />
             </div>
           </div>
+          </div>{/* end SuggestionsPaneContent */}
         </div>
       )}
 
