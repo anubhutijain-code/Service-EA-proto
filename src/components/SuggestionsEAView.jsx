@@ -137,6 +137,24 @@ function DismissIcon() {
   );
 }
 
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 8.5L6.5 12L13 5" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 4L12 12M12 4L4 12" />
+    </svg>
+  );
+}
+
 function CardActionIcon({ type }) {
   if (type === 'edit') {
     return (
@@ -166,7 +184,7 @@ const SUGGESTIONS = [
     topic: 'IT-policies',
     topicType: 'project',
     actionType: 'draft',
-    title: 'New article on setting up MFA on a new device after hardware replacement',
+    title: 'Setting Up MFA on a New Device After Hardware Replacement',
     sourceTickets: ['IT-001', 'IT-003', 'IT-004', 'HR-223'],
     moreCount: 8,
     confidence: 98,
@@ -203,7 +221,7 @@ If you're unable to complete enrollment, submit a ticket via the IT portal or re
     topic: 'Bedrock 403s',
     topicType: 'article',
     actionType: 'edit',
-    title: 'Update npm registry snippet to use --location=global',
+    title: 'Use --location=global instead of -g for global npm installs',
     sourceTickets: ['IT-028', 'IT-031', 'IT-039'],
     moreCount: 0,
     confidence: 91,
@@ -251,7 +269,7 @@ If you use nvm or fnm to manage Node.js versions, global packages are scoped to 
     topic: 'VPN Setup',
     topicType: 'article',
     actionType: 'edit',
-    title: "VPN article doesn't cover the split-tunnel configuration",
+    title: 'Split-Tunnel VPN Configuration',
     sourceTickets: ['IT-012', 'IT-017', 'IT-021', 'IT-025'],
     moreCount: 1,
     confidence: 87,
@@ -303,7 +321,7 @@ Once approved, open the Acme VPN client and navigate to Settings → Connection 
     topic: 'IT-policies',
     topicType: 'project',
     actionType: 'draft',
-    title: 'Document Slack SSO re-authentication process after password reset',
+    title: 'Re-authenticating Slack After a Password Reset',
     sourceTickets: ['HR-041', 'HR-055', 'IT-063'],
     moreCount: 0,
     confidence: 76,
@@ -565,7 +583,7 @@ function SuggestionCard({ suggestion, selected, archiving, compact, paneOpen, in
   );
 }
 
-function ContentBlock({ content, originalContent, created, targetName, targetType, onTargetClick }) {
+function ContentBlock({ content, originalContent, created, targetName, targetType, onTargetClick, actionLabel, actionVariant, onAction }) {
   const [copied, setCopied] = useState(false);
 
   function handleCopy() {
@@ -657,12 +675,19 @@ function ContentBlock({ content, originalContent, created, targetName, targetTyp
             </span>
           )}
         </div>
-        {!created && (
-          <Button variant="subtle" size="sm" onClick={handleCopy} style={{ flexShrink: 0 }}>
-            <CopyIcon />
-            {copied ? 'Copied' : 'Copy'}
-          </Button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {!created && (
+            <Button variant="subtle" size="sm" onClick={handleCopy}>
+              <CopyIcon />
+              {copied ? 'Copied' : 'Copy'}
+            </Button>
+          )}
+          {actionLabel && (
+            <Button variant={actionVariant ?? 'primary'} size="sm" onClick={onAction}>
+              {actionLabel}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Body */}
@@ -950,16 +975,13 @@ export default function SuggestionsEAView() {
               fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
             }}>
               <img src={filterIcon} width={12} height={12} alt="" />
-              Filter
             </button>
             <button style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '5px 8px', borderRadius: 6, border: 'none',
               background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-              fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
             }}>
               <img src={sortIcon} width={12} height={12} alt="" />
-              Sort: Relevance
             </button>
             {/* View mode toggle */}
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -1002,7 +1024,7 @@ export default function SuggestionsEAView() {
           {viewMode === 'compact' && (
             <div className={`${styles.SuggestionsCompactHeader}${(selected || paneClosing) ? ` ${styles['SuggestionsCompactHeader--paneOpen']}` : ''}`}>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellNumber']}`}>#</span>
-              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>Suggestion</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>Content gaps</span>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellAction']}`}>Action type</span>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTickets']}`}>Source tickets</span>
             </div>
@@ -1042,36 +1064,19 @@ export default function SuggestionsEAView() {
             justifyContent: 'space-between',
             padding: '24px 32px 0',
           }}>
-            <Button
-              variant={createdMap[selected.id] ? 'secondary' : 'primary'}
-              size="sm"
-              onClick={handlePrimaryAction}
-            >
-              {createdMap[selected.id]
-                ? 'View details'
-                : selected.actionType === 'draft' ? 'Create article' : 'Edit article'}
-            </Button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <button
-                type="button"
-                className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--success']}`}
-                aria-label="Mark as done"
-                onClick={() => handleCompleteCard(selected)}
-              >
-                <CompleteIcon />
-              </button>
-              <button
-                type="button"
-                className={`${styles['SuggestionCard-toolbarBtn']} ${styles['SuggestionCard-toolbarBtn--danger']}`}
-                aria-label="Dismiss"
-                onClick={handleArchive}
-              >
-                <DismissIcon />
-              </button>
-              <SubtleIconButton aria-label="Close detail pane" onClick={handleClosePane}>
-                <img src={closePaneIcon} width={16} height={16} alt="" />
-              </SubtleIconButton>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Button variant="secondary" size="sm" onClick={() => handleCompleteCard(selected)}>
+                <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
+                Mark as done
+              </Button>
+              <Button variant="secondary" size="sm" onClick={handleArchive}>
+                <span style={{ color: 'var(--danger-text)', display: 'flex' }}><XIcon /></span>
+                Reject suggestion
+              </Button>
             </div>
+            <SubtleIconButton aria-label="Close detail pane" onClick={handleClosePane}>
+              <img src={closePaneIcon} width={16} height={16} alt="" />
+            </SubtleIconButton>
           </div>
 
           {/* Pane body */}
@@ -1142,6 +1147,11 @@ export default function SuggestionsEAView() {
                 created={createdMap[selected.id] ?? null}
                 targetName={selected.topic}
                 targetType={selected.topicType}
+                actionLabel={createdMap[selected.id]
+                  ? 'View details'
+                  : selected.actionType === 'draft' ? 'Create article' : 'Edit article'}
+                actionVariant={createdMap[selected.id] ? 'secondary' : 'primary'}
+                onAction={handlePrimaryAction}
                 onTargetClick={() => {
                   if (selected.actionType === 'draft') {
                     navigate(`/knowledge-base/${selected.targetProjectId}`);
