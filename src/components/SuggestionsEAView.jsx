@@ -1157,7 +1157,7 @@ export default function SuggestionsEAView() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => { setActiveTab(tab.id); handleClosePane(); }}
+                  onClick={() => { setActiveTab(tab.id); setSelectedId(null); setPaneClosing(false); }}
                   className={`${styles['SuggestionsTabBar-tab']}${activeTab === tab.id ? ` ${styles['SuggestionsTabBar-tab--active']}` : ''}`}
                 >
                   {tab.label}
@@ -1326,7 +1326,7 @@ export default function SuggestionsEAView() {
           <div style={{ flex: 1, overflow: 'hidden', padding: '16px 32px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
             {/* Title + description + ticket chips */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+          {selected && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
               <p style={{
                 margin: 0,
                 fontFamily: SFD,
@@ -1380,10 +1380,10 @@ export default function SuggestionsEAView() {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Suggested content block — fills remaining pane height */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            {selected && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               <ContentBlock
                 content={selected.suggestedContent}
                 originalContent={selected.originalContent ?? null}
@@ -1404,7 +1404,7 @@ export default function SuggestionsEAView() {
                   }
                 }}
               />
-            </div>
+            </div>}
           </div>
           </div>{/* end SuggestionsPaneContent */}
         </div>
