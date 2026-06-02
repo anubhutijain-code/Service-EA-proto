@@ -3,8 +3,10 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import { StatusChip, Button } from '../ui';
+import Modal, { ModalButton } from './ui/Modal';
 import Pill from './Pill';
 import { useVersion } from '../contexts/VersionContext';
+import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import styles from './_suggestions_ea_view.module.scss';
 import filterIcon from '../../assets/icons/Filter (12px).svg';
 import sortIcon from '../../assets/icons/Sort (12px).svg';
@@ -815,6 +817,7 @@ function TicketItem({ ticket }) {
 
 export default function SuggestionsEAView() {
   const { version } = useVersion();
+  const { suggestionsTabs } = useFeatureFlags();
   const [selectedId, setSelectedId] = useState(SUGGESTIONS[0].id);
   const [paneClosing, setPaneClosing] = useState(false);
   const [paneOpening, setPaneOpening] = useState(false);
@@ -827,13 +830,35 @@ export default function SuggestionsEAView() {
   const [archivedIds, setArchivedIds] = useState(new Set());
   const [archivingIds, setArchivingIds] = useState(new Set());
   const [doneIds, setDoneIds] = useState(new Set());
+  const [rejectPendingId, setRejectPendingId] = useState(null);
+  const [rejectFeedback, setRejectFeedback] = useState('');
+  const [activeTab, setActiveTab] = useState('needs-review');
+  const [acceptedIds, setAcceptedIds] = useState(new Set());
+  const [rejectedIds, setRejectedIds] = useState(new Set());
   const navigate = useNavigate();
 
-  const visible = SUGGESTIONS.filter(s => !archivedIds.has(s.id));
+  const visible = SUGGESTIONS.filter(s => {
+    if (archivedIds.has(s.id)) return false;
+    if (suggestionsTabs) {
+      if (activeTab === 'needs-review') return !acceptedIds.has(s.id) && !rejectedIds.has(s.id);
+      if (activeTab === 'accepted')     return acceptedIds.has(s.id);
+      if (activeTab === 'rejected')     return rejectedIds.has(s.id);
+    }
+    return !acceptedIds.has(s.id) && !rejectedIds.has(s.id);
+  });
   const selected = visible.find(s => s.id === selectedId) ?? null;
+
+  const needsReviewCount = SUGGESTIONS.filter(s => !archivedIds.has(s.id) && !acceptedIds.has(s.id) && !rejectedIds.has(s.id)).length;
+  const acceptedCount = acceptedIds.size;
+  const rejectedCount = rejectedIds.size;
 
   function handleArchive() {
     if (!selected) return;
+    if (version === 'ea') {
+      setRejectPendingId(selected.id);
+      setRejectFeedback('');
+      return;
+    }
     const id = selected.id;
     const idx = visible.findIndex(s => s.id === id);
     const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
@@ -846,6 +871,18 @@ export default function SuggestionsEAView() {
       setArchivedIds(prev => new Set([...prev, id]));
       setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
     }, 400);
+  }
+
+  function handleRequestReject(id) {
+    setRejectPendingId(id);
+    setRejectFeedback('');
+  }
+
+  function handleConfirmReject() {
+    if (!rejectPendingId) return;
+    handleArchiveById(rejectPendingId);
+    setRejectPendingId(null);
+    setRejectFeedback('');
   }
 
   function handleClosePane() {
@@ -891,18 +928,50 @@ export default function SuggestionsEAView() {
       else handleClosePane();
     }
     setTimeout(() => {
-      setArchivedIds(prev => new Set([...prev, id]));
+      if (suggestionsTabs) {
+        setRejectedIds(prev => new Set([...prev, id]));
+      } else {
+        setArchivedIds(prev => new Set([...prev, id]));
+      }
       setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
     }, 400);
   }
 
+  function handleUnaccept(id) {
+    const remaining = visible.filter(s => s.id !== id);
+    if (selectedId === id) {
+      const idx = visible.findIndex(s => s.id === id);
+      const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+      if (next) setSelectedId(next.id);
+      else handleClosePane();
+    }
+    setAcceptedIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+  }
+
+  function handleUnreject(id) {
+    const remaining = visible.filter(s => s.id !== id);
+    if (selectedId === id) {
+      const idx = visible.findIndex(s => s.id === id);
+      const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+      if (next) setSelectedId(next.id);
+      else handleClosePane();
+    }
+    setRejectedIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+  }
+
   function handleCompleteCard(suggestion) {
+    const id = suggestion.id;
+
+    // Un-accept: already accepted → move back to Needs review
+    if (suggestionsTabs && acceptedIds.has(id)) {
+      handleUnaccept(id);
+      return;
+    }
+
     if (version === 'ea') {
-      const id = suggestion.id;
       if (doneIds.has(id)) return;
       setDoneIds(prev => new Set([...prev, id]));
 
-      // Capture current selection/list state before the 2s delay
       const wasSelected = selectedId === id;
       const currentVisible = visible;
 
@@ -916,7 +985,11 @@ export default function SuggestionsEAView() {
           else handleClosePane();
         }
         setTimeout(() => {
-          setArchivedIds(prev => new Set([...prev, id]));
+          if (suggestionsTabs) {
+            setAcceptedIds(prev => new Set([...prev, id]));
+          } else {
+            setArchivedIds(prev => new Set([...prev, id]));
+          }
           setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
           setDoneIds(prev => { const s = new Set(prev); s.delete(id); return s; });
         }, 400);
@@ -924,6 +997,24 @@ export default function SuggestionsEAView() {
 
       return;
     }
+
+    // GA / Vision
+    if (suggestionsTabs) {
+      const remaining = visible.filter(s => s.id !== id);
+      setArchivingIds(prev => new Set([...prev, id]));
+      if (selectedId === id) {
+        const idx = visible.findIndex(s => s.id === id);
+        const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+        if (next) setSelectedId(next.id);
+        else handleClosePane();
+      }
+      setTimeout(() => {
+        setAcceptedIds(prev => new Set([...prev, id]));
+        setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+      }, 400);
+      return;
+    }
+
     if (suggestion.actionType === 'draft') {
       if (!createdMap[suggestion.id]) {
         const entry = { by: 'You', at: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
@@ -944,6 +1035,9 @@ export default function SuggestionsEAView() {
     setArchivedIds(new Set());
     setArchivingIds(new Set());
     setDoneIds(new Set());
+    setAcceptedIds(new Set());
+    setRejectedIds(new Set());
+    setActiveTab('needs-review');
     setSelectedId(SUGGESTIONS[0].id);
     setPaneClosing(false);
     setPaneOpening(false);
@@ -986,9 +1080,65 @@ export default function SuggestionsEAView() {
             Patterns detected across your ticket history.
           </p>
         </div>
-        <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
-          <RefreshIcon />
-        </SubtleIconButton>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {suggestionsTabs && (
+            <>
+              <button style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '5px 8px', borderRadius: 6, border: 'none',
+                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+              }}>
+                <img src={filterIcon} width={12} height={12} alt="" />
+              </button>
+              <button style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '5px 8px', borderRadius: 6, border: 'none',
+                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+              }}>
+                <img src={sortIcon} width={12} height={12} alt="" />
+              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginRight: 4 }}>
+                <button
+                  onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                    background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
+                    color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                    <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                    <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setViewMode('compact')}
+                  aria-label="Compact view"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                    background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
+                    color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </>
+          )}
+          <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
+            <RefreshIcon />
+          </SubtleIconButton>
+        </div>
       </div>
 
       {/* ── Content: list + pane ── */}
@@ -996,73 +1146,94 @@ export default function SuggestionsEAView() {
 
         {/* Left list panel */}
         <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none', maxWidth: 'none' }}>
-          {/* Filter / Sort toolbar */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '14px 16px',
-            borderBottom: '1px solid var(--border)',
-            background: 'var(--background-weak)',
-            flexShrink: 0,
-          }}>
-            <button style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '5px 8px', borderRadius: 6, border: 'none',
-              background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-              fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
-            }}>
-              <img src={filterIcon} width={12} height={12} alt="" />
-            </button>
-            <button style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '5px 8px', borderRadius: 6, border: 'none',
-              background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-            }}>
-              <img src={sortIcon} width={12} height={12} alt="" />
-            </button>
-            {/* View mode toggle */}
-            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
-              <button
-                onClick={() => setViewMode('list')}
-                aria-label="List view"
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                  background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
-                  color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
-                }}
-              >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                  <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                  <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                </svg>
-              </button>
-              <button
-                onClick={() => setViewMode('compact')}
-                aria-label="Compact view"
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                  background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
-                  color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
-                }}
-              >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
-                </svg>
-              </button>
+          {/* Toolbar: tabs (flag ON) or filter/sort/view (flag OFF) */}
+          {suggestionsTabs ? (
+            <div className={styles.SuggestionsTabBar}>
+              {[
+                { id: 'needs-review', label: 'Needs review', count: needsReviewCount },
+                { id: 'accepted',     label: 'Accepted',     count: acceptedCount },
+                { id: 'rejected',     label: 'Rejected',     count: rejectedCount },
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => { setActiveTab(tab.id); handleClosePane(); }}
+                  className={`${styles['SuggestionsTabBar-tab']}${activeTab === tab.id ? ` ${styles['SuggestionsTabBar-tab--active']}` : ''}`}
+                >
+                  {tab.label}
+                  <span className={styles['SuggestionsTabBar-tabCount']}>{tab.count}</span>
+                </button>
+              ))}
             </div>
-          </div>
+          ) : (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '14px 16px',
+              borderBottom: '1px solid var(--border)',
+              background: 'var(--background-weak)',
+              flexShrink: 0,
+            }}>
+              <button style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '5px 8px', borderRadius: 6, border: 'none',
+                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+                fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
+              }}>
+                <img src={filterIcon} width={12} height={12} alt="" />
+              </button>
+              <button style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '5px 8px', borderRadius: 6, border: 'none',
+                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
+              }}>
+                <img src={sortIcon} width={12} height={12} alt="" />
+              </button>
+              <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
+                <button
+                  onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                    background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
+                    color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                    <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                    <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setViewMode('compact')}
+                  aria-label="Compact view"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                    background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
+                    color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                    <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          )}
           {viewMode === 'compact' && (
             <div className={`${styles.SuggestionsCompactHeader}${(selected || paneClosing) ? ` ${styles['SuggestionsCompactHeader--paneOpen']}` : ''}`}>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellNumber']}`}>#</span>
-              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>Content gaps</span>
+              <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTitle']}`}>
+                {suggestionsTabs && activeTab === 'accepted' ? 'Accepted suggestions' : suggestionsTabs && activeTab === 'rejected' ? 'Rejected suggestions' : 'Content gaps'}
+              </span>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellAction']}`}>Action type</span>
               <span className={`${styles['SuggestionsCompactHeader-cell']} ${styles['SuggestionsCompactHeader-cellTickets']}`}>Source tickets</span>
             </div>
@@ -1080,7 +1251,7 @@ export default function SuggestionsEAView() {
                 compact={viewMode === 'compact'}
                 onClick={() => handleSelectCard(s.id)}
                 onComplete={() => handleCompleteCard(s)}
-                onDismiss={() => handleArchiveById(s.id)}
+                onDismiss={() => version === 'ea' ? handleRequestReject(s.id) : handleArchiveById(s.id)}
               />
             ))}
           </div>
@@ -1105,10 +1276,11 @@ export default function SuggestionsEAView() {
             padding: '24px 32px 0',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {selected && doneIds.has(selected.id) ? (
+              {(selected && doneIds.has(selected.id)) || (suggestionsTabs && selected && acceptedIds.has(selected.id)) ? (
                 <Button
                   variant="secondary"
                   size="sm"
+                  onClick={suggestionsTabs ? () => handleCompleteCard(selected) : undefined}
                   style={{
                     background: 'var(--color-success-background)',
                     borderColor: 'var(--color-success-text)',
@@ -1124,10 +1296,26 @@ export default function SuggestionsEAView() {
                   Mark as done
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={handleArchive}>
-                <span style={{ color: 'var(--danger-text)', display: 'flex' }}><XIcon /></span>
-                Reject suggestion
-              </Button>
+              {suggestionsTabs && selected && rejectedIds.has(selected.id) ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleUnreject(selected.id)}
+                  style={{
+                    background: 'var(--color-error-background, var(--danger-background))',
+                    borderColor: 'var(--color-error-text, var(--danger-text))',
+                    color: 'var(--color-error-text, var(--danger-text))',
+                  }}
+                >
+                  <span style={{ display: 'flex' }}><XIcon /></span>
+                  Suggestion rejected
+                </Button>
+              ) : (
+                <Button variant="secondary" size="sm" onClick={handleArchive}>
+                  <span style={{ color: 'var(--danger-text)', display: 'flex' }}><XIcon /></span>
+                  Reject suggestion
+                </Button>
+              )}
             </div>
             <SubtleIconButton aria-label="Close detail pane" onClick={handleClosePane}>
               <img src={closePaneIcon} width={16} height={16} alt="" />
@@ -1227,6 +1415,50 @@ export default function SuggestionsEAView() {
       {hoverState && (
         <TicketHoverCard ticket={hoverState.ticket} anchorRect={hoverState.rect} />
       )}
+
+      <Modal
+        open={rejectPendingId !== null}
+        onClose={() => setRejectPendingId(null)}
+        title="Reject suggestion"
+        size="sm"
+        footer={
+          <>
+            <ModalButton variant="secondary" onClick={() => setRejectPendingId(null)}>
+              Cancel
+            </ModalButton>
+            <ModalButton variant="primary" onClick={handleConfirmReject}>
+              Confirm
+            </ModalButton>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <p style={{ margin: 0, fontFamily: SFT, fontSize: 12, lineHeight: '18px', color: 'var(--text-weak)' }}>
+            This action cannot be undone.
+          </p>
+          <textarea
+            value={rejectFeedback}
+            onChange={e => setRejectFeedback(e.target.value)}
+            placeholder="Please share your reasons for rejecting this suggestion."
+            style={{
+              width: '100%',
+              height: 70,
+              resize: 'none',
+              fontFamily: SFT,
+              fontSize: 14,
+              lineHeight: '22px',
+              letterSpacing: '-0.15px',
+              color: 'var(--text)',
+              padding: '6px 12px',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 6,
+              background: 'var(--background-weak)',
+              outline: 'none',
+              boxSizing: 'border-box',
+            }}
+          />
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -4,6 +4,7 @@ const FeatureFlagContext = createContext({
   bulkCreation: false, setBulkCreation: () => {},
   uiDevPlayground: false, setUiDevPlayground: () => {},
   filteredInbox: false, setFilteredInbox: () => {},
+  suggestionsTabs: false, setSuggestionsTabs: () => {},
 });
 
 export function FeatureFlagProvider({ children }) {
@@ -15,6 +16,9 @@ export function FeatureFlagProvider({ children }) {
   );
   const [filteredInbox, setFilteredInbox] = useState(
     () => localStorage.getItem('ff_filteredInbox') === 'true'
+  );
+  const [suggestionsTabs, setSuggestionsTabs] = useState(
+    () => localStorage.getItem('ff_suggestionsTabs') === 'true'
   );
 
   function toggleBulkCreation(v) {
@@ -29,12 +33,17 @@ export function FeatureFlagProvider({ children }) {
     localStorage.setItem('ff_filteredInbox', String(v));
     setFilteredInbox(v);
   }
+  function toggleSuggestionsTabs(v) {
+    localStorage.setItem('ff_suggestionsTabs', String(v));
+    setSuggestionsTabs(v);
+  }
 
   return (
     <FeatureFlagContext.Provider value={{
       bulkCreation, setBulkCreation: toggleBulkCreation,
       uiDevPlayground, setUiDevPlayground: toggleUiDevPlayground,
       filteredInbox, setFilteredInbox: toggleFilteredInbox,
+      suggestionsTabs, setSuggestionsTabs: toggleSuggestionsTabs,
     }}>
       {children}
     </FeatureFlagContext.Provider>

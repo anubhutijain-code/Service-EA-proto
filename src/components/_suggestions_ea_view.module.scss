@@ -3,6 +3,7 @@
 @use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
 @use "asana/web/ui/scss/tokens/color/box_shadow/box_shadow_color_tokens" as BoxShadowColorTokens;
 @use "asana/web/ui/scss/tokens/border_radius/border_radius_tokens" as BorderRadiusTokens;
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
 
 /* ── Layout ── */
 
@@ -75,6 +76,52 @@
 
 .HoverCard {
   animation: hoverCardIn 160ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* ── Tab bar ── */
+
+.SuggestionsTabBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
+  padding: 0 SpacingTokens.$spacing-16;
+  border-bottom: 1px solid ColorTokens.$border;
+  background: ColorTokens.$background-weak;
+  flex-shrink: 0;
+}
+
+.SuggestionsTabBar-tab {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 SpacingTokens.$spacing-12;
+  font-size: 13px;
+  font-weight: 400;
+  color: ColorTokens.$text-weak;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-bottom: -1px;
+  transition: color 120ms ease;
+}
+
+.SuggestionsTabBar-tab:hover {
+  color: ColorTokens.$text;
+}
+
+.SuggestionsTabBar-tab--active {
+  color: ColorTokens.$text;
+  font-weight: 500;
+  border-bottom-color: ColorTokens.$selected-background-strong;
+}
+
+.SuggestionsTabBar-tabCount {
+  margin-left: SpacingTokens.$spacing-4;
+  color: ColorTokens.$text-weak;
+  font-weight: 400;
 }
 
 /* ── Compact header ── */
