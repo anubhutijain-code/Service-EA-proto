@@ -3,6 +3,7 @@
 // All icon paths sourced directly from the provided SVG files.
 
 import NavResizeHandle from './NavResizeHandle';
+import './_work_secondary_nav.scss';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 
@@ -126,7 +127,8 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
         {/* ── Main sections ──────────────────────────────────────────────── */}
         {MAIN_NAV.map(({ section, items }, si) => (
           <div key={section}>
-            {si > 0 && <hr className="my-1 border-[var(--color-border)]" />}
+            {si === 1 && <hr className="NavDivider" />}
+            {si > 1 && <hr className="NavDivider NavDivider--inset" />}
             {items.map(({ label, Icon }) => (
               <div key={label} className="px-2 py-[2px]">
                 <button
@@ -153,15 +155,15 @@ export default function WorkSecondaryNav({ activeItem, onSelect, width = MIN_WID
         ))}
 
         {/* ── Recents ────────────────────────────────────────────────────── */}
-        <hr className="my-1 border-[var(--color-border)]" />
+        <hr className="NavDivider NavDivider--inset" />
 
         {/* Recents header */}
         <div className="flex items-center justify-between px-4 pt-2 pb-1">
-          <span className="text-[12px] font-medium text-[var(--color-text-disabled)]">Recents</span>
+          <span className="RecentsSection-label">Recents</span>
           <button
             type="button"
             aria-label="Add recent"
-            className="text-[var(--color-text-disabled)] hover:text-[var(--color-text-weak)] transition-colors cursor-pointer border-0 bg-transparent p-0"
+            className="RecentsSection-addButton"
           >
             <PlusIcon className="w-3 h-3" />
           </button>

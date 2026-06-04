@@ -1,0 +1,32 @@
+@use "asana/web/ui/scss/tokens/color/default/color_tokens" as ColorTokens;
+@use "asana/web/ui/scss/tokens/spacing/spacing_tokens" as SpacingTokens;
+
+.NavDivider {
+  border: none;
+  border-top: 1px solid ColorTokens.$border;
+  margin: SpacingTokens.$spacing-4 0;
+}
+
+.NavDivider--inset {
+  margin-left: SpacingTokens.$spacing-8;
+  margin-right: SpacingTokens.$spacing-8;
+}
+
+.RecentsSection-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: ColorTokens.$text-weak;
+}
+
+.RecentsSection-addButton {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: ColorTokens.$text-weak;
+  transition: color 100ms;
+}
+
+.RecentsSection-addButton:hover {
+  color: ColorTokens.$text;
+}
