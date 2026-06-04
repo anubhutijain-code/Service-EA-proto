@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import NavResizeHandle from './NavResizeHandle';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
+import './_service_secondary_nav.scss';
 
 // ── Icons (from Asana icon library) ───────────────────────────────────────────
 
@@ -241,16 +242,14 @@ function MegaphoneIcon() {
 
 function SectionLabel({ label, onAdd }) {
   return (
-    <div className="px-4 pt-3 pb-0.5 flex items-center justify-between">
-      <span className="text-[11px] font-medium text-[var(--color-text-disabled)]">{label}</span>
+    <div className="SectionLabel">
+      <span className="SectionLabel-text">{label}</span>
       {onAdd && (
         <button
           type="button"
           onClick={onAdd}
           aria-label={`Add ${label}`}
-          className="w-4 h-4 flex items-center justify-center rounded
-                     text-[var(--color-text-disabled)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-hover)]
-                     border-0 bg-transparent cursor-pointer transition-colors duration-100"
+          className="SectionLabel-addButton"
         >
           <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
             <path d="M7.99899 2C7.73378 2 7.47942 2.10536 7.29189 2.29289C7.10435 2.48043 6.99899 2.73478 6.99899 3V7H2.99899C2.73378 7 2.47942 7.10536 2.29189 7.29289C2.10435 7.48043 1.99899 7.73478 1.99899 8C1.99899 8.26522 2.10435 8.51957 2.29189 8.70711C2.47942 8.89464 2.73378 9 2.99899 9H6.99899V13C6.99899 13.2652 7.10435 13.5196 7.29189 13.7071C7.47942 13.8946 7.73378 14 7.99899 14C8.26421 14 8.51856 13.8946 8.7061 13.7071C8.89364 13.5196 8.99899 13.2652 8.99899 13V9H12.999C13.2642 9 13.5186 8.89464 13.7061 8.70711C13.8936 8.51957 13.999 8.26522 13.999 8C13.999 7.73478 13.8936 7.48043 13.7061 7.29289C13.5186 7.10536 13.2642 7 12.999 7H8.99899V3C8.99899 2.73478 8.89364 2.48043 8.7061 2.29289C8.51856 2.10536 8.26421 2 7.99899 2Z" fill="currentColor"/>
@@ -258,6 +257,38 @@ function SectionLabel({ label, onAdd }) {
         </button>
       )}
     </div>
+  );
+}
+
+function CollapsibleSection({ label, onAdd, children }) {
+  const [expanded, setExpanded] = useState(true);
+  return (
+    <>
+      <div className="SectionLabel">
+        <button
+          type="button"
+          className="SectionLabel-collapseToggle"
+          onClick={() => setExpanded(e => !e)}
+          aria-expanded={expanded}
+        >
+          <ChevronRightIcon expanded={expanded} />
+          <span className="SectionLabel-text">{label}</span>
+        </button>
+        {onAdd && (
+          <button
+            type="button"
+            onClick={onAdd}
+            aria-label={`Add ${label}`}
+            className="SectionLabel-addButton"
+          >
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+              <path d="M7.99899 2C7.73378 2 7.47942 2.10536 7.29189 2.29289C7.10435 2.48043 6.99899 2.73478 6.99899 3V7H2.99899C2.73378 7 2.47942 7.10536 2.29189 7.29289C2.10435 7.48043 1.99899 7.73478 1.99899 8C1.99899 8.26522 2.10435 8.51957 2.29189 8.70711C2.47942 8.89464 2.73378 9 2.99899 9H6.99899V13C6.99899 13.2652 7.10435 13.5196 7.29189 13.7071C7.47942 13.8946 7.73378 14 7.99899 14C8.26421 14 8.51856 13.8946 8.7061 13.7071C8.89364 13.5196 8.99899 13.2652 8.99899 13V9H12.999C13.2642 9 13.5186 8.89464 13.7061 8.70711C13.8936 8.51957 13.999 8.26522 13.999 8C13.999 7.73478 13.8936 7.48043 13.7061 7.29289C13.5186 7.10536 13.2642 7 12.999 7H8.99899V3C8.99899 2.73478 8.89364 2.48043 8.7061 2.29289C8.51856 2.10536 8.26421 2 7.99899 2Z" fill="currentColor"/>
+            </svg>
+          </button>
+        )}
+      </div>
+      {expanded && children}
+    </>
   );
 }
 
@@ -390,19 +421,23 @@ function AdminNavContent({ activeItem, onSelect }) {
   const { version } = useVersion();
   return (
     <>
-      <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
-      <NavItem label="IT Tickets" Icon={ItQueueIcon} badge={3} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
-      <NavItem label="HR Tickets" Icon={HrQueueIcon} badge={1} active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      <CollapsibleSection label="Queues" onAdd={() => onSelect('Create Queue')}>
+        <NavItem label="IT Tickets" Icon={ItQueueIcon} badge={3} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
+        <NavItem label="HR Tickets" Icon={HrQueueIcon} badge={1} active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      </CollapsibleSection>
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Insights" />
       <NavItem label="Dashboard" Icon={DashboardIcon} active={activeItem === 'Dashboard'} onClick={() => onSelect('Dashboard')} />
       <NavItem label="Suggestions" Icon={LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Resources" />
       <NavItem label="Knowledge" Icon={BookIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} badge={5} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Configure" />
       {version === 'vision' && <NavItem label="Automations" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />}
       <NavItem label="Settings" Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
@@ -418,12 +453,16 @@ function AgentNavContent({ activeItem, onSelect }) {
       <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
       {version === 'vision' && <NavItem label="@mentions" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating'} onClick={() => onSelect('Collaborating')} />}
 
-      <SectionLabel label="Queues" />
-      <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
+      <hr className="NavDivider" />
+      <CollapsibleSection label="Queues">
+        <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets' || activeItem === 'IT Unassigned' || activeItem === 'IT All Active'} onClick={() => onSelect('IT Tickets')} />
+      </CollapsibleSection>
 
+      {version !== 'ea' && <hr className="NavDivider NavDivider--inset" />}
       {version !== 'ea' && <SectionLabel label="Reporting" />}
       {version !== 'ea' && <NavItem label="My performance" Icon={WorkloadIcon} active={activeItem === 'My Performance'} onClick={() => onSelect('My Performance')} />}
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Toolkit" />
       <NavItem label="Knowledge Base" Icon={BookIcon} active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
       {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
@@ -441,10 +480,12 @@ function Agent3NavContent({ activeItem, onSelect }) {
       <NavItem label="My Tickets" Icon={MyQueueIcon} badge={5} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />
       <NavItem label="Collaborating" Icon={FollowingIcon} badge={2} active={activeItem === 'Collaborating' || activeItem === 'Following'} onClick={() => onSelect('Collaborating')} />
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Team" />
       <NavItem label="Unassigned" Icon={UnassignedIcon} badge={8} active={activeItem === 'Unassigned'} onClick={() => onSelect('Unassigned')} />
       <NavItem label="All tickets" Icon={AllTicketsQueueIcon} badge={20} active={activeItem === 'All Tickets'} onClick={() => onSelect('All Tickets')} />
 
+      <hr className="NavDivider NavDivider--inset" />
       <SectionLabel label="Reference" />
       <NavItem label="Knowledge" Icon={BookIcon}
         active={activeItem === 'Knowledge Base'} onClick={() => onSelect('Knowledge Base')} />
@@ -475,16 +516,21 @@ function Admin2NavContent({ activeItem, onSelect }) {
       {(version !== 'ea' || !filteredInbox) && <NavItem label="My Tickets" Icon={MyQueueIcon} badge={4} active={activeItem === 'My Tickets'} onClick={() => onSelect('My Tickets')} />}
       {version === 'ea' && filteredInbox && <NavItem label="Inbox" Icon={InboxIcon} badge={4} active={activeItem === 'Inbox'} onClick={() => onSelect('Inbox')} />}
 
-      <SectionLabel label="Queues" onAdd={() => onSelect('Create Queue')} />
-      <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
-      <NavItem label="HR Payroll"  Icon={HrQueueIcon} badge={9}  active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      <hr className="NavDivider" />
+      <CollapsibleSection label="Queues" onAdd={() => onSelect('Create Queue')}>
+        <NavItem label="IT Ops - T1" Icon={ItQueueIcon} badge={12} active={activeItem === 'IT Tickets'} onClick={() => onSelect('IT Tickets')} />
+        <NavItem label="HR Payroll"  Icon={HrQueueIcon} badge={9}  active={activeItem === 'HR Tickets'} onClick={() => onSelect('HR Tickets')} />
+      </CollapsibleSection>
 
-      <SectionLabel label="Knowledge base" />
-      <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
-      <NavItem label="Suggestions" Icon={version === 'ea' ? KbContentIcon : LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      <hr className="NavDivider NavDivider--inset" />
+      <CollapsibleSection label="Knowledge base">
+        <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
+        <NavItem label="Suggestions" Icon={version === 'ea' ? KbContentIcon : LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+      </CollapsibleSection>
 
       {version === 'vision' && (
         <>
+          <hr className="NavDivider NavDivider--inset" />
           <SectionLabel label="Toolkit" />
           <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />
           <NavItem label="Agents"    Icon={AgentsIcon}     active={activeItem === 'Agents'}       onClick={() => onSelect('Agents')} />
@@ -492,11 +538,12 @@ function Admin2NavContent({ activeItem, onSelect }) {
         </>
       )}
 
-      <SectionLabel label="Admin" />
-      <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin settings'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
+      <hr className="NavDivider NavDivider--inset" />
+      <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
 
       {uiDevPlayground && (
         <>
+          <hr className="NavDivider NavDivider--inset" />
           <SectionLabel label="Dev" />
           <NavItem label="Test page" Icon={LightBulbIcon} active={activeItem === 'Test page'} onClick={() => onSelect('Test page')} />
         </>
