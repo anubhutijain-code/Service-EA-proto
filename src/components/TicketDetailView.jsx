@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/AppStore';
+import { useVersion } from '../contexts/VersionContext';
 import TicketDetailHeader from './TicketDetailHeader';
 import TicketChatPanel from './TicketChatPanel';
 import TicketInfoSidebar from './TicketInfoSidebar';
@@ -35,6 +36,7 @@ const PAYROLL_INTERNAL = [
 export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCreateHRTicket, onAddLinkedHRTicket, hrLinkedTicket, onGoToLinkedITTicket, onGoToLinkedHRTicket, onHRStatusChange, onITStatusChange }) {
   const navigate = useNavigate();
   const { dispatch } = useAppStore();
+  const { version } = useVersion();
   const [workflowLinkedTicket, setWorkflowLinkedTicket] = useState(null);
   const [approvalState, setApprovalState] = useState(null);
   const [chatEvents, setChatEvents] = useState([]);
@@ -297,9 +299,10 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
             initPublic={chatInitPublic}
             initInternal={chatInitInternal}
             initTranscript={chatInitTranscript}
+            version={version}
           />
         </div>
-        {ticket.id === 'TICKET-95' && (
+        {ticket.id === 'TICKET-95' && version === 'vision' && (
           <div style={{ width: 280, flexShrink: 0, borderLeft: '1px solid var(--border)', overflow: 'hidden' }}>
             <WorkflowStepsPanel
               initialSteps={ticket.steps}
@@ -342,6 +345,7 @@ export default function TicketDetailView({ ticket, onBack, onRouteComplete, onCr
             onLinkedTicketClick={handleWorkflowLinkedTicketClick}
             onStepCreateTask={handleWorkflowStepCreateTask}
             onStepComplete={handleWorkflowStepComplete}
+            version={version}
           />
         </div>
       </div>

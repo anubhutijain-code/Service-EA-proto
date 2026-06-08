@@ -93,6 +93,7 @@ export const TICKETS = [
     collaborators: [PEOPLE.steve],
     team: 'Service Desk',
     aiTag: 'AI Classified · 98%',
+    source: 'portal',
     initPublic: [
       { type: 'inbound', name: 'Sarah Lee', time: '8 min ago', bg: '4573D2', fg: 'ffffff', initials: 'SL',
         text: "Hi, I transferred to the Finance team last week but my Salesforce still shows my old Marketing role. I can't see the Finance pipeline reports I need — my manager is waiting on this." },
@@ -136,6 +137,8 @@ export const TICKETS = [
     sla: '1d', slaType: 'normal', assignee: PEOPLE.steve, requester: PEOPLE.jordan,
     submitter: { name: 'Jordan Park', email: 'j.park@acme.com', location: 'Austin', org: 'Finance', deviceId: 'MBP-7821' },
     category: 'Software Access',
+    source: 'slack',
+    description: "I transferred to Finance 3 weeks ago but can't access Power BI or advanced Excel features. My colleagues in Finance all have them — mine shows a licence error.",
     steps: [
       { id: 's1', type: 'agent',  label: 'Intake & triage',              team: 'IT Bot',    status: 'completed', completedAt: 'Feb 24, 7:15am', outcomeNote: 'Classified as Software Access — M365 licence tier mismatch post-department transfer. Assigned to Steve Smith.' },
       { id: 's2', type: 'agent',  label: 'Investigate licence mismatch', team: 'Steve Smith', status: 'completed', completedAt: '1 hour ago', outcomeNote: 'Confirmed E1 vs E3 mismatch. Root cause: identity sync applied Marketing template. HR confirmation required before upgrade.' },
@@ -169,6 +172,8 @@ export const TICKETS = [
     sla: '2d', slaType: 'normal', assignee: null, requester: PEOPLE.anj,
     submitter: { name: 'Anjelica Silva', email: 'a.silva@acme.com', location: 'San Francisco', org: 'Operations', deviceId: null },
     category: 'Payroll',
+    source: 'portal',
+    description: "I think there's an error with my paycheck — I'm missing about $340 in overtime pay from last week.",
     steps: [
       { id: 's1', type: 'agent',  label: 'Intake & triage',         team: 'IT Bot',   status: 'completed', completedAt: 'just now', outcomeNote: 'Classified as Payroll discrepancy. Routing to HR team.' },
       { id: 's2', type: 'linked', label: 'HR: review overtime hours', team: 'HR',       status: 'active',    linkedTicket: { id: 'HR-119', name: 'Payroll discrepancy — overtime pay missing: Anjelica Silva', status: 'Open' } },
@@ -177,13 +182,15 @@ export const TICKETS = [
     ],
     aiSummary: 'Anjelica Silva from Operations has reported a payroll discrepancy — approximately $340 in overtime pay is missing from last week\'s paycheck. She has flagged this as urgent due to an upcoming rent payment and followed up once already without a response.',
   },
-  { id: 'TICKET-67', queue: 'IT Ops - T1', date: 'Feb 23, 2026', name: 'Help Updating MacBook to Latest macOS',            hasImage: false, priority: 'Low',      status: 'Not started',   updated: '5 mins ago',  sla: '4d',   slaType: 'normal',  assignee: null,          requester: PEOPLE.pat,    steps: S_GENERAL_NOTSTARTED },
+  { id: 'TICKET-67', queue: 'IT Ops - T1', date: 'Feb 23, 2026', name: 'Help Updating MacBook to Latest macOS',            hasImage: false, priority: 'Low',      status: 'Not started',   updated: '5 mins ago',  sla: '4d',   slaType: 'normal',  assignee: null,          requester: PEOPLE.pat,    steps: S_GENERAL_NOTSTARTED, source: 'email' },
   {
     id: 'TICKET-66', queue: 'IT Ops - T1', date: 'Feb 22, 2026', name: 'Urgent Request for SFDC License Access',
     hasImage: true, priority: 'Critical', status: 'On hold', updated: '1 day ago',
     sla: '15m', slaType: 'warning', assignee: PEOPLE.steve, requester: PEOPLE.martin,
     submitter: { name: 'Martin Ludington', email: 'm.ludington@acme.com', location: 'New York', org: 'RevOps', deviceId: 'SFX-3302' },
     category: 'Software Access',
+    source: 'form',
+    description: 'Requesting Salesforce Professional Edition access — approved by manager Jen Williams last week. Needed urgently for Q1 pipeline reporting.',
     steps: [
       {
         id: 's1', type: 'agent',
