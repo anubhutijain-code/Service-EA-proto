@@ -178,9 +178,10 @@ function ChatTabBar({ active, onSelect, viewOnly = false, moreMenuItems = [] }) 
   }, [menuOpen]);
 
   return (
+    <div className="shrink-0">
     <div
-      className="shrink-0 flex items-end gap-5 px-6"
-      style={{ height: 44, borderBottom: '1px solid var(--border)' }}
+      className="flex items-end gap-5 px-6"
+      style={{ height: 44 }}
     >
       {CHAT_TABS.map(({ id, label }) => {
         const isActive = active === id;
@@ -258,6 +259,8 @@ function ChatTabBar({ active, onSelect, viewOnly = false, moreMenuItems = [] }) 
         )}
       </div>
     </div>
+    <div style={{ height: 1, background: 'var(--border)', marginLeft: 24 }} />
+  </div>
   );
 }
 

@@ -71,7 +71,7 @@ const TEAM_MEMBERS = [
 function Section({ title, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div style={{ borderBottom: '1px solid var(--border)' }}>
+    <div>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
