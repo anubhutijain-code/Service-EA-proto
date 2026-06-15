@@ -8,8 +8,6 @@ import Pill from './Pill';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import styles from './_suggestions_ea_view.module.scss';
-import filterIcon from '../../assets/icons/Filter (12px).svg';
-import sortIcon from '../../assets/icons/Sort (12px).svg';
 import ticketHIcon from '../../assets/icons/TicketHorizontalIcon (16px).svg';
 import closePaneIcon from '../../assets/icons/closepane.svg';
 
@@ -1081,60 +1079,45 @@ export default function SuggestionsEAView() {
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          {suggestionsTabs && (
-            <>
-              <button style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '5px 8px', borderRadius: 6, border: 'none',
-                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-              }}>
-                <img src={filterIcon} width={12} height={12} alt="" />
-              </button>
-              <button style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '5px 8px', borderRadius: 6, border: 'none',
-                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-              }}>
-                <img src={sortIcon} width={12} height={12} alt="" />
-              </button>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginRight: 4 }}>
-                <button
-                  onClick={() => setViewMode('list')}
-                  aria-label="List view"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                    background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
-                    color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                    <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                    <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setViewMode('compact')}
-                  aria-label="Compact view"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                    background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
-                    color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  </svg>
-                </button>
-              </div>
-            </>
-          )}
+          <span style={{ fontFamily: SFT, fontSize: 12, fontWeight: 400, color: 'var(--text-disabled)', marginRight: 4 }}>
+            Prototype settings
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginRight: 4 }}>
+            <button
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
+                color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+              </svg>
+            </button>
+            <button
+              onClick={() => setViewMode('compact')}
+              aria-label="Compact view"
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
+                background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
+                color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
+                <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
+                <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
+                <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
           <SubtleIconButton aria-label="Refresh suggestions" onClick={handleRefresh}>
             <RefreshIcon />
           </SubtleIconButton>
@@ -1147,7 +1130,7 @@ export default function SuggestionsEAView() {
         {/* Left list panel */}
         <div className={styles.SuggestionsLeft} style={(selected || paneClosing) ? undefined : { borderRight: 'none', maxWidth: 'none' }}>
           {/* Toolbar: tabs (flag ON) or filter/sort/view (flag OFF) */}
-          {suggestionsTabs ? (
+          {suggestionsTabs && (
             <div className={styles.SuggestionsTabBar}>
               {[
                 { id: 'needs-review', label: 'Needs review', count: needsReviewCount },
@@ -1164,68 +1147,6 @@ export default function SuggestionsEAView() {
                   <span className={styles['SuggestionsTabBar-tabCount']}>{tab.count}</span>
                 </button>
               ))}
-            </div>
-          ) : (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '14px 16px',
-              borderBottom: '1px solid var(--border)',
-              background: 'var(--background-weak)',
-              flexShrink: 0,
-            }}>
-              <button style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '5px 8px', borderRadius: 6, border: 'none',
-                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-                fontFamily: 'inherit', fontSize: 12, fontWeight: 500, lineHeight: '18px',
-              }}>
-                <img src={filterIcon} width={12} height={12} alt="" />
-              </button>
-              <button style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '5px 8px', borderRadius: 6, border: 'none',
-                background: 'none', cursor: 'pointer', color: 'var(--text-weak)',
-              }}>
-                <img src={sortIcon} width={12} height={12} alt="" />
-              </button>
-              <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
-                <button
-                  onClick={() => setViewMode('list')}
-                  aria-label="List view"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                    background: viewMode === 'list' ? 'var(--background-medium)' : 'none',
-                    color: viewMode === 'list' ? 'var(--text)' : 'var(--text-weak)',
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <rect x="0" y="1" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                    <rect x="0" y="5.25" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                    <rect x="0" y="9.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setViewMode('compact')}
-                  aria-label="Compact view"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-                    background: viewMode === 'compact' ? 'var(--background-medium)' : 'none',
-                    color: viewMode === 'compact' ? 'var(--text)' : 'var(--text-weak)',
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <rect x="0" y="1" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="3.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="6" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="8.5" width="12" height="1" rx="0.5" fill="currentColor"/>
-                    <rect x="0" y="11" width="12" height="1" rx="0.5" fill="currentColor"/>
-                  </svg>
-                </button>
-              </div>
             </div>
           )}
           {viewMode === 'compact' && (
