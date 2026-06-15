@@ -178,9 +178,10 @@ function ChatTabBar({ active, onSelect, viewOnly = false, moreMenuItems = [] }) 
   }, [menuOpen]);
 
   return (
+    <div className="shrink-0">
     <div
-      className="shrink-0 flex items-end gap-5 px-6"
-      style={{ height: 44, borderBottom: '1px solid var(--border)' }}
+      className="flex items-end gap-5 px-6"
+      style={{ height: 44 }}
     >
       {CHAT_TABS.map(({ id, label }) => {
         const isActive = active === id;
@@ -258,6 +259,8 @@ function ChatTabBar({ active, onSelect, viewOnly = false, moreMenuItems = [] }) 
         )}
       </div>
     </div>
+    <div style={{ height: 1, background: 'var(--border)', marginLeft: 24 }} />
+  </div>
   );
 }
 
@@ -821,6 +824,7 @@ export default function TicketChatPanel({
   initTranscript = [],
   transcriptEventText,
   moreMenuItems = [],
+  version = 'vision',
 }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('chat');
@@ -928,7 +932,7 @@ export default function TicketChatPanel({
     return (
       <div className="flex flex-col h-full overflow-hidden bg-[var(--surface)]">
         <div className="shrink-0 flex items-center px-6" style={{ height: 44, borderBottom: '1px solid var(--border)' }}>
-          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>Chat</span>
+          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>{version === 'vision' ? 'Chat' : 'Conversations'}</span>
         </div>
         <MessageList messages={messages} />
         <ComposeBar
@@ -947,11 +951,19 @@ export default function TicketChatPanel({
     );
   }
 
+  const isVision = version === 'vision';
+
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[var(--surface)]">
-      <ChatTabBar active={activeTab} onSelect={handleTabSelect} viewOnly={commentOnly} moreMenuItems={moreMenuItems} />
+      {isVision ? (
+        <ChatTabBar active={activeTab} onSelect={handleTabSelect} viewOnly={commentOnly} moreMenuItems={moreMenuItems} />
+      ) : (
+        <div className="shrink-0 flex items-center px-6" style={{ height: 44, borderBottom: '1px solid var(--border)' }}>
+          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>Conversations</span>
+        </div>
+      )}
 
-      {activeTab === 'chat' && (
+      {(isVision ? activeTab === 'chat' : true) && (
         <>
           {ticketDraft && (
             <div style={{
@@ -1028,7 +1040,7 @@ export default function TicketChatPanel({
         </>
       )}
 
-      {activeTab === 'ai' && (
+      {isVision && activeTab === 'ai' && (
         <AIAgentPanel ticket={ticket} />
       )}
     </div>

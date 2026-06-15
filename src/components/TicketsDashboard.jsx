@@ -177,10 +177,8 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
   // Auto-open a ticket navigated to from the HR ticket banner
   useEffect(() => {
     if (!deepLinkTicketId) return;
-    if (!hideDetail) {
-      const found = tickets.find(t => t.id === deepLinkTicketId);
-      if (found) setSelectedTicket(found);
-    }
+    const found = tickets.find(t => t.id === deepLinkTicketId);
+    if (found) setSelectedTicket(found);
     onDeepLinkHandled();
   }, [deepLinkTicketId]);
 
@@ -333,9 +331,7 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
     onCreateHRTicket(hrTicket);
   }
 
-  const hideDetail = version === 'ea' || version === 'ga';
-
-  if (selectedTicket && !hideDetail) {
+  if (selectedTicket) {
     return (
       <TicketDetailView
         ticket={selectedTicket}
@@ -470,7 +466,7 @@ export default function TicketsDashboard({ onRouteToHR = () => {}, onCreateHRTic
                     key={t.id}
                     ticket={t}
                     isScrolled={isScrolled}
-                    onClick={() => { if (!hideDetail) navigate(`/tickets/${t.id}`); }}
+                    onClick={() => navigate(`/tickets/${t.id}`)}
                     onMoreAction={handleMoreAction}
                   />
                 ))

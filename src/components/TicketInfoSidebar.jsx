@@ -71,7 +71,7 @@ const TEAM_MEMBERS = [
 function Section({ title, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div style={{ borderBottom: '1px solid var(--border)' }}>
+    <div>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -278,6 +278,294 @@ function LinkedHRTicketCard({ hrTicket, onGoToLinkedHRTicket }) {
   );
 }
 
+// ─── Source icon + label ──────────────────────────────────────────────────────
+
+const SOURCE_LABELS = { email: 'Email', slack: 'Slack', form: 'Form', portal: 'Portal' };
+
+function SourceIcon({ source }) {
+  if (source === 'email') return (
+    <svg viewBox="0 0 14 12" width="14" height="12" fill="var(--icon)" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M12.333 0H1.667C.747 0 0 .747 0 1.667v8.666C0 11.253.747 12 1.667 12h10.666C13.253 12 14 11.253 14 10.333V1.667C14 .747 13.253 0 12.333 0ZM1.667 1.333h10.666c.185 0 .334.15.334.334L7 6.833 1.333 1.667c0-.184.15-.334.334-.334Zm10.666 9.334H1.667a.334.334 0 0 1-.334-.334V3.3l5.434 4.933a.667.667 0 0 0 .466.184.667.667 0 0 0 .467-.184L12.667 3.3v7.033a.334.334 0 0 1-.334.334Z" />
+    </svg>
+  );
+  if (source === 'slack') return (
+    <svg viewBox="0 0 14 14" width="14" height="14" fill="var(--icon)" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M5.25 1.75a1.75 1.75 0 1 0-1.75 1.75H5.25V1.75ZM5.25 3.5H1.75a1.75 1.75 0 0 0 0 3.5H5.25V3.5ZM8.75 3.5a1.75 1.75 0 1 0 1.75 1.75V3.5H8.75ZM8.75 7H12.25a1.75 1.75 0 0 0 0-3.5H8.75V7ZM8.75 12.25a1.75 1.75 0 1 0-1.75-1.75V12.25H8.75ZM8.75 10.5H12.25a1.75 1.75 0 0 0 0-3.5H8.75V10.5ZM5.25 10.5a1.75 1.75 0 1 0 1.75 1.75V10.5H5.25ZM5.25 7H1.75a1.75 1.75 0 0 0 0 3.5H5.25V7Z" />
+    </svg>
+  );
+  if (source === 'form') return (
+    <svg viewBox="0 0 12 14" width="12" height="14" fill="var(--icon)" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M10 0H2C.9 0 0 .9 0 2v10c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V2c0-1.1-.9-2-2-2ZM3.5 10.5h-1v-1h1v1ZM3.5 8H2.5V7h1V8ZM3.5 5.5h-1v-1h1v1ZM9.5 10.5h-5v-1h5v1ZM9.5 8h-5V7h5V8ZM9.5 5.5h-5v-1h5v1Z" />
+    </svg>
+  );
+  // portal (default)
+  return (
+    <svg viewBox="0 0 14 14" width="14" height="14" fill="var(--icon)" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M7 0C3.14 0 0 3.14 0 7s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7ZM1.4 7c0-.55.07-1.08.2-1.59l3.73 3.73V9.8a1.4 1.4 0 0 0 1.4 1.4v1.36A5.61 5.61 0 0 1 1.4 7ZM11.94 9.8A5.6 5.6 0 0 1 7 12.6v-.84a1.4 1.4 0 0 0-1.4-1.4H4.2V8.96c0-.38-.3-.7-.7-.7H1.74A5.61 5.61 0 0 1 7 1.4c.77 0 1.4.63 1.4 1.4v.7c0 .38.32.7.7.7h1.4c.38 0 .7.32.7.7v.7c0 .38.32.7.7.7h1.05A5.57 5.57 0 0 1 11.94 9.8Z" />
+    </svg>
+  );
+}
+
+// ─── EA/GA Sidebar ────────────────────────────────────────────────────────────
+
+function EAGASidebar({
+  ticket,
+  localStatus, localPriority,
+  statusRef, priorityRef,
+  statusDropdownOpen, setStatusDropdownOpen,
+  priorityDropdownOpen, setPriorityDropdownOpen,
+  onStatusChange, onPriorityChange,
+  readOnly,
+  localAssignee, setLocalAssignee,
+  assigneeRef, assigneeDropdownOpen, setAssigneeDropdownOpen,
+  assigneeRowHovered, setAssigneeRowHovered,
+  onAssigneeChange,
+}) {
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [localCategory, setLocalCategory] = useState(ticket.category);
+  const categoryRef = useRef(null);
+
+  useEffect(() => {
+    if (!categoryDropdownOpen) return;
+    function h(e) { if (categoryRef.current && !categoryRef.current.contains(e.target)) setCategoryDropdownOpen(false); }
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, [categoryDropdownOpen]);
+
+  const CATEGORY_OPTIONS = ['Access Management', 'Software Access', 'Hardware', 'Network', 'Payroll', 'Other'];
+
+  return (
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--surface)]" style={{ borderLeft: '1px solid var(--border)' }}>
+      <div className="flex-1 min-h-0 overflow-y-auto" style={{ overscrollBehavior: 'none', background: 'var(--background-weak)' }}>
+
+        {/* ── Triage ── */}
+        <Section title="Triage">
+
+          {/* Status */}
+          <FieldRow label="Status">
+            {readOnly ? (
+              <Pill label={localStatus} icon={<PillStatusIcon status={localStatus} />}
+                bg="var(--surface)" border={STATUS_BORDER[localStatus] ?? 'var(--border)'} />
+            ) : (
+              <div style={{ position: 'relative' }} ref={statusRef}>
+                <Pill as="button" label={localStatus} icon={<PillStatusIcon status={localStatus} />}
+                  bg="var(--surface)" border={STATUS_BORDER[localStatus] ?? 'var(--border)'} dropdown
+                  onClick={() => setStatusDropdownOpen(o => !o)}
+                />
+                {statusDropdownOpen && (
+                  <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 50, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, boxShadow: 'var(--shadow-md)', minWidth: 170, overflow: 'hidden' }}>
+                    {STATUS_OPTIONS.map(opt => (
+                      <button key={opt} type="button"
+                        className="w-full flex items-center gap-2 border-0 cursor-pointer"
+                        style={{ height: 36, padding: '0 12px', background: 'transparent', fontSize: 13, color: 'var(--text)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                        onClick={() => { onStatusChange(opt); setStatusDropdownOpen(false); }}
+                      >
+                        <span style={{ width: 16, flexShrink: 0, fontSize: 12, color: 'var(--selected-text)' }}>{localStatus === opt ? '✓' : ''}</span>
+                        <PillStatusIcon status={opt} />
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </FieldRow>
+
+          {/* Priority */}
+          {ticket.priority && (
+            <FieldRow label="Priority">
+              {readOnly ? (
+                <Pill label={localPriority}
+                  bg={(PRIORITY_COLORS[localPriority] ?? PRIORITY_COLORS.Low).bg}
+                  color={(PRIORITY_COLORS[localPriority] ?? PRIORITY_COLORS.Low).color}
+                />
+              ) : (
+                <div style={{ position: 'relative' }} ref={priorityRef}>
+                  <Pill as="button" label={localPriority}
+                    bg={(PRIORITY_COLORS[localPriority] ?? PRIORITY_COLORS.Low).bg}
+                    color={(PRIORITY_COLORS[localPriority] ?? PRIORITY_COLORS.Low).color}
+                    dropdown onClick={() => setPriorityDropdownOpen(o => !o)}
+                  />
+                  {priorityDropdownOpen && (
+                    <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 50, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, boxShadow: 'var(--shadow-md)', minWidth: 140, overflow: 'hidden' }}>
+                      {PRIORITY_OPTIONS.map(opt => (
+                        <button key={opt} type="button"
+                          className="w-full flex items-center gap-2 border-0 cursor-pointer"
+                          style={{ height: 36, padding: '0 12px', background: 'transparent', fontSize: 13, color: 'var(--text)' }}
+                          onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                          onClick={() => { onPriorityChange(opt); setPriorityDropdownOpen(false); }}
+                        >
+                          <span style={{ width: 16, flexShrink: 0, fontSize: 12, color: 'var(--selected-text)' }}>{localPriority === opt ? '✓' : ''}</span>
+                          <span style={{ padding: '1px 6px', borderRadius: 4, fontSize: 12, fontWeight: 500, background: (PRIORITY_COLORS[opt] ?? PRIORITY_COLORS.Low).bg, color: (PRIORITY_COLORS[opt] ?? PRIORITY_COLORS.Low).color }}>{opt}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </FieldRow>
+          )}
+
+          {/* Assignee */}
+          <div style={{ position: 'relative' }} ref={assigneeRef}>
+            <button
+              type="button"
+              className="w-full flex items-center border-0 cursor-pointer"
+              style={{ minHeight: 36, gap: 8, paddingBottom: 4, background: assigneeRowHovered ? 'var(--background-medium)' : 'transparent', borderRadius: 4, textAlign: 'left' }}
+              onMouseEnter={() => setAssigneeRowHovered(true)}
+              onMouseLeave={() => setAssigneeRowHovered(false)}
+              onClick={() => setAssigneeDropdownOpen(o => !o)}
+            >
+              <span style={{ width: 90, flexShrink: 0, fontSize: 12, color: 'var(--text-disabled)' }}>Assignee</span>
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
+                {localAssignee ? (
+                  <>
+                    <img src={`https://placehold.co/28x28/${localAssignee.bg}/${localAssignee.fg}?text=${localAssignee.initials}`} style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} alt={localAssignee.name} />
+                    <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap' }}>{localAssignee.name}</span>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <div style={{ width: 28, height: 28, borderRadius: '50%', border: '1.5px dashed var(--border)', flexShrink: 0 }} />
+                    <span style={{ fontSize: 13, color: 'var(--text-disabled)' }}>{assigneeRowHovered ? 'Assign…' : 'No assignee'}</span>
+                  </div>
+                )}
+              </div>
+              {(assigneeRowHovered || assigneeDropdownOpen) && (
+                <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-disabled)', paddingRight: 4, flexShrink: 0 }}>▾</span>
+              )}
+            </button>
+            {assigneeDropdownOpen && (
+              <div style={{ position: 'absolute', top: '100%', left: 98, zIndex: 50, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, boxShadow: 'var(--shadow-md)', minWidth: 200, overflow: 'hidden' }}>
+                {localAssignee && (
+                  <>
+                    <button type="button" className="w-full flex items-center gap-2 border-0 cursor-pointer"
+                      style={{ height: 36, padding: '0 12px', background: 'transparent', fontSize: 13, color: 'var(--text-weak)' }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      onClick={() => { setLocalAssignee(null); setAssigneeDropdownOpen(false); onAssigneeChange(null); }}
+                    >
+                      <span style={{ width: 16, flexShrink: 0 }} />
+                      <div style={{ width: 24, height: 24, borderRadius: '50%', border: '1.5px dashed var(--border)', flexShrink: 0 }} />
+                      <span>No assignee</span>
+                    </button>
+                    <div style={{ height: 1, background: 'var(--border)', margin: '2px 0' }} />
+                  </>
+                )}
+                {TEAM_MEMBERS.map(member => (
+                  <AssigneeOption key={member.name} member={member} selected={localAssignee?.name === member.name}
+                    onSelect={() => { setLocalAssignee(member); setAssigneeDropdownOpen(false); onAssigneeChange(member); }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Collaborators */}
+          <FieldRow label="Collaborators">
+            <div className="flex items-center gap-2 flex-wrap">
+              {[ticket.assignee, ticket.requester].filter(Boolean).length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  {[ticket.assignee, ticket.requester].filter(Boolean).map((p, i) => (
+                    <img key={p.name ?? i} src={`https://placehold.co/24x24/${p.bg}/${p.fg}?text=${p.initials}`} alt={p.name} title={p.name}
+                      style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, outline: '2px solid var(--surface)', marginLeft: i === 0 ? 0 : -8, position: 'relative', zIndex: i }}
+                    />
+                  ))}
+                </div>
+              )}
+              <button type="button"
+                style={{ height: 22, padding: '0 8px', fontSize: 11, borderRadius: 4, border: '1px solid var(--border-strong)', background: 'var(--surface)', color: 'var(--text-weak)', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'var(--surface)'}
+              >
+                Add
+              </button>
+            </div>
+          </FieldRow>
+
+          {/* Category */}
+          {localCategory && (
+            <FieldRow label="Category">
+              <div style={{ position: 'relative' }} ref={categoryRef}>
+                <Pill as="button" label={localCategory} bg="var(--priority-low-bg)" color="var(--priority-low-text)" dropdown
+                  onClick={() => setCategoryDropdownOpen(o => !o)}
+                />
+                {categoryDropdownOpen && (
+                  <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 50, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, boxShadow: 'var(--shadow-md)', minWidth: 180, overflow: 'hidden' }}>
+                    {CATEGORY_OPTIONS.map(opt => (
+                      <button key={opt} type="button"
+                        className="w-full flex items-center gap-2 border-0 cursor-pointer"
+                        style={{ height: 36, padding: '0 12px', background: 'transparent', fontSize: 13, color: 'var(--text)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--background-medium)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                        onClick={() => { setLocalCategory(opt); setCategoryDropdownOpen(false); }}
+                      >
+                        <span style={{ width: 16, flexShrink: 0, fontSize: 12, color: 'var(--selected-text)' }}>{localCategory === opt ? '✓' : ''}</span>
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </FieldRow>
+          )}
+        </Section>
+
+        {/* ── Properties ── */}
+        <Section title="Properties">
+          {ticket.sla && (
+            <FieldRow label="SLA">
+              <div className="flex items-center gap-1.5">
+                <SlaRingIcon />
+                <span style={{ color: 'var(--text-weak)', fontSize: 13 }}>{ticket.sla}</span>
+              </div>
+            </FieldRow>
+          )}
+          {ticket.requester && (
+            <FieldRow label="Submitter">
+              <AssigneeToken bg={ticket.requester.bg} fg={ticket.requester.fg} initials={ticket.requester.initials}
+                name={ticket.submitter?.name ?? ticket.requester.name}
+              />
+            </FieldRow>
+          )}
+          {ticket.date && (
+            <FieldRow label="Submitted">
+              <div className="flex items-center gap-1.5">
+                <CalendarIcon />
+                <span style={{ color: '#58A182', fontWeight: 500, fontSize: 13 }}>{ticket.date}</span>
+              </div>
+            </FieldRow>
+          )}
+          {ticket.source && (
+            <FieldRow label="Source">
+              <div className="flex items-center gap-1.5">
+                <SourceIcon source={ticket.source} />
+                <span style={{ fontSize: 13, color: 'var(--text)' }}>{SOURCE_LABELS[ticket.source] ?? ticket.source}</span>
+              </div>
+            </FieldRow>
+          )}
+          {ticket.description && (
+            <div style={{ marginTop: 8, padding: '10px 12px', background: 'var(--background-medium)', borderRadius: 8 }}>
+              <p style={{ fontSize: 13, lineHeight: '20px', color: 'var(--text)', margin: 0 }}>{ticket.description}</p>
+            </div>
+          )}
+        </Section>
+
+        {/* ── Attachments ── */}
+        <Section title="Attachments">
+          <div className="flex items-start gap-2">
+            <FileCard name="IMG23.120" meta="TXT · Download" />
+            <AddFileCard />
+          </div>
+        </Section>
+
+      </div>
+    </div>
+  );
+}
+
 // ─── TicketInfoSidebar ────────────────────────────────────────────────────────
 
 export default function TicketInfoSidebar({
@@ -288,6 +576,7 @@ export default function TicketInfoSidebar({
   onStatusChange, onPriorityChange,
   readOnly = false,
   steps, onLinkedTicketClick, onStepCreateTask, onStepComplete,
+  version = 'vision',
 }) {
   const [sidebarTab, setSidebarTab] = useState('details');
   const [attachmentsOpen, setAttachmentsOpen] = useState(true);
@@ -306,6 +595,34 @@ export default function TicketInfoSidebar({
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [assigneeDropdownOpen]);
+
+  // ── EA/GA simplified sidebar ──────────────────────────────────────────────────
+  if (version === 'ea' || version === 'ga') {
+    return (
+      <EAGASidebar
+        ticket={ticket}
+        localStatus={localStatus}
+        localPriority={localPriority}
+        statusRef={statusRef}
+        priorityRef={priorityRef}
+        statusDropdownOpen={statusDropdownOpen}
+        setStatusDropdownOpen={setStatusDropdownOpen}
+        priorityDropdownOpen={priorityDropdownOpen}
+        setPriorityDropdownOpen={setPriorityDropdownOpen}
+        onStatusChange={onStatusChange}
+        onPriorityChange={onPriorityChange}
+        readOnly={readOnly}
+        localAssignee={localAssignee}
+        setLocalAssignee={setLocalAssignee}
+        assigneeRef={assigneeRef}
+        assigneeDropdownOpen={assigneeDropdownOpen}
+        setAssigneeDropdownOpen={setAssigneeDropdownOpen}
+        assigneeRowHovered={assigneeRowHovered}
+        setAssigneeRowHovered={setAssigneeRowHovered}
+        onAssigneeChange={onAssigneeChange}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[var(--surface)]" style={{ borderLeft: '1px solid var(--border)' }}>
