@@ -17,6 +17,7 @@ import SettingsView, { SettingsLandingPage } from './components/SettingsView';
 import OptimizeView from './components/OptimizeView';
 import OptimizeV2View from './components/OptimizeV2View';
 import SuggestionsEAView from './components/SuggestionsEAView';
+import SuggestionDraftView from './components/SuggestionDraftView';
 import UnifiedHomeView from './components/UnifiedHomeView';
 import Admin2HomeView from './components/Admin2HomeView';
 import RequestsView from './components/RequestsView';
@@ -74,6 +75,7 @@ function getRouteState(pathname) {
   if (pathname === '/dashboard')    return { mode: 'service',  serviceNav: 'Dashboard',    workItem: null    };
   if (pathname === '/optimize')     return { mode: 'service',  serviceNav: 'Optimize',     workItem: null    };
   if (pathname === '/optimize-v2')  return { mode: 'service',  serviceNav: 'Optimize V2',  workItem: null    };
+  if (pathname.startsWith('/suggestions/')) return { mode: 'service', serviceNav: 'Optimize V2', workItem: null };
   if (pathname === '/create-queue') return { mode: 'service',  serviceNav: 'Create Queue', workItem: null    };
   if (pathname === '/knowledge-base' || pathname.startsWith('/knowledge-base/'))
     return { mode: 'service', serviceNav: 'Knowledge Base', workItem: null };
@@ -493,6 +495,9 @@ export default function AsanaService() {
           <Route path="/optimize-v2" element={
             (version === 'ea' || version === 'ga') ? <SuggestionsEAView /> :
             <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
+          } />
+          <Route path="/suggestions/:suggestionId/draft" element={
+            version === 'ea' ? <SuggestionDraftView /> : <ComingSoon />
           } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
           <Route path="/settings" element={<SettingsIndexWrapper />} />
