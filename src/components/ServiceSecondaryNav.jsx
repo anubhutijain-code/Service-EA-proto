@@ -523,23 +523,20 @@ function Admin2NavContent({ activeItem, onSelect }) {
       </CollapsibleSection>
 
       <hr className="NavDivider NavDivider--inset" />
-      <CollapsibleSection label="Knowledge base">
+      <CollapsibleSection label={version === 'vision' ? 'Resources' : 'Knowledge base'}>
         <NavItem label="All knowledge bases" Icon={BookIcon}     active={activeItem === 'Knowledge Base'}                              onClick={() => onSelect('Knowledge Base')} />
-        <NavItem label="Suggestions" Icon={version === 'ea' ? KbContentIcon : LightBulbIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
+        {version === 'vision' && (
+          <>
+            <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />
+            <NavItem label="Agents"    Icon={AgentsIcon}     active={activeItem === 'Agents'}       onClick={() => onSelect('Agents')} />
+          </>
+        )}
+        <NavItem label="Suggestions" Icon={version === 'vision' ? LightBulbIcon : KbContentIcon} active={activeItem === 'Optimize V2' || activeItem === 'Optimize'} onClick={() => onSelect('Optimize V2')} />
       </CollapsibleSection>
 
-      {version === 'vision' && (
-        <>
-          <hr className="NavDivider NavDivider--inset" />
-          <SectionLabel label="Toolkit" />
-          <NavItem label="Playbooks" Icon={AutomationIcon} active={activeItem === 'Automations'} onClick={() => onSelect('Automations')} />
-          <NavItem label="Agents"    Icon={AgentsIcon}     active={activeItem === 'Agents'}       onClick={() => onSelect('Agents')} />
-          <NavItem label="Assets"    Icon={AssetsIcon}     active={activeItem === 'Assets'}       onClick={() => onSelect('Assets')} />
-        </>
-      )}
-
       <hr className="NavDivider NavDivider--inset" />
-      <NavItem label={version === 'vision' ? 'Queue settings' : 'Admin'} Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
+      {version === 'vision' && <NavItem label="Assets" Icon={AssetsIcon} active={activeItem === 'Assets'} onClick={() => onSelect('Assets')} />}
+      <NavItem label="Admin" Icon={SettingsIcon} active={activeItem === 'Settings'} onClick={() => onSelect('Settings')} />
 
       {uiDevPlayground && (
         <>

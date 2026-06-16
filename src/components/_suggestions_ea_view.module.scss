@@ -180,7 +180,6 @@
   text-align: left;
   background: var(--color-background-weak);
   border: none;
-  border-bottom: 1px solid var(--color-border);
   border-radius: 0;
   padding: 12px 16px;
   cursor: pointer;
@@ -189,6 +188,16 @@
   align-items: center;
   gap: 16px;
   position: relative;
+}
+
+.SuggestionCard::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-border);
 }
 
 .SuggestionCard-iconChip {
@@ -239,6 +248,25 @@
   flex: 1;
   min-width: 0;
   padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.SuggestionCard-iconChipSmall {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: BorderRadiusTokens.$medium;
+  background: ColorTokens.$background-medium;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ColorTokens.$icon;
+}
+
+.SuggestionCard-titleCellText {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -400,7 +428,8 @@
   gap: 0;
 }
 
-.SuggestionCard--selected .SuggestionCard-iconChip {
+.SuggestionCard--selected .SuggestionCard-iconChip,
+.SuggestionCard--selected .SuggestionCard-iconChipSmall {
   background: ColorTokens.$selected-background;
   color: ColorTokens.$selected-icon;
 }
@@ -441,6 +470,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     padding: 16px;
+  }
+
+  .SuggestionCard::after {
+    display: none;
   }
 
   .SuggestionCard--selected {

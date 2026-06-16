@@ -13,7 +13,7 @@ import CreateQueueWizard from './components/CreateQueueWizard';
 import AssetsView from './components/AssetsView';
 import KnowledgeBaseView from './components/KnowledgeBaseView';
 import DashboardView from './components/DashboardView';
-import SettingsView, { SettingsLandingPage } from './components/SettingsView';
+import SettingsView from './components/SettingsView';
 import OptimizeView from './components/OptimizeView';
 import OptimizeV2View from './components/OptimizeV2View';
 import SuggestionsEAView from './components/SuggestionsEAView';
@@ -171,10 +171,7 @@ function ComingSoon() {
 
 // ── Version gate for /settings ────────────────────────────────────────────────
 function SettingsIndexWrapper() {
-  const { version } = useVersion();
-  return (version === 'ea' || version === 'ga')
-    ? <AdminSettingsView />
-    : <SettingsLandingPage />;
+  return <AdminSettingsView />;
 }
 
 // ── Version-gated routes ─────────────────────────────────────────────────────
