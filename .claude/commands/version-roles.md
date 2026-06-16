@@ -28,8 +28,10 @@ Managed by `src/contexts/VersionContext.jsx`. Provider is mounted in `src/main.j
 | IT queue (`/tickets`, `/tickets/:id`) | ✗ | ✗ | ✓ |
 | HR queue (`/hr-tickets`, `/hr-tickets/:id`) | ✗ | ✗ | ✓ |
 | Optimize page (`/optimize`) | ✗ | ✗ | ✓ |
-| Optimize V2 page (`/optimize-v2`) | ✗ | ✗ | ✓ |
+| Suggestions page (`/optimize-v2`) | ✓ | ✓ | ✓ |
 | *(add new flags here as they are introduced)* | | | |
+
+> **`/optimize-v2`** is the **Suggestions** page (nav label "Suggestions" in all versions). EA + GA render `SuggestionsEAView`; Vision renders `OptimizeV2View`. EA-only sub-routes hang off it: `/suggestions/:suggestionId/draft` → `SuggestionDraftView` (full-screen draft editor; non-EA → `ComingSoon`). EA **edit** suggestions instead open the real article at `/knowledge-base/:projectId/:articleId?suggestion=:id` (no separate editor) — `ArticleDetailViewEA` shows a "Suggestion" side-pane tab + editable body. See memory `project_suggestions_flow.md`.
 
 ### Runtime feature flags (FeatureFlagContext)
 
@@ -39,6 +41,8 @@ These are **cross-version** toggles stored in localStorage, independent of the v
 |------|-----------------|---------|-----------|-----------------|
 | `bulkCreation` | `ff_bulkCreation` | `false` | Empty state → two-button mode (Sync from GDrive + Create from scratch); "Add KB" opens `CreateKnowledgeBaseModal`; `GoogleDriveConnectModal` uses multi-select checkboxes; `handleFoldersSync` creates article stubs immediately | `GoogleDriveConnectModal` uses multi-select |
 | `filteredInbox` | `ff_filteredInbox` | `false` | EA only: replaces My Tickets nav item with Inbox; `/my-tickets` route falls back to `AgentMyTicketsView` | no effect (My Tickets always shown in GA/Vision) |
+| `suggestionsTabs` | `ff_suggestionsTabs` | `false` | Suggestions page toolbar becomes a 3-tab bar (Needs review / Accepted / Rejected); accept/reject move suggestions between tabs instead of archiving | same (EA + GA share `SuggestionsEAView`) |
+| `uiDevPlayground` | `ff_uiDevPlayground` | `false` | adds a "Dev" nav section with a "Test page" item (admin2 nav) | same |
 
 **Gate pattern for runtime flags:**
 ```jsx

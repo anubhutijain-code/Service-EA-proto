@@ -4,14 +4,15 @@
 // Service prototype. The Vision detail view is preserved in ArticleDetailView.
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Avatar from './ui/Avatar';
 import Pill from './Pill';
 import GoogleDriveIcon from './ui/GoogleDriveIcon';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
-import { StatusChip } from '../ui';
+import { StatusChip, Button } from '../ui';
 import ContentBlocks from './kb/ContentBlocks';
 import { KB_ARTICLES, KB_PROJECTS, formatDate } from '../data/knowledgeBase';
+import { SUGGESTIONS } from '../data/suggestions';
 import styles from './article_detail_view_ea.module.scss';
 import { cx } from '../ui/util/cx';
 
@@ -316,9 +317,26 @@ function statusSentiment(status) {
 export default function ArticleDetailViewEA({ role }) {
   const { projectId, articleId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const suggestionParam = searchParams.get('suggestion');
 
   const [sidePaneOpen, setSidePaneOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState('details');
+  const [activeTab, setActiveTab] = useState(suggestionParam ? 'suggestion' : 'details');
+  // Whether an AI edit suggestion for THIS article has been marked done.
+  // Seeded from localStorage so it survives navigating away and back.
+  const [suggestionDone, setSuggestionDone] = useState(() => {
+    try {
+      const done = JSON.parse(localStorage.getItem('kb_suggestions_updated') || '[]').map(String);
+      return SUGGESTIONS.some(s =>
+        s.actionType === 'edit' &&
+        done.includes(String(s.id)) &&
+        s.linkedArticle?.projectId === projectId &&
+        s.linkedArticle?.articleId === articleId,
+      );
+    } catch {
+      return false;
+    }
+  });
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [customStatus, setCustomStatus] = useState(null);
   const statusWrapperRef = useRef(null);
@@ -381,7 +399,25 @@ export default function ArticleDetailViewEA({ role }) {
 
   const isInternal = !article.source || article.source === 'internal';
   const isAdmin = role === 'admin' || role === 'admin2';
-  const toolbarState = !isInternal ? 'external' : isAdmin ? 'editor' : 'readonly';
+
+  // Active KB-content suggestion for this article (arrived via ?suggestion=<id>).
+  // Applying a suggestion means editing the article in place, so suggestion mode
+  // forces the editor toolbar + editable body even for externally-synced articles.
+  const activeSuggestion = suggestionParam
+    ? SUGGESTIONS.find(s =>
+        String(s.id) === String(suggestionParam) &&
+        s.actionType === 'edit' &&
+        s.linkedArticle?.projectId === projectId &&
+        s.linkedArticle?.articleId === articleId,
+      )
+    : null;
+
+  const toolbarState = activeSuggestion
+    ? 'editor'
+    : !isInternal ? 'external' : isAdmin ? 'editor' : 'readonly';
+  const editable = toolbarState === 'editor';
+  const showSuggestionTab = !!activeSuggestion;
+  const currentTab = activeTab === 'suggestion' && !showSuggestionTab ? 'details' : activeTab;
 
   const sourceType = article.sourceType ?? (isInternal ? 'internal' : article.source);
 
@@ -552,13 +588,36 @@ export default function ArticleDetailViewEA({ role }) {
       <div className={styles['ArticleDetailViewEA-bodyRow']}>
         <div className={styles['ArticleDetailViewEA-body']}>
           <div className={styles['ArticleDetailViewEA-bodyColumn']}>
-            <h2 className={styles['ArticleDetailViewEA-articleTitle']}>{article.title}</h2>
+            <h2
+              className={styles['ArticleDetailViewEA-articleTitle']}
+              contentEditable={editable}
+              suppressContentEditableWarning
+              style={editable ? { outline: 'none' } : undefined}
+            >
+              {article.title}
+            </h2>
 
-            {article.content?.length > 0 ? (
-              <ContentBlocks blocks={article.content} />
-            ) : (
-              <p className={styles['ArticleDetailViewEA-bodyPlaceholder']}>Type / for menu</p>
-            )}
+            <div
+              contentEditable={editable}
+              suppressContentEditableWarning
+              style={editable ? { outline: 'none' } : undefined}
+            >
+              {article.body ? (
+                <div style={{
+                  whiteSpace: 'pre-wrap',
+                  fontFamily: 'var(--font-family-sans)',
+                  fontSize: 15,
+                  lineHeight: '24px',
+                  color: 'var(--color-text)',
+                }}>
+                  {article.body}
+                </div>
+              ) : article.content?.length > 0 ? (
+                <ContentBlocks blocks={article.content} />
+              ) : (
+                <p className={styles['ArticleDetailViewEA-bodyPlaceholder']}>Type / for menu</p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -571,11 +630,24 @@ export default function ArticleDetailViewEA({ role }) {
         >
           <div className={styles['ArticleDetailViewEA-sidePaneInner']}>
             <div className={styles['ArticleDetailViewEA-tabBar']}>
+              {showSuggestionTab && (
+                <button
+                  type="button"
+                  className={cx(
+                    styles['ArticleDetailViewEA-tab'],
+                    currentTab === 'suggestion' && styles['ArticleDetailViewEA-tab--isActive'],
+                  )}
+                  onClick={() => setActiveTab('suggestion')}
+                  tabIndex={sidePaneOpen ? 0 : -1}
+                >
+                  Suggestion
+                </button>
+              )}
               <button
                 type="button"
                 className={cx(
                   styles['ArticleDetailViewEA-tab'],
-                  activeTab === 'details' && styles['ArticleDetailViewEA-tab--isActive'],
+                  currentTab === 'details' && styles['ArticleDetailViewEA-tab--isActive'],
                 )}
                 onClick={() => setActiveTab('details')}
                 tabIndex={sidePaneOpen ? 0 : -1}
@@ -586,7 +658,7 @@ export default function ArticleDetailViewEA({ role }) {
                 type="button"
                 className={cx(
                   styles['ArticleDetailViewEA-tab'],
-                  activeTab === 'activity' && styles['ArticleDetailViewEA-tab--isActive'],
+                  currentTab === 'activity' && styles['ArticleDetailViewEA-tab--isActive'],
                 )}
                 onClick={() => setActiveTab('activity')}
                 tabIndex={sidePaneOpen ? 0 : -1}
@@ -595,8 +667,19 @@ export default function ArticleDetailViewEA({ role }) {
               </button>
             </div>
 
-            {activeTab === 'details' && <DetailsPanel article={article} />}
-            {activeTab === 'activity' && <ActivityPanel article={article} />}
+            {currentTab === 'suggestion' && showSuggestionTab && (
+              <SuggestionPanel
+                suggestion={activeSuggestion}
+                done={suggestionDone}
+                onViewList={() => navigate('/optimize-v2')}
+                onMarkDone={() => {
+                  resolveSuggestion('kb_suggestions_updated', activeSuggestion.id);
+                  setSuggestionDone(true);
+                }}
+              />
+            )}
+            {currentTab === 'details' && <DetailsPanel article={article} />}
+            {currentTab === 'activity' && <ActivityPanel article={article} suggestionApplied={suggestionDone} />}
           </div>
         </aside>
       </div>
@@ -607,7 +690,7 @@ export default function ArticleDetailViewEA({ role }) {
 
 // ─── Editor toolbar (formatting buttons) ─────────────────────────────────────
 
-function EditorToolbarLeft() {
+export function EditorToolbarLeft() {
   return (
     <>
       <SubtleIconButton aria-label="Insert block"><PlusMiniIcon /></SubtleIconButton>
@@ -635,9 +718,153 @@ function EditorToolbarLeft() {
   );
 }
 
+// ─── Suggestion panel (KB-content suggestion shown alongside its article) ─────
+
+const SUGGESTION_MONO = '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+// Mark a suggestion done so SuggestionsEAView drops it from Needs review on return.
+function resolveSuggestion(key, id) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!ids.includes(id)) {
+      ids.push(id);
+      localStorage.setItem(key, JSON.stringify(ids));
+    }
+  } catch {
+    /* localStorage unavailable — ignore */
+  }
+}
+
+function SparkleIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M8 1.2l1.05 3.05a3 3 0 0 0 1.9 1.9L14 7.2l-3.05 1.05a3 3 0 0 0-1.9 1.9L8 13.2l-1.05-3.05a3 3 0 0 0-1.9-1.9L2 7.2l3.05-1.05a3 3 0 0 0 1.9-1.9L8 1.2Z" />
+      <path d="M12.8 11.1l.45 1.3 1.3.45-1.3.45-.45 1.3-.45-1.3-1.3-.45 1.3-.45.45-1.3Z" />
+    </svg>
+  );
+}
+
+function SuggestionTicketIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M1 5.5A1.5 1.5 0 0 1 2.5 4h11A1.5 1.5 0 0 1 15 5.5v1a1.5 1.5 0 0 0 0 3V11.5A1.5 1.5 0 0 1 13.5 13h-11A1.5 1.5 0 0 1 1 11.5v-1a1.5 1.5 0 0 0 0-3v-1Z" />
+    </svg>
+  );
+}
+
+function SuggestionPanel({ suggestion, done, onViewList, onMarkDone }) {
+  const preStyle = {
+    margin: 0,
+    fontFamily: SUGGESTION_MONO,
+    fontSize: 13,
+    lineHeight: '20px',
+    whiteSpace: 'pre-wrap',
+    wordBreak: 'break-word',
+  };
+
+  return (
+    <div className={styles['ArticleDetailViewEA-tabPanel']}>
+      {/* AI-suggestion banner */}
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+        padding: '12px 14px',
+        background: 'var(--selected-background, var(--background-medium))',
+        border: '1px solid var(--selected-border, var(--border))',
+        borderRadius: 8,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 'var(--font-size-sm)', lineHeight: '20px', color: 'var(--text)' }}>
+          <span style={{ color: 'var(--selected-text)', display: 'flex', marginTop: 1 }}><SparkleIcon /></span>
+          <span>
+            {done ? 'Article updated based on AI suggestion.' : 'This update was suggested by AI.'}{' '}
+            <button
+              type="button"
+              onClick={onViewList}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                padding: 0,
+                margin: 0,
+                cursor: 'pointer',
+                color: 'var(--selected-text)',
+                fontWeight: 500,
+                fontSize: 'inherit',
+                fontFamily: 'inherit',
+                textDecoration: 'underline',
+              }}
+            >
+              {done ? 'View more suggestions' : 'View in Suggestions'}
+            </button>
+          </span>
+        </div>
+        {!done && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button variant="secondary" size="sm" onClick={onMarkDone}>Mark as done</Button>
+          </div>
+        )}
+      </div>
+
+      {!done && (
+        <>
+          <section className={styles['ArticleDetailViewEA-section']}>
+            <div className={styles['ArticleDetailViewEA-sectionHeader']}>Suggested update</div>
+            <div className={styles['ArticleDetailViewEA-sectionBody']}>
+              <p style={{ margin: '0 0 12px', fontSize: 'var(--font-size-sm)', lineHeight: '20px', color: 'var(--color-text-secondary, var(--text-weak))' }}>
+                {suggestion.description}
+              </p>
+
+              <div style={{ border: '1px solid var(--color-border, var(--border))', borderRadius: 8, overflow: 'hidden' }}>
+                {suggestion.originalContent && (
+                  <div style={{ padding: '12px', borderBottom: '1px solid var(--color-border, var(--border))' }}>
+                    <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 500, letterSpacing: '0.2px', color: 'var(--color-error-text, #c0392b)' }}>
+                      Current
+                    </p>
+                    <pre style={{
+                      ...preStyle,
+                      color: 'var(--text-disabled)',
+                      textDecoration: 'line-through',
+                      textDecorationColor: 'var(--color-error-text, #c0392b)',
+                    }}>
+                      {suggestion.originalContent}
+                    </pre>
+                  </div>
+                )}
+                <div style={{ padding: '12px' }}>
+                  <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 500, letterSpacing: '0.2px', color: 'var(--color-success-text)' }}>
+                    Suggested update
+                  </p>
+                  <pre style={{ ...preStyle, color: 'var(--text-weak)' }}>
+                    {suggestion.suggestedContent}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles['ArticleDetailViewEA-section']}>
+            <div className={styles['ArticleDetailViewEA-sectionHeader']}>Source tickets</div>
+            <div className={styles['ArticleDetailViewEA-sectionBody']}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {suggestion.tickets.map(t => (
+                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text)', fontSize: 'var(--font-size-sm)' }}>
+                    <span style={{ color: 'var(--color-icon)', display: 'flex' }}><SuggestionTicketIcon /></span>
+                    {t.id}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ─── Details panel (Properties + Tickets) ────────────────────────────────────
 
 function DetailsPanel({ article }) {
+  const navigate = useNavigate();
   const properties = [
     { label: 'Created on',      render: () => 'Today' },
     { label: 'Last updated',    render: () => (article.updatedAt ? formatDate(article.updatedAt) : '2 mins ago') },
@@ -650,6 +877,52 @@ function DetailsPanel({ article }) {
 
   return (
     <div className={styles['ArticleDetailViewEA-tabPanel']}>
+      {article.fromSuggestion && (
+        <div style={{
+          display: 'flex', alignItems: 'flex-start', gap: 8,
+          padding: '12px 14px', borderRadius: 8,
+          background: 'var(--color-primary-background, #eef0ff)',
+          color: 'var(--color-text)', fontSize: 'var(--font-size-sm)', lineHeight: '18px',
+        }}>
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1, color: 'var(--color-primary-text-weak)' }}>
+            <path d="M2.5 3.5h11v7h-7l-3 2.5v-2.5h-1v-7Z" />
+          </svg>
+          <span>
+            Content suggested based on AI resolution history.{' '}
+            <button
+              type="button"
+              onClick={() => navigate('/optimize-v2')}
+              className={styles['ArticleDetailViewEA-externalLink']}
+            >
+              View more suggestions
+            </button>
+          </span>
+        </div>
+      )}
+
+      {article.sourceTickets?.length > 0 && (
+        <section className={styles['ArticleDetailViewEA-section']}>
+          <button type="button" className={styles['ArticleDetailViewEA-sectionHeader']}>
+            <CaretDownMiniIcon />
+            Source tickets
+          </button>
+          <div className={styles['ArticleDetailViewEA-sectionBody']}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {article.sourceTickets.map(t => (
+                <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text)', fontSize: 'var(--font-size-sm)' }}>
+                  <span style={{ color: 'var(--color-icon)', display: 'flex' }}>
+                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M1 5.5A1.5 1.5 0 0 1 2.5 4h11A1.5 1.5 0 0 1 15 5.5v1a1.5 1.5 0 0 0 0 3V11.5A1.5 1.5 0 0 1 13.5 13h-11A1.5 1.5 0 0 1 1 11.5v-1a1.5 1.5 0 0 0 0-3v-1Z" />
+                    </svg>
+                  </span>
+                  {t.id}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className={styles['ArticleDetailViewEA-section']}>
         <button type="button" className={styles['ArticleDetailViewEA-sectionHeader']}>
           <CaretDownMiniIcon />
@@ -683,12 +956,15 @@ function DetailsPanel({ article }) {
 
 // ─── Activity panel (fake feed) ──────────────────────────────────────────────
 
-function ActivityPanel({ article }) {
+function ActivityPanel({ article, suggestionApplied }) {
   const entries = [
     { name: article.author ?? 'Chris Lawson', text: 'created this article', time: '2 days ago' },
     { name: 'Sarah Lin', text: 'edited the title', time: 'yesterday' },
     { name: article.author ?? 'Chris Lawson', text: `changed status to ${article.status ?? 'Draft'}`, time: 'today' },
   ];
+  if (suggestionApplied) {
+    entries.push({ name: 'Chris Lawson', text: 'approved an AI suggestion and updated this article', time: 'just now' });
+  }
 
   return (
     <div className={styles['ArticleDetailViewEA-tabPanel']}>
