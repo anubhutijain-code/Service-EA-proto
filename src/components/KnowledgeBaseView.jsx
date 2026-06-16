@@ -783,11 +783,12 @@ function FolderShimmerBar({ width, height = 14, borderRadius = 4 }) {
 function LoadingFolderRow() {
   return (
     <div style={{
+      position: 'relative',
       display: 'flex', alignItems: 'center',
       height: 52, padding: '0 24px',
-      borderBottom: '1px solid var(--border)',
       gap: 16,
     }}>
+      <div style={{ position: 'absolute', left: 24, right: 24, bottom: 0, height: 1, background: 'var(--border)' }} aria-hidden="true" />
       <style>{folderShimmerStyle}</style>
       {/* Icon box */}
       <FolderShimmerBar width={32} height={32} borderRadius={8} />
@@ -840,12 +841,12 @@ function KBFolderRow({ folder, syncing, onClick, onCopyLink, onDelete }) {
         position: 'relative',
         display: 'flex', alignItems: 'center',
         height: 52, padding: '0 24px',
-        borderBottom: '1px solid var(--border)',
         gap: 16, cursor: 'pointer',
         transition: 'background 0.1s',
         background: (hovered || menuOpen) ? 'var(--background-medium)' : 'transparent',
       }}
     >
+      <div style={{ position: 'absolute', left: 24, right: 24, bottom: 0, height: 1, background: 'var(--border)' }} aria-hidden="true" />
       {/* Icon box */}
       <div style={{
         width: 32, height: 32, borderRadius: 8, flexShrink: 0,

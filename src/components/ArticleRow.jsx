@@ -72,8 +72,8 @@ function ShimmerSquircle({ size = 24 }) {
 function LoadingRow() {
   return (
     <div
-      className="flex items-stretch w-full bg-background-weak"
-      style={{ height: 44, borderBottom: '1px solid var(--border)' }}
+      className="relative flex items-stretch w-full bg-background-weak after:content-[''] after:absolute after:left-4 after:right-4 after:bottom-0 after:h-px after:bg-[var(--border)]"
+      style={{ height: 44 }}
     >
       <style>{shimmerKeyframes}</style>
       <div className={`${CELL} w-[44px] shrink-0 justify-center`} />
@@ -148,8 +148,8 @@ function LoadedRow({ article, index, onClick, onCopyLink, onDelete, onRefresh })
     <div
       role="row"
       onClick={menuOpen ? undefined : onClick}
-      className="group flex items-stretch w-full bg-background-weak hover:bg-background-medium transition-colors"
-      style={{ height: 44, borderBottom: '1px solid var(--border)', cursor: onClick ? 'pointer' : 'default' }}
+      className="group relative flex items-stretch w-full bg-background-weak hover:bg-background-medium transition-colors after:content-[''] after:absolute after:left-4 after:right-4 after:bottom-0 after:h-px after:bg-[var(--border)]"
+      style={{ height: 44, cursor: onClick ? 'pointer' : 'default' }}
     >
       <div className={`${CELL} w-[44px] shrink-0 justify-center`} style={{ ...typoMeta, fontSize: 11 }}>
         {index + 1}
