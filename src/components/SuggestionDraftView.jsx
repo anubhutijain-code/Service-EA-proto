@@ -14,6 +14,7 @@ import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_bu
 import { Button } from '../ui';
 import Modal, { ModalButton } from './ui/Modal';
 import { EditorToolbarLeft } from './ArticleDetailViewEA';
+import { KbContentIcon } from './ServiceSecondaryNav';
 import { SUGGESTIONS } from '../data/suggestions';
 import { KB_PROJECTS } from '../data/knowledgeBase';
 import { uid, persistPublishedArticle } from './publishArticle';
@@ -73,6 +74,22 @@ function TicketMiniIcon() {
   );
 }
 
+function PlusMiniIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M8 3.5v9M3.5 8h9" />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 1a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 2a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm-.6 3a.5.5 0 0 1 .5-.5h.1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0v-4Z" />
+    </svg>
+  );
+}
+
 // ─── KB folder list (static + user-created) ──────────────────────────────────
 
 function listKbFolders() {
@@ -93,32 +110,98 @@ function listKbFolders() {
 
 // ─── Publish modal ────────────────────────────────────────────────────────────
 
-export function PublishArticleModal({ open, onClose, articleTitle, defaultFolderId, onPublish }) {
+export function PublishArticleModal({ open, onClose, defaultFolderId, onPublish }) {
   const folders = listKbFolders();
+  const defaultName = folders.find(f => f.id === defaultFolderId)?.name ?? '';
+
   const [selectedId, setSelectedId] = useState(defaultFolderId);
+  const [query, setQuery] = useState(defaultName);   // typeahead text
+  const [dirty, setDirty] = useState(false);          // query reflects a filter, not the selection
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [creatingNew, setCreatingNew] = useState(false);
   const [newName, setNewName] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
-  // The trigger lives inside the modal's overflow:auto body, so the menu is
-  // portaled to <body> with fixed coords anchored to the trigger's rect — keeps
+
+  // The control lives inside the modal's overflow:auto body, so the menu is
+  // portaled to <body> with fixed coords anchored to the control's rect — keeps
   // it from being clipped by the body / hidden behind the footer.
-  const triggerRef = useRef(null);
+  const controlRef = useRef(null);
+  const inputRef = useRef(null);
   const [menuRect, setMenuRect] = useState(null);
 
+  const selectedFolder = folders.find(f => f.id === selectedId);
+
+  // Fresh state each time the modal opens (reset during render, the
+  // React-recommended alternative to a setState-in-effect).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSelectedId(defaultFolderId);
+      setQuery(defaultName);
+      setDirty(false);
+      setMenuOpen(false);
+      setCreatingNew(false);
+      setNewName('');
+    }
+  }
+
+  const filtered = dirty
+    ? folders.filter(f => f.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : folders;
+  const actionIndex = filtered.length; // "New knowledge base" row
+
   function openMenu() {
-    if (triggerRef.current) {
-      const r = triggerRef.current.getBoundingClientRect();
+    if (controlRef.current) {
+      const r = controlRef.current.getBoundingClientRect();
       setMenuRect({ top: r.bottom + 4, left: r.left, width: r.width });
     }
+    setActiveIndex(0);
     setMenuOpen(true);
   }
 
-  const selectedFolder = folders.find(f => f.id === selectedId);
-  const canPublish = creatingNew ? newName.trim().length > 0 : !!selectedFolder;
+  function closeMenu() {
+    setMenuOpen(false);
+    setDirty(false);
+    setQuery(selectedFolder?.name ?? '');
+  }
+
+  function selectFolder(f) {
+    setCreatingNew(false);
+    setSelectedId(f.id);
+    setQuery(f.name);
+    setDirty(false);
+    setMenuOpen(false);
+  }
+
+  function startCreate() {
+    setMenuOpen(false);
+    setNewName(dirty && query.trim() ? query.trim() : '');
+    setCreatingNew(true);
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!menuOpen) openMenu();
+      setActiveIndex(i => Math.min(i + 1, actionIndex));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex(i => Math.max(i - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex === actionIndex) startCreate();
+      else if (filtered[activeIndex]) selectFolder(filtered[activeIndex]);
+    } else if (e.key === 'Escape') {
+      if (menuOpen) { e.preventDefault(); closeMenu(); }
+    }
+  }
+
+  const canPublish = creatingNew ? true : !!selectedFolder;
 
   function handlePublish() {
     if (!canPublish) return;
-    if (creatingNew) onPublish({ id: uid('kb-new'), name: newName.trim(), isNew: true });
+    if (creatingNew) onPublish({ id: uid('kb-new'), name: newName.trim() || 'untitled', isNew: true });
     else onPublish({ id: selectedFolder.id, name: selectedFolder.name, isNew: false });
   }
 
@@ -129,105 +212,140 @@ export function PublishArticleModal({ open, onClose, articleTitle, defaultFolder
     background: 'var(--background-weak)', fontFamily: SFT, fontSize: 14,
     color: 'var(--text)', boxSizing: 'border-box',
   };
+  const textInputStyle = {
+    width: '100%', height: 40, padding: '0 12px',
+    border: '1px solid var(--border-strong)', borderRadius: 8,
+    background: 'var(--background-weak)', fontFamily: SFT, fontSize: 14,
+    color: 'var(--text)', boxSizing: 'border-box', outline: 'none',
+  };
+  const labelStyle = { fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)' };
+
+  const rowBase = {
+    position: 'relative', display: 'flex', alignItems: 'center', gap: 8,
+    width: '100%', padding: '8px 16px', border: 'none', cursor: 'pointer',
+    background: 'transparent', fontFamily: SFT, fontSize: 14, lineHeight: '22px',
+    textAlign: 'left', boxSizing: 'border-box',
+  };
+  const leadingArtwork = {
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    minWidth: 24, padding: '3px 4px', flexShrink: 0, color: 'var(--icon)',
+  };
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={`Publish ${articleTitle || 'article'}?`}
-      size="sm"
+      title={<span style={{ fontFamily: '"SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif', fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px' }}>Publish article</span>}
+      size={560}
+      hideClose
+      headerDivider={false}
+      footerDivider={false}
       footer={
         <>
           <ModalButton variant="secondary" onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="primary" disabled={!canPublish} onClick={handlePublish}>Publish</ModalButton>
+          <ModalButton variant="primary" disabled={!canPublish} onClick={handlePublish}>Confirm</ModalButton>
         </>
       }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <label style={{ fontFamily: SFT, fontSize: 12, fontWeight: 500, color: 'var(--text-weak)' }}>
-          Choose a knowledge base <span style={{ color: 'var(--danger-text)' }}>*</span>
-        </label>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <label style={labelStyle}>
+            Choose a knowledge base <span style={{ color: 'var(--danger-text)' }}>*</span>
+          </label>
 
-        {creatingNew ? (
-          <div style={{ ...controlBase, color: 'var(--text-weak)' }}>
-            <FolderMiniIcon />
-            <input
-              autoFocus
-              value={newName}
-              onChange={e => setNewName(e.target.value)}
-              placeholder="New knowledge base name"
-              style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: SFT, fontSize: 14, color: 'var(--text)' }}
-            />
-            <button
-              type="button"
-              onClick={() => { setCreatingNew(false); setNewName(''); }}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-weak)', fontFamily: SFT, fontSize: 12 }}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
           <div style={{ position: 'relative' }}>
-            <button ref={triggerRef} type="button" onClick={() => (menuOpen ? setMenuOpen(false) : openMenu())} style={{ ...controlBase, cursor: 'pointer', justifyContent: 'space-between' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text)' }}>
-                <FolderMiniIcon />
-                {selectedFolder ? selectedFolder.name : 'Select a knowledge base'}
-              </span>
-              <CaretDownMiniIcon />
-            </button>
+            <div
+              ref={controlRef}
+              style={{ ...controlBase, cursor: creatingNew ? 'pointer' : 'text' }}
+              onClick={() => { inputRef.current?.focus(); if (!menuOpen) openMenu(); }}
+            >
+              <span style={{ display: 'flex', color: 'var(--icon)' }}><FolderMiniIcon /></span>
+              <input
+                ref={inputRef}
+                value={creatingNew ? 'New knowledge base' : query}
+                readOnly={creatingNew}
+                placeholder="Select a knowledge base"
+                onFocus={e => { if (!creatingNew) e.target.select(); if (!menuOpen) openMenu(); }}
+                onChange={e => { setQuery(e.target.value); setDirty(true); setActiveIndex(0); if (!menuOpen) openMenu(); }}
+                onKeyDown={handleKeyDown}
+                role="combobox"
+                aria-expanded={menuOpen}
+                aria-autocomplete="list"
+                style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', cursor: creatingNew ? 'pointer' : 'text', fontFamily: SFT, fontSize: 14, color: 'var(--text)' }}
+              />
+              <span style={{ display: 'flex', color: 'var(--icon)' }}><CaretDownMiniIcon /></span>
+            </div>
             {menuOpen && menuRect && createPortal(
               <>
-                <div style={{ position: 'fixed', inset: 0, zIndex: 1100 }} onClick={() => setMenuOpen(false)} />
-                <div style={{
-                  position: 'fixed', top: menuRect.top, left: menuRect.left, width: menuRect.width, zIndex: 1101,
-                  background: 'var(--background-weak)', border: '1px solid var(--border)', borderRadius: 8,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.16)', padding: 4, maxHeight: 240, overflowY: 'auto',
-                }}>
-                  {folders.map(f => (
-                    <button
+                <div style={{ position: 'fixed', inset: 0, zIndex: 1100 }} onClick={closeMenu} />
+                <div
+                  role="listbox"
+                  style={{
+                    position: 'fixed', top: menuRect.top, left: menuRect.left, width: menuRect.width, zIndex: 1101,
+                    background: 'var(--background-weak)', border: '1px solid var(--border)', borderRadius: 4,
+                    boxShadow: '0 5px 20px rgba(109,110,111,0.08)', padding: '4px 0', maxHeight: 280, overflowY: 'auto',
+                  }}
+                >
+                  {filtered.map((f, i) => (
+                    <div
                       key={f.id}
-                      type="button"
-                      onClick={() => { setSelectedId(f.id); setMenuOpen(false); }}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: 34,
-                        padding: '0 8px', border: 'none', borderRadius: 6, cursor: 'pointer',
-                        background: f.id === selectedId ? 'var(--background-medium)' : 'transparent',
-                        fontFamily: SFT, fontSize: 14, color: 'var(--text)', textAlign: 'left',
-                      }}
-                      onMouseEnter={e => { if (f.id !== selectedId) e.currentTarget.style.background = 'var(--background-medium)'; }}
-                      onMouseLeave={e => { if (f.id !== selectedId) e.currentTarget.style.background = 'transparent'; }}
+                      role="option"
+                      aria-selected={i === activeIndex}
+                      onMouseEnter={() => setActiveIndex(i)}
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => selectFolder(f)}
+                      style={{ ...rowBase, background: i === activeIndex ? 'var(--background-hover)' : 'transparent' }}
                     >
-                      <FolderMiniIcon />
-                      {f.name}
-                    </button>
+                      {i === activeIndex && (
+                        <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: 'var(--selected-background-strong)' }} />
+                      )}
+                      <span style={leadingArtwork}><FolderMiniIcon /></span>
+                      <span style={{ flex: 1, minWidth: 0, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {f.name}
+                      </span>
+                    </div>
                   ))}
-                  <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
-                  <button
-                    type="button"
-                    onClick={() => { setCreatingNew(true); setMenuOpen(false); }}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: 34,
-                      padding: '0 8px', border: 'none', borderRadius: 6, cursor: 'pointer',
-                      background: 'transparent', fontFamily: SFT, fontSize: 14, color: 'var(--text)', textAlign: 'left',
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                  <div
+                    role="option"
+                    aria-selected={activeIndex === actionIndex}
+                    onMouseEnter={() => setActiveIndex(actionIndex)}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={startCreate}
+                    style={{ ...rowBase, background: activeIndex === actionIndex ? 'var(--background-hover)' : 'transparent' }}
                   >
-                    <span style={{ display: 'inline-flex', width: 14, justifyContent: 'center', color: 'var(--text-weak)' }}>+</span>
-                    Create new folder
-                  </button>
+                    {activeIndex === actionIndex && (
+                      <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: 'var(--selected-background-strong)' }} />
+                    )}
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, flexShrink: 0, color: 'var(--selected-text)' }}>
+                      <PlusMiniIcon />
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0, color: 'var(--selected-text)' }}>New knowledge base</span>
+                  </div>
                 </div>
               </>,
               document.body
             )}
           </div>
+        </div>
+
+        {creatingNew && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label style={labelStyle}>Name the knowledge base</label>
+            <input
+              autoFocus
+              value={newName}
+              onChange={e => setNewName(e.target.value)}
+              placeholder="untitled"
+              style={textInputStyle}
+            />
+          </div>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--warning-text)', fontFamily: SFT, fontSize: 12 }}>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
-            <path d="M8 1.5 14.5 13H1.5L8 1.5Zm0 4v3.2M8 10.4v.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-          </svg>
-          Everyone in the organization will be able to see the content
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '9px 0', color: 'var(--text-weak)' }}>
+          <span style={{ display: 'flex', padding: '3px 0', color: 'var(--icon)' }}><InfoIcon /></span>
+          <p style={{ flex: 1, margin: 0, fontFamily: SFT, fontSize: 14, lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text-weak)' }}>
+            Once published, AI can cite the content to answer requests from Slack, emails, and the submitter portal. Also, all members in the workspace will be able to view the content.
+          </p>
         </div>
       </div>
     </Modal>
@@ -381,22 +499,33 @@ export default function SuggestionDraftView() {
 
               {activeTab === 'details' ? (
                 <div className={styles['ArticleDetailViewEA-tabPanel']}>
-                  <section className={styles['ArticleDetailViewEA-section']}>
-                    <div className={styles['ArticleDetailViewEA-sectionHeader']}>
-                      <CaretDownMiniIcon />
-                      Source tickets
+                  {/* AI suggestion summary */}
+                  <div style={{
+                    display: 'flex', flexDirection: 'column', gap: 8,
+                    padding: 12, borderRadius: 8,
+                    background: 'var(--beta-background)',
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ color: 'var(--text)', display: 'flex' }}><KbContentIcon className="w-4 h-4" /></span>
+                      <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 500, lineHeight: '20px', color: 'var(--text)' }}>
+                        Suggestion summary
+                      </span>
                     </div>
-                    <div className={styles['ArticleDetailViewEA-sectionBody']}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {suggestion.tickets.map(t => (
-                          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text)', fontSize: 'var(--font-size-sm)' }}>
-                            <span style={{ color: 'var(--color-icon)', display: 'flex' }}><TicketMiniIcon /></span>
-                            {t.id}
-                          </div>
-                        ))}
-                      </div>
+                    <div style={{ fontFamily: SFT, fontSize: 14, lineHeight: '22px', color: 'var(--text)' }}>
+                      {suggestion.description}{' '}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/optimize-v2')}
+                        style={{
+                          border: 'none', background: 'transparent', padding: 0, margin: 0,
+                          cursor: 'pointer', color: 'var(--selected-text)',
+                          fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 'inherit',
+                        }}
+                      >
+                        View details
+                      </button>
                     </div>
-                  </section>
+                  </div>
 
                   <section className={styles['ArticleDetailViewEA-section']}>
                     <div className={styles['ArticleDetailViewEA-sectionHeader']}>
@@ -415,6 +544,23 @@ export default function SuggestionDraftView() {
                             <div className={styles['ArticleDetailViewEA-propertyLabel']}>{label}</div>
                             <div className={styles['ArticleDetailViewEA-propertyDivider']} />
                             <div className={styles['ArticleDetailViewEA-propertyValue']}>{value}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className={styles['ArticleDetailViewEA-section']}>
+                    <div className={styles['ArticleDetailViewEA-sectionHeader']}>
+                      <CaretDownMiniIcon />
+                      Tickets
+                    </div>
+                    <div className={styles['ArticleDetailViewEA-sectionBody']}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {suggestion.tickets.map(t => (
+                          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text)', fontSize: 'var(--font-size-sm)' }}>
+                            <span style={{ color: 'var(--color-icon)', display: 'flex' }}><TicketMiniIcon /></span>
+                            {t.id}
                           </div>
                         ))}
                       </div>

@@ -70,12 +70,12 @@ function Backdrop({ onClick }) {
 
 // ─── Modal header ─────────────────────────────────────────────────────────────
 
-function ModalHeader({ title, subtitle, onClose }) {
+function ModalHeader({ title, subtitle, onClose, hideClose = false, divider = true }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '15px 20px',
-      borderBottom: '1px solid var(--border)',
+      borderBottom: divider ? '1px solid var(--border)' : 'none',
       flexShrink: 0,
     }}>
       <div>
@@ -88,36 +88,38 @@ function ModalHeader({ title, subtitle, onClose }) {
           </div>
         )}
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close"
-        style={{
-          width: 28, height: 28,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          border: 'none', borderRadius: 6, cursor: 'pointer',
-          background: 'transparent', color: 'var(--text-disabled)',
-          flexShrink: 0, marginLeft: 12,
-          transition: 'background 0.1s, color 0.1s',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
-        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-disabled)'; }}
-      >
-        <CloseIcon />
-      </button>
+      {!hideClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          style={{
+            width: 28, height: 28,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: 'none', borderRadius: 6, cursor: 'pointer',
+            background: 'transparent', color: 'var(--text-disabled)',
+            flexShrink: 0, marginLeft: 12,
+            transition: 'background 0.1s, color 0.1s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; e.currentTarget.style.color = 'var(--text)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-disabled)'; }}
+        >
+          <CloseIcon />
+        </button>
+      )}
     </div>
   );
 }
 
 // ─── Modal footer ─────────────────────────────────────────────────────────────
 
-function ModalFooterBar({ footer }) {
+function ModalFooterBar({ footer, divider = true }) {
   if (!footer) return null;
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8,
       padding: '14px 20px',
-      borderTop: '1px solid var(--border)',
+      borderTop: divider ? '1px solid var(--border)' : 'none',
       flexShrink: 0,
     }}>
       {footer}
@@ -199,11 +201,15 @@ export default function Modal({
   footer,
   size = 'md',
   closeOnBackdrop = true,
+  hideClose = false,
+  headerDivider = true,
+  footerDivider = true,
+  bodyPadding = '20px',
 }) {
   useModalEffects(open, onClose);
   if (!open) return null;
 
-  const width = SIZES[size] ?? SIZES.md;
+  const width = typeof size === 'number' ? size : (SIZES[size] ?? SIZES.md);
 
   return createPortal(
     <div
@@ -229,13 +235,13 @@ export default function Modal({
           overflow: 'hidden',
         }}
       >
-        <ModalHeader title={title} subtitle={subtitle} onClose={onClose} />
+        <ModalHeader title={title} subtitle={subtitle} onClose={onClose} hideClose={hideClose} divider={headerDivider} />
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: bodyPadding }}>
           {children}
         </div>
 
-        <ModalFooterBar footer={footer} />
+        <ModalFooterBar footer={footer} divider={footerDivider} />
       </div>
     </div>,
     document.body
