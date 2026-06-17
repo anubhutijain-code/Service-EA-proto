@@ -14,8 +14,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: rm -rf node_modules package-lock.json
-      - run: npm install
+      - name: Cache node modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      - run: npm ci
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
