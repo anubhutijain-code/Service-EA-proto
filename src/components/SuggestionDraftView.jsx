@@ -15,7 +15,7 @@ import { Button } from '../ui';
 import Modal, { ModalButton } from './ui/Modal';
 import { EditorToolbarLeft } from './ArticleDetailViewEA';
 import { KbContentIcon } from './ServiceSecondaryNav';
-import { SUGGESTIONS } from '../data/suggestions';
+import { SUGGESTIONS, JUMPSTART_SUGGESTIONS } from '../data/suggestions';
 import { KB_PROJECTS } from '../data/knowledgeBase';
 import { uid, persistPublishedArticle } from './publishArticle';
 import styles from './article_detail_view_ea.module.scss';
@@ -357,7 +357,7 @@ export function PublishArticleModal({ open, onClose, defaultFolderId, onPublish 
 export default function SuggestionDraftView() {
   const { suggestionId } = useParams();
   const navigate = useNavigate();
-  const suggestion = SUGGESTIONS.find(s => String(s.id) === String(suggestionId));
+  const suggestion = [...SUGGESTIONS, ...JUMPSTART_SUGGESTIONS].find(s => String(s.id) === String(suggestionId));
 
   const [title, setTitle] = useState(suggestion?.title ?? '');
   const [sidePaneOpen, setSidePaneOpen] = useState(true);

@@ -181,3 +181,117 @@ If Slack shows a persistent error after following these steps, submit a ticket o
     ],
   },
 ];
+
+// ─── Jumpstart suggestions (from uploaded ticket history) ────────────────────
+// Surfaced on the Suggestions page only after the "Jumpstart from ticket
+// history" flow completes (gated by the `kb_jumpstart_done` flag). These come
+// from an uploaded ITSM export rather than internal tickets, so they carry
+// `origin: 'upload'` + `uploadName` / `sourceCount` instead of ticket objects.
+
+export const JUMPSTART_UPLOAD_NAME = 'servicenow-tickets-2024.csv';
+
+export const JUMPSTART_SUGGESTIONS = [
+  {
+    id: 1001,
+    origin: 'upload',
+    uploadName: JUMPSTART_UPLOAD_NAME,
+    sourceCount: 18,
+    topic: 'IT-policies',
+    topicType: 'project',
+    actionType: 'draft',
+    title: 'Resetting Your Password via the Self-Service Portal',
+    sourceTickets: [],
+    moreCount: 0,
+    confidence: 96,
+    description: 'Password reset requests were the single largest category in your uploaded ticket history (18 resolved tickets). Most were resolved by pointing users to the self-service portal — a workflow no current article documents.',
+    suggestedContent: `# Resetting Your Password via the Self-Service Portal
+
+You can reset your own password at any time without contacting IT using the self-service portal.
+
+## Steps
+
+1. Go to reset.acme.com and click Forgot password.
+2. Enter your work email address and click Continue.
+3. Verify your identity with the MFA method on file (push notification or one-time code).
+4. Enter a new password that meets the complexity requirements.
+5. Click Save — your new password is active immediately across all SSO-connected apps.
+
+## Password Requirements
+- At least 12 characters
+- One uppercase letter, one number, and one symbol
+- Cannot reuse your last 5 passwords
+
+## Need Help?
+If you no longer have access to your MFA method, contact IT Support to verify your identity manually.`,
+    targetProjectId: 'it-kb',
+    tickets: [],
+  },
+  {
+    id: 1002,
+    origin: 'upload',
+    uploadName: JUMPSTART_UPLOAD_NAME,
+    sourceCount: 11,
+    topic: 'IT-policies',
+    topicType: 'project',
+    actionType: 'draft',
+    title: 'Requesting Software License Approvals',
+    sourceTickets: [],
+    moreCount: 0,
+    confidence: 89,
+    description: 'Your upload contained 11 resolved tickets asking how to get a paid software license approved. Agents repeated the same approval steps each time — a strong candidate for a self-serve article.',
+    suggestedContent: `# Requesting Software License Approvals
+
+Need a paid software license for your work? Follow this process to get approval and have it provisioned.
+
+## Before You Request
+- Check the pre-approved software catalog at it.acme.com/catalog — many tools can be installed instantly.
+- Confirm there isn't an existing company license you can be added to.
+
+## Submitting a Request
+
+1. Open the IT portal and choose Request software license.
+2. Enter the software name, vendor, and estimated annual cost.
+3. Provide a business justification and your manager's name.
+4. Submit — your manager and IT will review within 2 business days.
+
+## After Approval
+IT will purchase the license and notify you when it's ready. Installation instructions will be included in the approval email.`,
+    targetProjectId: 'it-kb',
+    tickets: [],
+  },
+  {
+    id: 1003,
+    origin: 'upload',
+    uploadName: JUMPSTART_UPLOAD_NAME,
+    sourceCount: 7,
+    topic: 'IT-policies',
+    topicType: 'project',
+    actionType: 'draft',
+    title: 'New Hire Equipment Setup Checklist',
+    sourceTickets: [],
+    moreCount: 0,
+    confidence: 84,
+    description: 'Seven onboarding tickets in your upload covered the same new-hire equipment questions (laptop setup, peripherals, account access). A single checklist article would deflect most of these.',
+    suggestedContent: `# New Hire Equipment Setup Checklist
+
+Welcome to Acme! Use this checklist to get your equipment and accounts ready on day one.
+
+## Your Laptop
+1. Power on and sign in with the temporary credentials emailed to your manager.
+2. Complete the guided enrollment to register the device with Acme MDM.
+3. Set your permanent password at reset.acme.com.
+
+## Accounts & Access
+- Okta SSO — confirm you can sign in at acme.okta.com.
+- Email and calendar — should sync automatically after MDM enrollment.
+- Slack — sign in with Okta and join your team channels.
+
+## Peripherals
+Submit a request via the IT portal for a monitor, keyboard, mouse, or docking station. Standard peripherals ship within 3 business days.
+
+## Need Help?
+Message #it-help on Slack or submit a ticket if anything isn't working on your first day.`,
+    targetProjectId: 'it-kb',
+    tickets: [],
+  },
+];

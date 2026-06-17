@@ -369,23 +369,50 @@ export function AddKnowledgeBaseModal({ open, onClose, onGoogleDriveClick, onCre
 
 // ─── KBEmptyState ──────────────────────────────────────────────────────────────
 
-export function KBEmptyState({ onGoogleDriveClick }) {
-  const btnBase = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '8px 16px',
-    borderRadius: 8,
-    border: '1px solid var(--border)',
-    background: 'var(--surface)',
-    fontFamily: SFT,
-    fontSize: 14,
-    fontWeight: 500,
-    color: 'var(--text)',
-    cursor: 'pointer',
-    ...LIGA,
-  };
+function AiReportIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.5" y="2" width="11" height="12" rx="1.5" />
+      <path d="M5 5.5h4M5 8h6M5 10.5h3" />
+      <path d="M11.5 4.4l.45.95.95.45-.95.45-.45.95-.45-.95L10.6 5.8l.95-.45z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
+function KBSourceCard({ icon, title, description, buttonLabel, onClick, disabled, compact }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 16, width: '100%',
+      ...(compact
+        ? { height: 72, padding: '8px 12px', background: 'var(--background-weak)' }
+        : { padding: 16, background: 'var(--surface)' }),
+      border: '1px solid var(--border)', borderRadius: 8, boxSizing: 'border-box',
+    }}>
+      <span style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        width: 20, height: 20, flexShrink: 0,
+        color: compact ? 'var(--icon)' : undefined,
+      }}>
+        {icon}
+      </span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <p style={{ margin: 0, fontFamily: SFT, fontSize: 14, fontWeight: 500, lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text)', ...LIGA }}>
+          {title}
+        </p>
+        {description && (
+          <p style={{ margin: 0, fontFamily: SFT, fontSize: 12, fontWeight: 400, lineHeight: '18px', color: 'var(--text-weak)', ...LIGA }}>
+            {description}
+          </p>
+        )}
+      </div>
+      <SecondaryButton size="medium" onClick={onClick} isDisabled={disabled}>
+        {buttonLabel}
+      </SecondaryButton>
+    </div>
+  );
+}
+
+export function KBEmptyState({ onGoogleDriveClick, onCreateFromScratch, onJumpstart }) {
   return (
     <div style={{
       flex: 1,
@@ -393,30 +420,59 @@ export function KBEmptyState({ onGoogleDriveClick }) {
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 16,
       padding: '0 32px 64px',
+      overflowY: 'auto',
     }}>
       <FolderIllustration />
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <p style={{ margin: 0, fontFamily: SFT, fontSize: 18, fontWeight: 500, color: 'var(--text)', ...LIGA }}>
-          Connect your knowledge source
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, paddingTop: 8, textAlign: 'center', maxWidth: 520 }}>
+        <p style={{
+          margin: 0,
+          fontFamily: '"SF Pro Display", -apple-system, sans-serif',
+          fontSize: 20, fontWeight: 500, lineHeight: '28px', letterSpacing: '0.38px',
+          color: 'var(--text)', ...LIGA,
+        }}>
+          Build knowledge base
         </p>
-        <p style={{ margin: 0, fontFamily: SFT, fontSize: 13, color: 'var(--text-weak)', ...LIGA }}>
-          Sync articles from your existing tools to power AI responses.
-        </p>
+        <div style={{ fontFamily: SFT, fontSize: 14, fontWeight: 400, lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text-weak)', ...LIGA }}>
+          <p style={{ margin: 0 }}>Service AI uses knowledge base articles to resolve requests before they turn into tickets.</p>
+          <p style={{ margin: 0 }}>Over time, it can suggest improvements to articles based on resolutions.</p>
+        </div>
+        <div style={{ paddingTop: 8 }}>
+          <SecondaryButton
+            size="large"
+            icon={
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 1v10M1 6h10" />
+              </svg>
+            }
+            onClick={onCreateFromScratch}
+          >
+            Create from scratch
+          </SecondaryButton>
+        </div>
       </div>
-      <div style={{ display: 'flex', gap: 10 }}>
-        <button style={btnBase} onClick={onGoogleDriveClick}>
-          <GoogleDriveIcon size={18} />
-          Google Drive
-        </button>
-        <button
-          style={{ ...btnBase, opacity: 0.45, cursor: 'not-allowed' }}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 480, paddingTop: 32 }}>
+        <KBSourceCard
+          icon={<GoogleDriveIcon size={18} />}
+          title="Google drive"
+          description="Sync from Google drive folders"
+          buttonLabel="Connect"
+          onClick={onGoogleDriveClick}
+        />
+        <KBSourceCard
+          icon={<SharePointIcon size={18} />}
+          title="Microsoft Sharepoint"
+          description="Sync from Sharepoint libraries"
+          buttonLabel="Connect"
           disabled
-        >
-          <SharePointIcon size={18} />
-          SharePoint
-        </button>
+        />
+        <KBSourceCard
+          compact
+          icon={<AiReportIcon />}
+          title="Jumpstart from ticket history"
+          buttonLabel="Get started"
+          onClick={onJumpstart}
+        />
       </div>
     </div>
   );
@@ -442,7 +498,7 @@ function parseDriveFolderLink(value) {
   };
 }
 
-function CheckboxUI({ checked = false, indeterminate = false, onChange }) {
+export function CheckboxUI({ checked = false, indeterminate = false, onChange }) {
   return (
     <div
       onClick={e => { e.stopPropagation(); onChange?.(!checked); }}

@@ -13,6 +13,7 @@ import ArticleRow from './ArticleRow';
 import SourceChip from './ui/SourceChip';
 import SecondaryButton from './ui/SecondaryButton';
 import AddArticleModal from './AddArticleModal';
+import JumpstartModal from './JumpstartModal';
 import GoogleDriveIcon from './ui/GoogleDriveIcon';
 import SharePointIcon from './ui/SharePointIcon';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
@@ -1087,6 +1088,7 @@ function KBLandingPage({ isAgent }) {
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [addKBModalOpen, setAddKBModalOpen] = useState(false);
+  const [jumpstartOpen, setJumpstartOpen] = useState(false);
   const [kbSearch, setKbSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [syncedFolders, setSyncedFolders] = useState(() => {
@@ -1203,6 +1205,18 @@ function KBLandingPage({ isAgent }) {
     }
   }
 
+  // Demo affordance: wipe all user-created KB + suggestion progress so the
+  // landing page returns to its empty state.
+  function handleResetKB() {
+    ['kb_new_id', 'kb_new_articles', 'kb_new_name',
+     'kb_suggestions_published', 'kb_suggestions_updated',
+     'kb_suggestions_rejected', 'kb_suggestions_created',
+     'kb_jumpstart_done',
+    ].forEach(k => localStorage.removeItem(k));
+    setHiddenStaticIds(new Set());
+    setSyncedFolders([]);
+  }
+
   const visibleProjects = isAgent
     ? KB_PROJECTS.filter(p => !AGENT_HIDDEN_PROJECTS.has(p.id))
     : KB_PROJECTS;
@@ -1240,21 +1254,41 @@ function KBLandingPage({ isAgent }) {
           Sources for AI ticket resolution
         </p>
       </div>
-      <button
-        type="button"
-        style={{
-          width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 6,
-          color: 'var(--text-weak)',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
-        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-        aria-label="More options"
-      >
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M9.49902 7.998C9.49902 8.39583 9.34099 8.77736 9.05968 9.05866C8.77838 9.33997 8.39685 9.498 7.99902 9.498C7.6012 9.498 7.21967 9.33997 6.93836 9.05866C6.65706 8.77736 6.49902 8.39583 6.49902 7.998C6.49902 7.60018 6.65706 7.21865 6.93836 6.93734C7.21967 6.65604 7.6012 6.498 7.99902 6.498C8.39685 6.498 8.77838 6.65604 9.05968 6.93734C9.34099 7.21865 9.49902 7.60018 9.49902 7.998ZM14.499 6.498C14.1012 6.498 13.7197 6.65604 13.4384 6.93734C13.1571 7.21865 12.999 7.60018 12.999 7.998C12.999 8.39583 13.1571 8.77736 13.4384 9.05866C13.7197 9.33997 14.1012 9.498 14.499 9.498C14.8968 9.498 15.2784 9.33997 15.5597 9.05866C15.841 8.77736 15.999 8.39583 15.999 7.998C15.999 7.60018 15.841 7.21865 15.5597 6.93734C15.2784 6.65604 14.8968 6.498 14.499 6.498ZM1.49902 9.498C1.89685 9.498 2.27838 9.33997 2.55968 9.05866C2.84099 8.77736 2.99902 8.39583 2.99902 7.998C2.99902 7.60018 2.84099 7.21865 2.55968 6.93734C2.27838 6.65604 1.89685 6.498 1.49902 6.498C1.1012 6.498 0.719668 6.65604 0.438363 6.93734C0.157059 7.21865 -0.000976562 7.60018 -0.000976562 7.998C-0.000976562 8.39583 0.157059 8.77736 0.438363 9.05866C0.719668 9.33997 1.1012 9.498 1.49902 9.498Z"/>
-        </svg>
-      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <button
+          type="button"
+          onClick={handleResetKB}
+          style={{
+            width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 6,
+            color: 'var(--text-weak)',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          aria-label="Reset to empty state"
+          title="Reset to empty state"
+        >
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+            <path d="M13.5 2v3h-3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          style={{
+            width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 6,
+            color: 'var(--text-weak)',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--background-medium)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          aria-label="More options"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M9.49902 7.998C9.49902 8.39583 9.34099 8.77736 9.05968 9.05866C8.77838 9.33997 8.39685 9.498 7.99902 9.498C7.6012 9.498 7.21967 9.33997 6.93836 9.05866C6.65706 8.77736 6.49902 8.39583 6.49902 7.998C6.49902 7.60018 6.65706 7.21865 6.93836 6.93734C7.21967 6.65604 7.6012 6.498 7.99902 6.498C8.39685 6.498 8.77838 6.65604 9.05968 6.93734C9.34099 7.21865 9.49902 7.60018 9.49902 7.998ZM14.499 6.498C14.1012 6.498 13.7197 6.65604 13.4384 6.93734C13.1571 7.21865 12.999 7.60018 12.999 7.998C12.999 8.39583 13.1571 8.77736 13.4384 9.05866C13.7197 9.33997 14.1012 9.498 14.499 9.498C14.8968 9.498 15.2784 9.33997 15.5597 9.05866C15.841 8.77736 15.999 8.39583 15.999 7.998C15.999 7.60018 15.841 7.21865 15.5597 6.93734C15.2784 6.65604 14.8968 6.498 14.499 6.498ZM1.49902 9.498C1.89685 9.498 2.27838 9.33997 2.55968 9.05866C2.84099 8.77736 2.99902 8.39583 2.99902 7.998C2.99902 7.60018 2.84099 7.21865 2.55968 6.93734C2.27838 6.65604 1.89685 6.498 1.49902 6.498C1.1012 6.498 0.719668 6.65604 0.438363 6.93734C0.157059 7.21865 -0.000976562 7.60018 -0.000976562 7.998C-0.000976562 8.39583 0.157059 8.77736 0.438363 9.05866C0.719668 9.33997 1.1012 9.498 1.49902 9.498Z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   );
 
@@ -1268,7 +1302,11 @@ function KBLandingPage({ isAgent }) {
             ? <KBEAEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} onCreateFromScratch={handleCreateFromScratch} />
             : <KBEAEmptyState onCreateClick={handleAddKB} />
           : version === 'ga'
-            ? <KBEmptyState onGoogleDriveClick={() => setDriveModalOpen(true)} />
+            ? <KBEmptyState
+                onGoogleDriveClick={() => setDriveModalOpen(true)}
+                onCreateFromScratch={handleCreateFromScratch}
+                onJumpstart={() => setJumpstartOpen(true)}
+              />
             : <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <span style={{ fontFamily: SFT, fontSize: 13, color: 'var(--text-disabled)' }}>No knowledge bases yet.</span>
               </div>
@@ -1280,6 +1318,15 @@ function KBLandingPage({ isAgent }) {
           onClose={() => setAddKBModalOpen(false)}
           onGoogleDriveClick={() => setDriveModalOpen(true)}
           onCreateFromScratch={handleCreateFromScratch}
+        />
+        <JumpstartModal
+          open={jumpstartOpen}
+          onClose={() => setJumpstartOpen(false)}
+          onComplete={() => {
+            try { localStorage.setItem('kb_jumpstart_done', 'true'); } catch { /* ignore */ }
+            setJumpstartOpen(false);
+            navigate('/optimize-v2');
+          }}
         />
       </div>
     );

@@ -6,14 +6,26 @@ import { StatusChip, Button } from '../ui';
 import Modal, { ModalButton } from './ui/Modal';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
-import { SUGGESTIONS } from '../data/suggestions';
+import { SUGGESTIONS, JUMPSTART_SUGGESTIONS } from '../data/suggestions';
 import { PublishArticleModal } from './SuggestionDraftView';
+import { CheckboxUI } from './GoogleDriveSyncFlow';
 import { persistPublishedArticle, uid } from './publishArticle';
 import styles from './_suggestions_ea_view.module.scss';
 import ticketHIcon from '../../assets/icons/TicketHorizontalIcon (16px).svg';
 import closePaneIcon from '../../assets/icons/closepane.svg';
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
+
+function UploadSourceIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor"
+      strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.5 1.25H3.25A1 1 0 0 0 2.25 2.25v7.5a1 1 0 0 0 1 1h5.5a1 1 0 0 0 1-1V4.5z" />
+      <path d="M6.5 1.25V4.5h3.25" />
+      <path d="M6 9V6M4.85 7.15L6 6l1.15 1.15" />
+    </svg>
+  );
+}
 
 function PortfolioMiniIcon() {
   return (
@@ -305,9 +317,12 @@ function CardToolbarTooltip({ label, children }) {
   );
 }
 
-function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOpen, index, onClick, onComplete, onDismiss }) {
-  const { actionType, title, sourceTickets, moreCount } = suggestion;
-  const sourceLine = `${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
+function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOpen, index, onClick, onComplete, onDismiss, selectable, checked, onToggleSelect }) {
+  const { actionType, title, sourceTickets, moreCount, origin, sourceCount } = suggestion;
+  const isUpload = origin === 'upload';
+  const sourceLine = isUpload
+    ? `Uploaded content · ${sourceCount} resolved tickets`
+    : `${sourceTickets.join(', ')}${moreCount > 0 ? ` +${moreCount} more` : ''}`;
 
   const className = [
     styles.SuggestionCard,
@@ -318,8 +333,15 @@ function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOp
     compact && paneOpen && styles['SuggestionCard--paneOpen'],
   ].filter(Boolean).join(' ');
 
+  const checkbox = selectable && (
+    <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginRight: compact ? 8 : 12 }}>
+      <CheckboxUI checked={checked} onChange={() => onToggleSelect?.()} />
+    </span>
+  );
+
   return (
     <button type="button" onClick={onClick} className={className}>
+      {checkbox}
       {compact ? (
         <>
           <span className={styles['SuggestionCard-rowNumber']}>
@@ -341,14 +363,23 @@ function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOp
             </span>
           </span>
           <span className={styles['SuggestionCard-ticketsCell']}>
-            {sourceTickets.map(t => (
-              <span key={t} className={styles['SuggestionCard-ticketPill']}>
-                <img src={ticketHIcon} width={12} height={12} alt="" />
-                {t}
+            {isUpload ? (
+              <span className={styles['SuggestionCard-ticketPill']}>
+                <UploadSourceIcon />
+                Uploaded content
               </span>
-            ))}
-            {moreCount > 0 && (
-              <span className={styles['SuggestionCard-ticketMorePill']}>+{moreCount} more</span>
+            ) : (
+              <>
+                {sourceTickets.map(t => (
+                  <span key={t} className={styles['SuggestionCard-ticketPill']}>
+                    <img src={ticketHIcon} width={12} height={12} alt="" />
+                    {t}
+                  </span>
+                ))}
+                {moreCount > 0 && (
+                  <span className={styles['SuggestionCard-ticketMorePill']}>+{moreCount} more</span>
+                )}
+              </>
             )}
           </span>
         </>
@@ -608,7 +639,17 @@ function renderDiff(original, suggested) {
 export default function SuggestionsEAView() {
   const { version } = useVersion();
   const { suggestionsTabs } = useFeatureFlags();
-  const [selectedId, setSelectedId] = useState(SUGGESTIONS[0].id);
+  const multiSelect = version === 'ga';
+  // Jumpstart suggestions (from an uploaded ITSM export) only appear once the
+  // KB-landing jumpstart flow has run — prepended above the ticket-derived ones.
+  const jumpstartDone = (() => {
+    try { return localStorage.getItem('kb_jumpstart_done') === 'true'; }
+    catch { return false; }
+  })();
+  const allSuggestions = jumpstartDone ? [...JUMPSTART_SUGGESTIONS, ...SUGGESTIONS] : SUGGESTIONS;
+  const [selectedRows, setSelectedRows] = useState(new Set());
+  const [batchPublishOpen, setBatchPublishOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(allSuggestions[0].id);
   const [paneClosing, setPaneClosing] = useState(false);
   const [paneOpening, setPaneOpening] = useState(false);
   const [createdMap, setCreatedMap] = useState(() => {
@@ -647,7 +688,7 @@ export default function SuggestionsEAView() {
   // A suggestion that produced a KB change (published draft or applied edit).
   const isResolved = (id) => publishedIds.has(id) || updatedIds.has(id);
 
-  const visible = SUGGESTIONS.filter(s => {
+  const visible = allSuggestions.filter(s => {
     if (archivedIds.has(s.id)) return false;
     if (suggestionsTabs) {
       if (activeTab === 'needs-review') return !acceptedIds.has(s.id) && !rejectedIds.has(s.id) && !isResolved(s.id);
@@ -658,7 +699,7 @@ export default function SuggestionsEAView() {
   });
   const selected = visible.find(s => s.id === selectedId) ?? null;
 
-  const needsReviewCount = SUGGESTIONS.filter(s => !archivedIds.has(s.id) && !acceptedIds.has(s.id) && !rejectedIds.has(s.id) && !isResolved(s.id)).length;
+  const needsReviewCount = allSuggestions.filter(s => !archivedIds.has(s.id) && !acceptedIds.has(s.id) && !rejectedIds.has(s.id) && !isResolved(s.id)).length;
   const acceptedCount = new Set([...acceptedIds, ...publishedIds, ...updatedIds]).size;
   const rejectedCount = rejectedIds.size;
 
@@ -726,14 +767,13 @@ export default function SuggestionsEAView() {
     else setPublishEditOpen(true);
   }
 
-  function handleConfirmPublishDraft(folder) {
-    if (!selected) return;
-    const articleId = uid('article');
-    const article = {
-      id: articleId,
+  // Build the article object persisted when a draft suggestion is published.
+  function buildArticle(suggestion, folder) {
+    return {
+      id: uid('article'),
       projectId: folder.id,
-      title: selected.title,
-      body: selected.suggestedContent,
+      title: suggestion.title,
+      body: suggestion.suggestedContent,
       content: [],
       status: 'Published',
       category: 'IT Policies',
@@ -742,13 +782,58 @@ export default function SuggestionsEAView() {
       source: 'internal',
       sourceType: 'internal',
       fromSuggestion: true,
-      suggestionId: selected.id,
-      sourceTickets: selected.tickets,
+      suggestionId: suggestion.id,
+      sourceTickets: suggestion.tickets,
     };
-    persistPublishedArticle(article, folder);
+  }
+
+  // Record an edit suggestion as applied to its existing article.
+  function recordUpdated(id) {
+    try {
+      const updated = JSON.parse(localStorage.getItem('kb_suggestions_updated') || '[]');
+      if (!updated.includes(id)) {
+        updated.push(id);
+        localStorage.setItem('kb_suggestions_updated', JSON.stringify(updated));
+      }
+    } catch { /* localStorage unavailable */ }
+  }
+
+  function handleConfirmPublishDraft(folder) {
+    if (!selected) return;
+    persistPublishedArticle(buildArticle(selected, folder), folder);
     setPublishedIds(prev => new Set([...prev, selected.id]));
     setPublishDraftOpen(false);
     selectNextAfter(selected.id);
+  }
+
+  // ── GA multi-select: batch-create the selected suggestions ──────────────────
+  function toggleRow(id) {
+    setSelectedRows(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  function handleBatchCreate(folder) {
+    const ids = [...selectedRows];
+    const newlyPublished = [];
+    const newlyUpdated = [];
+    ids.forEach(id => {
+      const s = allSuggestions.find(x => x.id === id);
+      if (!s) return;
+      if (s.actionType === 'draft') {
+        persistPublishedArticle(buildArticle(s, folder), folder);
+        newlyPublished.push(id);
+      } else {
+        recordUpdated(id);
+        newlyUpdated.push(id);
+      }
+    });
+    if (newlyPublished.length) setPublishedIds(prev => new Set([...prev, ...newlyPublished]));
+    if (newlyUpdated.length) setUpdatedIds(prev => new Set([...prev, ...newlyUpdated]));
+    setSelectedRows(new Set());
+    setBatchPublishOpen(false);
   }
 
   function handleConfirmPublishEdit() {
@@ -1027,6 +1112,9 @@ export default function SuggestionsEAView() {
                 archiving={archivingIds.has(s.id)}
                 done={doneIds.has(s.id)}
                 compact={viewMode === 'compact'}
+                selectable={multiSelect}
+                checked={selectedRows.has(s.id)}
+                onToggleSelect={() => toggleRow(s.id)}
                 onClick={() => handleSelectCard(s.id)}
                 onComplete={() => {
                   if (s.actionType === 'draft') navigate(`/suggestions/${s.id}/draft`);
@@ -1036,6 +1124,34 @@ export default function SuggestionsEAView() {
               />
             ))}
           </div>
+          {multiSelect && selectedRows.size > 0 && (
+            <div style={{
+              flexShrink: 0,
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '12px 16px',
+              borderTop: '1px solid var(--border)',
+              background: 'var(--background-weak)',
+            }}>
+              <span style={{ fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>
+                {selectedRows.size} selected
+              </span>
+              <div style={{ flex: 1 }} />
+              <button
+                type="button"
+                onClick={() => setSelectedRows(new Set())}
+                style={{
+                  border: 'none', background: 'transparent', cursor: 'pointer',
+                  fontFamily: SFT, fontSize: 13, fontWeight: 500, color: 'var(--text-weak)',
+                  padding: '0 4px',
+                }}
+              >
+                Clear
+              </button>
+              <Button variant="primary" size="sm" onClick={() => setBatchPublishOpen(true)}>
+                Create {selectedRows.size} {selectedRows.size === 1 ? 'article' : 'articles'}
+              </Button>
+            </div>
+          )}
         </div>
 
       {/* ── Right detail pane ── */}
@@ -1140,6 +1256,23 @@ export default function SuggestionsEAView() {
                 </span>
               </FieldRow>
               <FieldRow label="Content source" multiline>
+                {selected.origin === 'upload' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <div style={{
+                      display: 'inline-flex', alignSelf: 'flex-start', alignItems: 'center', gap: 6,
+                      height: 24, padding: '0 8px 0 6px',
+                      background: 'var(--background-medium)', borderRadius: 4,
+                    }}>
+                      <span style={{ display: 'flex', color: 'var(--text-weak)' }}><UploadSourceIcon /></span>
+                      <span style={{ fontFamily: SFT, fontSize: 14, fontWeight: 400, color: 'var(--text)', letterSpacing: '-0.15px', whiteSpace: 'nowrap' }}>
+                        {selected.uploadName}
+                      </span>
+                    </div>
+                    <span style={{ fontFamily: SFT, fontSize: 12, fontWeight: 400, lineHeight: '18px', color: 'var(--text-weak)' }}>
+                      Derived from {selected.sourceCount} resolved tickets in your uploaded history
+                    </span>
+                  </div>
+                ) : (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {selected.tickets.map(t => (
                     <div
@@ -1167,6 +1300,7 @@ export default function SuggestionsEAView() {
                     </div>
                   ))}
                 </div>
+                )}
               </FieldRow>
               <FieldRow label="Knowledge base">
                 <button
@@ -1269,6 +1403,13 @@ export default function SuggestionsEAView() {
         articleTitle={selected?.title}
         defaultFolderId={selected?.targetProjectId}
         onPublish={handleConfirmPublishDraft}
+      />
+
+      {/* GA batch-create: pick one destination KB for all selected suggestions */}
+      <PublishArticleModal
+        open={batchPublishOpen}
+        onClose={() => setBatchPublishOpen(false)}
+        onPublish={handleBatchCreate}
       />
 
       {/* Direct-publish: edit → simple confirm */}
