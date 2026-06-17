@@ -16,6 +16,7 @@ import Modal, { ModalButton } from './ui/Modal';
 import { EditorToolbarLeft } from './ArticleDetailViewEA';
 import { SUGGESTIONS } from '../data/suggestions';
 import { KB_PROJECTS } from '../data/knowledgeBase';
+import { uid, persistPublishedArticle } from './publishArticle';
 import styles from './article_detail_view_ea.module.scss';
 
 const SFT = '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif';
@@ -72,13 +73,6 @@ function TicketMiniIcon() {
   );
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// Module-scope so id generation stays out of component render (purity rule).
-function uid(prefix) {
-  return `${prefix}-${Date.now()}`;
-}
-
 // ─── KB folder list (static + user-created) ──────────────────────────────────
 
 function listKbFolders() {
@@ -99,7 +93,7 @@ function listKbFolders() {
 
 // ─── Publish modal ────────────────────────────────────────────────────────────
 
-function PublishArticleModal({ open, onClose, articleTitle, defaultFolderId, onPublish }) {
+export function PublishArticleModal({ open, onClose, articleTitle, defaultFolderId, onPublish }) {
   const folders = listKbFolders();
   const [selectedId, setSelectedId] = useState(defaultFolderId);
   const [creatingNew, setCreatingNew] = useState(false);
@@ -238,42 +232,6 @@ function PublishArticleModal({ open, onClose, articleTitle, defaultFolderId, onP
       </div>
     </Modal>
   );
-}
-
-// ─── Persistence ───────────────────────────────────────────────────────────────
-
-function persistPublishedArticle(article, folder) {
-  let folders = [];
-  try { folders = JSON.parse(localStorage.getItem('kb_synced_folders') || '[]'); } catch { folders = []; }
-
-  let entry = folders.find(f => (f.projectId || f.id) === folder.id);
-  if (!entry) {
-    entry = {
-      id: folder.id,
-      projectId: folder.id,
-      name: folder.name,
-      articleCount: 0,
-      sourceType: 'internal',
-      sources: [],
-      syncedAt: new Date().toISOString(),
-      articles: [],
-    };
-    folders.push(entry);
-  }
-  if (!Array.isArray(entry.articles)) entry.articles = [];
-  entry.articles.push(article);
-  entry.articleCount = entry.articles.length;
-  localStorage.setItem('kb_synced_folders', JSON.stringify(folders));
-
-  try {
-    const published = JSON.parse(localStorage.getItem('kb_suggestions_published') || '[]');
-    if (!published.includes(article.suggestionId)) {
-      published.push(article.suggestionId);
-      localStorage.setItem('kb_suggestions_published', JSON.stringify(published));
-    }
-  } catch {
-    /* ignore */
-  }
 }
 
 // ─── Main view ──────────────────────────────────────────────────────────────

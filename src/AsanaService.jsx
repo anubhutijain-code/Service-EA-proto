@@ -494,7 +494,7 @@ export default function AsanaService() {
             <OptimizeV2View onNavigateToTicket={id => navigate(`/tickets/${id}`)} />
           } />
           <Route path="/suggestions/:suggestionId/draft" element={
-            version === 'ea' ? <SuggestionDraftView /> : <ComingSoon />
+            (version === 'ea' || version === 'ga') ? <SuggestionDraftView /> : <ComingSoon />
           } />
           <Route path="/settings/:queueId" element={<SettingsRouteWrapper />} />
           <Route path="/settings" element={<SettingsIndexWrapper />} />

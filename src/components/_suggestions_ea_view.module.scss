@@ -50,6 +50,91 @@
   animation: paneContentIn 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
+/* ── Detail-pane field table ── */
+
+.SuggestionFieldTable {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.SuggestionFieldRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-top: 1px solid ColorTokens.$border;
+  border-bottom: 1px solid ColorTokens.$border;
+  margin-bottom: -1px;
+}
+
+.SuggestionFieldRow--multiline {
+  align-items: stretch;
+}
+
+.SuggestionFieldRow-label {
+  flex-shrink: 0;
+  width: 120px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  padding-right: SpacingTokens.$spacing-12;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: ColorTokens.$text-weak;
+}
+
+.SuggestionFieldRow--multiline .SuggestionFieldRow-label {
+  align-items: flex-start;
+  padding-top: SpacingTokens.$spacing-8;
+}
+
+.SuggestionFieldRow-divider {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 1px;
+  min-height: 36px;
+  background: ColorTokens.$border;
+}
+
+.SuggestionFieldRow-value {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: SpacingTokens.$spacing-8;
+}
+
+.SuggestionFieldRow--multiline .SuggestionFieldRow-value {
+  align-items: flex-start;
+}
+
+/* ── Suggested-content section ── */
+
+.SuggestionContentSection {
+  display: flex;
+  flex-direction: column;
+  gap: SpacingTokens.$spacing-8;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.SuggestionContentSection-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: ColorTokens.$text-weak;
+}
+
+.SuggestionContentSection-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+}
+
 /* ── Hover card ── */
 
 @keyframes archiveOut {
