@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import SubtleIconButton from '../ui/primitives/subtle_icon_button/subtle_icon_button';
 import { StatusChip, Button } from '../ui';
 import Modal, { ModalButton } from './ui/Modal';
-import Pill from './Pill';
 import { useVersion } from '../contexts/VersionContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { SUGGESTIONS } from '../data/suggestions';
+import { PublishArticleModal } from './SuggestionDraftView';
+import { persistPublishedArticle, uid } from './publishArticle';
 import styles from './_suggestions_ea_view.module.scss';
 import ticketHIcon from '../../assets/icons/TicketHorizontalIcon (16px).svg';
 import closePaneIcon from '../../assets/icons/closepane.svg';
@@ -94,25 +95,6 @@ function PaneForwardIcon() {
   );
 }
 
-function TicketStubIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
-      strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M1 5.5A1.5 1.5 0 0 1 2.5 4h11A1.5 1.5 0 0 1 15 5.5v1a1.5 1.5 0 0 0 0 3V11.5A1.5 1.5 0 0 1 13.5 13h-11A1.5 1.5 0 0 1 1 11.5v-1a1.5 1.5 0 0 0 0-3v-1Z" />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
-      strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="5" y="5" width="9" height="9" rx="1.5" />
-      <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2H3.5A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" />
-    </svg>
-  );
-}
-
 function RefreshIcon() {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
@@ -153,6 +135,15 @@ function XIcon() {
     <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
       strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 4L12 12M12 4L4 12" />
+    </svg>
+  );
+}
+
+function EditPencilIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11.5 2L14 4.5L5 13.5H2.5V11L11.5 2Z" />
     </svg>
   );
 }
@@ -417,224 +408,199 @@ function SuggestionCard({ suggestion, selected, archiving, done, compact, paneOp
   );
 }
 
-function ContentBlock({ content, originalContent, created, targetName, targetType, onTargetClick, actionLabel, actionVariant, onAction }) {
-  const [copied, setCopied] = useState(false);
+// ── Markdown renderer ──────────────────────────────────────────────────────────
+// Lightweight line-based renderer for suggested article content. Handles ATX
+// headings, bullet/numbered lists, fenced code blocks, and paragraphs. Not a
+// full Markdown parser — just enough to render the suggestion preview cleanly.
 
-  function handleCopy() {
-    navigator.clipboard.writeText(content).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
+function renderMarkdown(text) {
+  const lines = (text ?? '').split('\n');
+  const out = [];
+  let list = null;       // { ordered: bool, items: [] }
+  let code = null;       // string[] inside a fenced block
+  let key = 0;
 
-  const preStyle = {
-    margin: 0,
-    fontFamily: SFM,
-    fontSize: 14,
-    fontWeight: 400,
-    lineHeight: '22px',
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-word',
+  const flushList = () => {
+    if (!list) return;
+    const Tag = list.ordered ? 'ol' : 'ul';
+    out.push(
+      <Tag key={`l${key++}`} style={{
+        margin: '0 0 8px', paddingLeft: 22, textAlign: 'left',
+        listStylePosition: 'outside', listStyleType: list.ordered ? 'decimal' : 'disc',
+      }}>
+        {list.items.map((it, i) => (
+          <li key={i} style={{
+            marginBottom: 4, fontFamily: SFT, fontSize: 14, fontWeight: 400, lineHeight: '22px',
+            letterSpacing: '-0.15px', color: 'var(--text)', textAlign: 'left',
+          }}>
+            {it}
+          </li>
+        ))}
+      </Tag>
+    );
+    list = null;
   };
 
-  return (
-    <div style={{
-      border: '1px solid var(--border)',
-      borderRadius: 8,
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column',
-      flex: 1,
-      background: 'var(--background-weak)',
-    }}>
-      {/* Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '16px',
-        background: 'var(--background-medium)',
-        borderBottom: '1px solid var(--border)',
-        gap: 8,
-        flexShrink: 0,
+  const flushCode = () => {
+    if (code === null) return;
+    out.push(
+      <pre key={`c${key++}`} style={{
+        margin: '0 0 12px', padding: '12px 14px', background: 'var(--background-medium)',
+        borderRadius: 8, fontFamily: SFM, fontSize: 13, lineHeight: '20px',
+        color: 'var(--text)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-          <span style={{
-            fontFamily: SFT,
-            fontSize: 14,
-            fontWeight: 500,
-            color: 'var(--text-weak)',
-            flexShrink: 0,
-          }}>
-            {created ? 'New article published' : originalContent ? 'Suggested changes in' : 'Suggested content in'}
-          </span>
-          <button
-            type="button"
-            onClick={onTargetClick}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              height: 20,
-              padding: '0 6px 0 4px',
-              background: 'var(--background-strong)',
-              borderRadius: 4,
-              border: 'none',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ display: 'flex', alignItems: 'center', color: 'var(--text-weak)' }}>
-              {targetType === 'project' ? <PortfolioMiniIcon /> : <BookMiniIcon />}
-            </span>
-            <span style={{
-              fontFamily: SFT,
-              fontSize: 12,
-              fontWeight: 400,
-              color: 'var(--text)',
-              whiteSpace: 'nowrap',
-            }}>
-              {targetName}
-            </span>
-          </button>
-          {created && (
-            <span style={{
-              fontFamily: SFT,
-              fontSize: 12,
-              fontWeight: 400,
-              color: 'var(--color-success-text)',
-              whiteSpace: 'nowrap',
-            }}>
-              · Created by {created.by} · {created.at}
-            </span>
-          )}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          {!created && (
-            <Button variant="subtle" size="sm" onClick={handleCopy}>
-              <CopyIcon />
-              {copied ? 'Copied' : 'Copy'}
-            </Button>
-          )}
-          {actionLabel && (
-            <Button variant={actionVariant ?? 'primary'} size="sm" onClick={onAction}>
-              {actionLabel}
-            </Button>
-          )}
-        </div>
-      </div>
+        {code.join('\n')}
+      </pre>
+    );
+    code = null;
+  };
 
-      {/* Body */}
-      <div style={{
-        flex: 1,
-        overflowY: 'auto',
-        background: 'var(--background-weak)',
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+
+    // Fenced code blocks
+    if (line.trim().startsWith('```')) {
+      if (code === null) { flushList(); code = []; }
+      else { flushCode(); }
+      continue;
+    }
+    if (code !== null) { code.push(raw); continue; }
+
+    // Blank line
+    if (line.trim() === '') { flushList(); continue; }
+
+    // Headings
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) {
+      flushList();
+      const level = h[1].length;
+      const size = level === 1 ? 20 : level === 2 ? 16 : 14;
+      out.push(
+        <p key={`h${key++}`} style={{
+          margin: out.length ? '12px 0 6px' : '0 0 6px',
+          fontFamily: SFD, fontSize: size, fontWeight: 500,
+          lineHeight: level === 1 ? '28px' : '22px',
+          letterSpacing: level === 1 ? '0.35px' : '-0.1px',
+          color: 'var(--text)', textAlign: 'left',
+        }}>
+          {h[2]}
+        </p>
+      );
+      continue;
+    }
+
+    // List items
+    const ul = line.match(/^\s*[-*]\s+(.*)$/);
+    const ol = line.match(/^\s*\d+\.\s+(.*)$/);
+    if (ul || ol) {
+      const ordered = !!ol;
+      if (!list || list.ordered !== ordered) { flushList(); list = { ordered, items: [] }; }
+      list.items.push((ul ?? ol)[1]);
+      continue;
+    }
+
+    // Paragraph
+    flushList();
+    out.push(
+      <p key={`p${key++}`} style={{
+        margin: '0 0 8px', fontFamily: SFT, fontSize: 14, fontWeight: 400,
+        lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text)', textAlign: 'left',
       }}>
-        {originalContent ? (
-          <>
-            {/* Removed content */}
-            <div style={{ padding: '16px 24px 12px', borderBottom: '1px solid var(--border)' }}>
-              <p style={{
-                margin: '0 0 8px',
-                fontFamily: SFT,
-                fontSize: 11,
-                fontWeight: 500,
-                letterSpacing: '0.2px',
-                color: 'var(--color-error-text, #c0392b)',
-              }}>
-                Current
-              </p>
-              <pre style={{
-                ...preStyle,
-                color: 'var(--text-disabled)',
-                textDecoration: 'line-through',
-                textDecorationColor: 'var(--color-error-text, #c0392b)',
-              }}>
-                {originalContent}
-              </pre>
-            </div>
-            {/* New content */}
-            <div style={{ padding: '12px 24px 16px' }}>
-              <p style={{
-                margin: '0 0 8px',
-                fontFamily: SFT,
-                fontSize: 11,
-                fontWeight: 500,
-                letterSpacing: '0.2px',
-                color: 'var(--color-success-text)',
-              }}>
-                Suggested update
-              </p>
-              <pre style={{ ...preStyle, color: 'var(--text-weak)' }}>
-                {content}
-              </pre>
-            </div>
-          </>
-        ) : (
-          <div style={{ padding: '16px 24px' }}>
-            <pre style={{ ...preStyle, color: 'var(--text-weak)' }}>
-              {content}
-            </pre>
-          </div>
-        )}
-      </div>
+        {line}
+      </p>
+    );
+  }
+
+  flushList();
+  flushCode();
+  return out;
+}
+
+// Drop a leading top-level (`# `) heading — the pane already shows the article
+// title above the content, so we don't want it repeated in the preview.
+function stripLeadingTitle(text) {
+  const lines = (text ?? '').split('\n');
+  let i = 0;
+  while (i < lines.length && lines[i].trim() === '') i++;
+  if (i < lines.length && /^#\s+/.test(lines[i])) {
+    i++;
+    while (i < lines.length && lines[i].trim() === '') i++;
+    return lines.slice(i).join('\n');
+  }
+  return text ?? '';
+}
+
+// ── Detail-pane field table ──────────────────────────────────────────────────
+
+function FieldRow({ label, multiline, children }) {
+  return (
+    <div className={`${styles.SuggestionFieldRow}${multiline ? ` ${styles['SuggestionFieldRow--multiline']}` : ''}`}>
+      <div className={styles['SuggestionFieldRow-label']}>{label}</div>
+      <div className={styles['SuggestionFieldRow-divider']} />
+      <div className={styles['SuggestionFieldRow-value']}>{children}</div>
     </div>
   );
 }
 
-function TicketItem({ ticket }) {
-  return (
-    <div style={{
-      background: 'var(--background-weak)',
-      border: '1px solid var(--border)',
-      borderRadius: 8,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 12,
-      padding: '12px 16px',
-    }}>
-      <div style={{
-        width: 32,
-        height: 32,
-        borderRadius: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--text-weak)',
-        flexShrink: 0,
+// ── Content diff (edit-type suggestions) ──────────────────────────────────────
+// For "needs update" suggestions we show a line-level diff of the article body:
+// unchanged lines render normally, removed lines struck-through/muted, added
+// lines green — matching the per-block before/after treatment in Figma.
+
+function stripMarker(line) {
+  return line.replace(/^\s*(#{1,3}\s+|[-*]\s+|\d+\.\s+)/, '');
+}
+
+// Standard LCS line diff → ordered list of { type: 'equal'|'remove'|'add', line }.
+function diffLines(a, b) {
+  const A = (a ?? '').split('\n');
+  const B = (b ?? '').split('\n');
+  const n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { ops.push({ type: 'equal', line: A[i] }); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ type: 'remove', line: A[i] }); i++; }
+    else { ops.push({ type: 'add', line: B[j] }); j++; }
+  }
+  while (i < n) { ops.push({ type: 'remove', line: A[i] }); i++; }
+  while (j < m) { ops.push({ type: 'add', line: B[j] }); j++; }
+  return ops;
+}
+
+function renderDiff(original, suggested) {
+  const ops = diffLines(original, suggested);
+  const out = [];
+  let key = 0;
+  let buf = [];
+  const flushEqual = () => {
+    if (!buf.length) return;
+    out.push(<div key={`eq${key++}`}>{renderMarkdown(buf.join('\n'))}</div>);
+    buf = [];
+  };
+  for (const op of ops) {
+    if (op.type === 'equal') { buf.push(op.line); continue; }
+    flushEqual();
+    if (op.line.trim() === '') continue;
+    out.push(
+      <p key={`d${key++}`} style={{
+        margin: '0 0 4px', fontFamily: SFT, fontSize: 14, fontWeight: 400,
+        lineHeight: '22px', letterSpacing: '-0.15px',
+        color: op.type === 'remove' ? 'var(--text-disabled)' : 'var(--success-text)',
+        textDecoration: op.type === 'remove' ? 'line-through' : 'none',
       }}>
-        <TicketStubIcon />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 14,
-          fontWeight: 400,
-          lineHeight: '22px',
-          letterSpacing: '-0.15px',
-          color: 'var(--text)',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}>
-          {ticket.title}
-        </p>
-        <p style={{
-          margin: 0,
-          fontFamily: SFT,
-          fontSize: 12,
-          fontWeight: 400,
-          lineHeight: '16px',
-          color: 'var(--text-disabled)',
-          whiteSpace: 'nowrap',
-        }}>
-          {ticket.queue}
-        </p>
-      </div>
-      <Pill label={ticket.status} />
-    </div>
-  );
+        {stripMarker(op.line)}
+      </p>
+    );
+  }
+  flushEqual();
+  return out;
 }
 
 // ── SuggestionsEAView ─────────────────────────────────────────────────────────
@@ -673,6 +639,9 @@ export default function SuggestionsEAView() {
     try { return new Set(JSON.parse(localStorage.getItem('kb_suggestions_updated') || '[]')); }
     catch { return new Set(); }
   });
+  // Direct-publish flow (skip the editor): draft → folder picker, edit → confirm.
+  const [publishDraftOpen, setPublishDraftOpen] = useState(false);
+  const [publishEditOpen, setPublishEditOpen] = useState(false);
   const navigate = useNavigate();
 
   // A suggestion that produced a KB change (published draft or applied edit).
@@ -695,23 +664,9 @@ export default function SuggestionsEAView() {
 
   function handleArchive() {
     if (!selected) return;
-    if (version === 'ea') {
-      setRejectPendingId(selected.id);
-      setRejectFeedback('');
-      return;
-    }
-    const id = selected.id;
-    const idx = visible.findIndex(s => s.id === id);
-    const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
-
-    setArchivingIds(prev => new Set([...prev, id]));
-    if (next) setSelectedId(next.id);
-    else handleClosePane();
-
-    setTimeout(() => {
-      setArchivedIds(prev => new Set([...prev, id]));
-      setArchivingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
-    }, 400);
+    // EA + GA share the same flow: dismissing opens the reject-feedback modal.
+    setRejectPendingId(selected.id);
+    setRejectFeedback('');
   }
 
   function handleRequestReject(id) {
@@ -743,20 +698,72 @@ export default function SuggestionsEAView() {
     setPaneClosing(false);
   }
 
-  function handlePrimaryAction() {
+  // After a suggestion resolves, keep the pane open on the next visible card.
+  function selectNextAfter(id) {
+    const idx = visible.findIndex(s => s.id === id);
+    const remaining = visible.filter(s => s.id !== id);
+    const next = remaining[idx] ?? remaining[idx - 1] ?? null;
+    if (next) setSelectedId(next.id);
+    else handleClosePane();
+  }
+
+  // "Edit" — kick off the full create/update-article flow (opens the editor).
+  // EA + GA share this flow.
+  function handleEdit() {
     if (!selected) return;
     if (selected.actionType === 'draft') {
-      if (!createdMap[selected.id]) {
-        const entry = { by: 'You', at: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
-        const updated = { ...createdMap, [selected.id]: entry };
-        setCreatedMap(updated);
-        localStorage.setItem('kb_suggestions_created', JSON.stringify(updated));
-      }
-      navigate(`/knowledge-base/${selected.targetProjectId}/new`);
+      navigate(`/suggestions/${selected.id}/draft`);
     } else {
       const { projectId, articleId } = selected.linkedArticle;
-      navigate(`/knowledge-base/${projectId}/${articleId}`);
+      navigate(`/knowledge-base/${projectId}/${articleId}?suggestion=${selected.id}`);
     }
+  }
+
+  // "Accept & publish" — publish directly without opening the editor.
+  function handleAcceptPublish() {
+    if (!selected) return;
+    if (selected.actionType === 'draft') setPublishDraftOpen(true);
+    else setPublishEditOpen(true);
+  }
+
+  function handleConfirmPublishDraft(folder) {
+    if (!selected) return;
+    const articleId = uid('article');
+    const article = {
+      id: articleId,
+      projectId: folder.id,
+      title: selected.title,
+      body: selected.suggestedContent,
+      content: [],
+      status: 'Published',
+      category: 'IT Policies',
+      author: 'Chris Lawson',
+      updatedAt: new Date().toISOString().split('T')[0],
+      source: 'internal',
+      sourceType: 'internal',
+      fromSuggestion: true,
+      suggestionId: selected.id,
+      sourceTickets: selected.tickets,
+    };
+    persistPublishedArticle(article, folder);
+    setPublishedIds(prev => new Set([...prev, selected.id]));
+    setPublishDraftOpen(false);
+    selectNextAfter(selected.id);
+  }
+
+  function handleConfirmPublishEdit() {
+    if (!selected) return;
+    const id = selected.id;
+    try {
+      const updated = JSON.parse(localStorage.getItem('kb_suggestions_updated') || '[]');
+      if (!updated.includes(id)) {
+        updated.push(id);
+        localStorage.setItem('kb_suggestions_updated', JSON.stringify(updated));
+      }
+    } catch { /* localStorage unavailable */ }
+    setUpdatedIds(prev => new Set([...prev, id]));
+    setPublishEditOpen(false);
+    selectNextAfter(id);
   }
 
   function handleArchiveById(id) {
@@ -883,6 +890,8 @@ export default function SuggestionsEAView() {
     setRejectedIds(new Set());
     setPublishedIds(new Set());
     setUpdatedIds(new Set());
+    setPublishDraftOpen(false);
+    setPublishEditOpen(false);
     setActiveTab('needs-review');
     setSelectedId(SUGGESTIONS[0].id);
     setPaneClosing(false);
@@ -1020,11 +1029,10 @@ export default function SuggestionsEAView() {
                 compact={viewMode === 'compact'}
                 onClick={() => handleSelectCard(s.id)}
                 onComplete={() => {
-                  if (version === 'ea' && s.actionType === 'draft') navigate(`/suggestions/${s.id}/draft`);
-                  else if (version === 'ea' && s.actionType === 'edit') navigate(`/knowledge-base/${s.linkedArticle.projectId}/${s.linkedArticle.articleId}?suggestion=${s.id}`);
-                  else handleCompleteCard(s);
+                  if (s.actionType === 'draft') navigate(`/suggestions/${s.id}/draft`);
+                  else navigate(`/knowledge-base/${s.linkedArticle.projectId}/${s.linkedArticle.articleId}?suggestion=${s.id}`);
                 }}
-                onDismiss={() => version === 'ea' ? handleRequestReject(s.id) : handleArchiveById(s.id)}
+                onDismiss={() => handleRequestReject(s.id)}
               />
             ))}
           </div>
@@ -1049,11 +1057,11 @@ export default function SuggestionsEAView() {
             padding: '24px 32px 0',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {(selected && doneIds.has(selected.id)) || (suggestionsTabs && selected && acceptedIds.has(selected.id)) ? (
+              {(selected && doneIds.has(selected.id)) || (suggestionsTabs && selected && acceptedIds.has(selected.id)) || (selected && isResolved(selected.id)) ? (
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={suggestionsTabs ? () => handleCompleteCard(selected) : undefined}
+                  onClick={(suggestionsTabs && selected && acceptedIds.has(selected.id)) ? () => handleCompleteCard(selected) : undefined}
                   style={{
                     background: 'var(--color-success-background)',
                     borderColor: 'var(--color-success-text)',
@@ -1061,23 +1069,19 @@ export default function SuggestionsEAView() {
                   }}
                 >
                   <span style={{ display: 'flex' }}><CheckIcon /></span>
-                  Suggestion accepted
-                </Button>
-              ) : (version === 'ea' && selected?.actionType === 'draft') ? (
-                <Button variant="secondary" size="sm" onClick={() => navigate(`/suggestions/${selected.id}/draft`)}>
-                  <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
-                  Create article
-                </Button>
-              ) : (version === 'ea' && selected?.actionType === 'edit') ? (
-                <Button variant="secondary" size="sm" onClick={() => navigate(`/knowledge-base/${selected.linkedArticle.projectId}/${selected.linkedArticle.articleId}?suggestion=${selected.id}`)}>
-                  <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
-                  Update article
+                  {selected && isResolved(selected.id) ? 'Published' : 'Suggestion accepted'}
                 </Button>
               ) : (
-                <Button variant="secondary" size="sm" onClick={() => handleCompleteCard(selected)}>
-                  <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
-                  Mark as done
-                </Button>
+                <>
+                  <Button variant="secondary" size="sm" onClick={handleAcceptPublish}>
+                    <span style={{ color: 'var(--success-text)', display: 'flex' }}><CheckIcon /></span>
+                    Accept &amp; publish
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={handleEdit}>
+                    <span style={{ display: 'flex' }}><EditPencilIcon /></span>
+                    Edit
+                  </Button>
+                </>
               )}
               {suggestionsTabs && selected && rejectedIds.has(selected.id) ? (
                 <Button
@@ -1096,7 +1100,7 @@ export default function SuggestionsEAView() {
               ) : (
                 <Button variant="secondary" size="sm" onClick={handleArchive}>
                   <span style={{ color: 'var(--danger-text)', display: 'flex' }}><XIcon /></span>
-                  Reject suggestion
+                  Dismiss
                 </Button>
               )}
             </div>
@@ -1106,87 +1110,102 @@ export default function SuggestionsEAView() {
           </div>
 
           {/* Pane body */}
-          <div style={{ flex: 1, overflow: 'hidden', padding: '16px 32px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ flex: 1, overflowY: 'auto', padding: '16px 32px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-            {/* Title + description + ticket chips */}
-          {selected && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
-              <p style={{
-                margin: 0,
-                fontFamily: SFD,
-                fontSize: 20,
-                fontWeight: 500,
-                lineHeight: '28px',
-                letterSpacing: '0.38px',
-                color: 'var(--text)',
-              }}>
-                {selected.title}
-              </p>
-              <p style={{
-                margin: 0,
-                fontFamily: SFT,
-                fontSize: 14,
-                fontWeight: 400,
-                lineHeight: '22px',
-                letterSpacing: '-0.15px',
-                color: 'var(--text-weak)',
-              }}>
-                {selected.description}
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>
-                {selected.tickets.map(t => (
-                  <div
-                    key={t.id}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      height: 24,
-                      padding: '0 8px 0 4px',
-                      background: hoverState?.ticket?.id === t.id ? 'var(--background-hover)' : 'var(--background-medium)',
-                      borderRadius: 4,
-                      cursor: 'default',
-                    }}
-                    onMouseEnter={e => setHoverState({ ticket: t, rect: e.currentTarget.getBoundingClientRect() })}
-                    onMouseLeave={() => setHoverState(null)}
-                  >
-                    <img src={ticketHIcon} width={16} height={16} alt="" />
-                    <span style={{
-                      fontFamily: SFT,
-                      fontSize: 14,
-                      fontWeight: 400,
-                      color: 'var(--text)',
-                      letterSpacing: '-0.15px',
-                      whiteSpace: 'nowrap',
-                    }}>
-                      {t.id}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            {/* Title */}
+          {selected && <p style={{
+              margin: 0,
+              fontFamily: SFD,
+              fontSize: 20,
+              fontWeight: 500,
+              lineHeight: '28px',
+              letterSpacing: '0.38px',
+              color: 'var(--text)',
+              flexShrink: 0,
+            }}>
+              {selected.title}
+            </p>}
+
+            {/* Field table */}
+          {selected && <div className={styles.SuggestionFieldTable}>
+              <FieldRow label="Suggestion type">
+                <ActionChip type={selected.actionType} />
+              </FieldRow>
+              <FieldRow label="Summary" multiline>
+                <span style={{
+                  fontFamily: SFT, fontSize: 14, fontWeight: 400, lineHeight: '22px',
+                  letterSpacing: '-0.15px', color: 'var(--text)',
+                }}>
+                  {selected.description}
+                </span>
+              </FieldRow>
+              <FieldRow label="Content source" multiline>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {selected.tickets.map(t => (
+                    <div
+                      key={t.id}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        height: 24,
+                        padding: '0 8px 0 4px',
+                        background: hoverState?.ticket?.id === t.id ? 'var(--background-hover)' : 'var(--background-medium)',
+                        borderRadius: 4,
+                        cursor: 'default',
+                      }}
+                      onMouseEnter={e => setHoverState({ ticket: t, rect: e.currentTarget.getBoundingClientRect() })}
+                      onMouseLeave={() => setHoverState(null)}
+                    >
+                      <img src={ticketHIcon} width={16} height={16} alt="" />
+                      <span style={{
+                        fontFamily: SFT, fontSize: 14, fontWeight: 400, color: 'var(--text)',
+                        letterSpacing: '-0.15px', whiteSpace: 'nowrap',
+                      }}>
+                        {t.id}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </FieldRow>
+              <FieldRow label="Knowledge base">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selected.actionType === 'draft') {
+                      navigate(`/knowledge-base/${selected.targetProjectId}`);
+                    } else {
+                      const { projectId, articleId } = selected.linkedArticle;
+                      navigate(`/knowledge-base/${projectId}/${articleId}`);
+                    }
+                  }}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4, height: 24,
+                    padding: '0 8px 0 6px', background: 'var(--background-medium)',
+                    borderRadius: 4, border: 'none', cursor: 'pointer',
+                  }}
+                >
+                  <span style={{ display: 'flex', color: 'var(--text-weak)' }}>
+                    <TopicIcon type={selected.topicType} />
+                  </span>
+                  <span style={{
+                    fontFamily: SFT, fontSize: 14, fontWeight: 400, color: 'var(--text)',
+                    letterSpacing: '-0.15px', whiteSpace: 'nowrap',
+                  }}>
+                    {selected.topic}
+                  </span>
+                </button>
+              </FieldRow>
             </div>}
 
-            {/* Suggested content block — fills remaining pane height */}
-            {selected && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <ContentBlock
-                content={selected.suggestedContent}
-                originalContent={selected.originalContent ?? null}
-                created={createdMap[selected.id] ?? null}
-                targetName={selected.topic}
-                targetType={selected.topicType}
-                actionLabel={version !== 'ea' ? (createdMap[selected.id]
-                  ? 'View details'
-                  : selected.actionType === 'draft' ? 'Create article' : 'Edit article') : null}
-                actionVariant={createdMap[selected.id] ? 'secondary' : 'primary'}
-                onAction={version !== 'ea' ? handlePrimaryAction : undefined}
-                onTargetClick={() => {
-                  if (selected.actionType === 'draft') {
-                    navigate(`/knowledge-base/${selected.targetProjectId}`);
-                  } else {
-                    const { projectId, articleId } = selected.linkedArticle;
-                    navigate(`/knowledge-base/${projectId}/${articleId}`);
-                  }
-                }}
-              />
+            {/* Suggested content — full width, formatted */}
+          {selected && <div className={styles.SuggestionContentSection}>
+              <p className={styles['SuggestionContentSection-label']}>Suggested content</p>
+              <div className={styles['SuggestionContentSection-body']}>
+                {selected.originalContent
+                  ? renderDiff(selected.originalContent, selected.suggestedContent)
+                  : renderMarkdown(stripLeadingTitle(selected.suggestedContent))}
+              </div>
             </div>}
           </div>
           </div>{/* end SuggestionsPaneContent */}
@@ -1241,6 +1260,37 @@ export default function SuggestionsEAView() {
             }}
           />
         </div>
+      </Modal>
+
+      {/* Direct-publish: draft → KB folder picker */}
+      <PublishArticleModal
+        open={publishDraftOpen}
+        onClose={() => setPublishDraftOpen(false)}
+        articleTitle={selected?.title}
+        defaultFolderId={selected?.targetProjectId}
+        onPublish={handleConfirmPublishDraft}
+      />
+
+      {/* Direct-publish: edit → simple confirm */}
+      <Modal
+        open={publishEditOpen}
+        onClose={() => setPublishEditOpen(false)}
+        title="Publish changes?"
+        size="sm"
+        footer={
+          <>
+            <ModalButton variant="secondary" onClick={() => setPublishEditOpen(false)}>
+              Cancel
+            </ModalButton>
+            <ModalButton variant="primary" onClick={handleConfirmPublishEdit}>
+              Publish
+            </ModalButton>
+          </>
+        }
+      >
+        <p style={{ margin: 0, fontFamily: SFT, fontSize: 14, lineHeight: '22px', letterSpacing: '-0.15px', color: 'var(--text)' }}>
+          Apply the suggested changes to <strong>{selected?.topic}</strong>? The article will be updated and visible to everyone in the organization.
+        </p>
       </Modal>
     </div>
   );
