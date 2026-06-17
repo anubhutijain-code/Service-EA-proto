@@ -29,6 +29,9 @@
   --selected-background:              #e9f1fe;
   --selected-text:                    #335fb5;
 
+  /* Beta / AI */
+  --beta-background: #f4f4fe;
+
   /* Danger */
   --danger-text:             #b4304c;
   --danger-background:       #ffeff0;
