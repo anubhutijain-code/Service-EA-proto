@@ -114,6 +114,59 @@ const WORKFLOWS = [
     approval: 'No approval needed', uses: '38 teams', enabled: false,
     integrations: ['globe', 'word'],
   },
+
+  // ─── Core service workflows (P0 use cases) ──────────────────────────────────
+  {
+    id: 'uc1', section: 'core', avatar: 0,
+    title: 'Identity Verification & Employee Context', subtitle: 'Identity & context', domain: 'IT',
+    description: 'Verifies requester identity at the start of every interaction and pulls role, department, location, manager, and cost center from the HRIS to drive routing, approvals, and eligibility — the foundation every other playbook depends on.',
+    approval: 'No approval needed', uses: 'Foundational', enabled: true,
+    integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Workday', 'Google Workspace', 'BambooHR'],
+  },
+  {
+    id: 'uc2', section: 'core', avatar: 1,
+    title: 'Access Provisioning & Deprovisioning', subtitle: 'Access lifecycle', domain: 'IT',
+    description: 'Checks eligibility and license availability, runs the approval workflow (peer access, manager sign-off, business justification) autonomously, then provisions or revokes access in the target system — logging every change for compliance audit.',
+    approval: 'Needs approval', uses: '~40% of tickets', enabled: true,
+    integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Google Workspace', 'Slack', 'Jira', 'GitHub'],
+  },
+  {
+    id: 'uc3', section: 'core', avatar: 2,
+    title: 'License Availability & Software Asset Check', subtitle: 'License & SAM', domain: 'IT',
+    description: 'Queries license inventory before any provisioning, surfaces inactive seats that can be reassigned, and blocks duplicate license requests for the same user or tool — a prerequisite to every provisioning flow.',
+    approval: 'No approval needed', uses: 'Prerequisite', enabled: true,
+    integrations: ['globe'], systems: ['Okta', 'Microsoft 365', 'Google Workspace'],
+  },
+  {
+    id: 'uc4', section: 'core', avatar: 3,
+    title: 'Password Reset & Account Recovery', subtitle: 'Account recovery', domain: 'IT',
+    description: 'Identifies the lockout type (password, MFA, device trust, or SSO), verifies identity, executes the right reset in the relevant system, and confirms resolution before closing the ticket — the highest-volume L0/L1 use case.',
+    approval: 'No approval needed', uses: 'Highest volume', enabled: true,
+    integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Google Workspace', 'Duo'],
+  },
+  {
+    id: 'uc5', section: 'core', avatar: 4,
+    title: 'Onboarding & Offboarding Orchestration', subtitle: 'Joiner / leaver', domain: 'Cross-team',
+    description: 'Triggers a coordinated joiner/leaver sequence across IT, HR, and Finance on an HRIS event — provisions birthright access on day one, and on exit coordinates deprovisioning, asset return, and payroll status with cross-team handoffs and a live checklist.',
+    approval: 'Needs approval', uses: 'Multi-department', enabled: true,
+    integrations: ['globe'], systems: ['Workday', 'BambooHR', 'Okta', 'Jamf', 'Intune', 'Slack'],
+  },
+
+  // ─── Proactive operations (P1 use cases) ────────────────────────────────────
+  {
+    id: 'uc6', section: 'proactive', avatar: 5,
+    title: 'Device & Asset Management', subtitle: 'Endpoint & assets', domain: 'IT',
+    description: 'Looks up device ownership, model, age, and compliance; checks inventory before raising a procurement request; verifies approval eligibility for replacements; and triggers a remote wipe for lost or stolen devices after identity verification.',
+    approval: 'Needs approval', uses: 'P1', enabled: false,
+    integrations: ['globe'], systems: ['Jamf', 'Kandji', 'Intune', 'ServiceNow CMDB', 'Lansweeper'],
+  },
+  {
+    id: 'uc7', section: 'proactive', avatar: 6,
+    title: 'Incident Detection & RCA', subtitle: 'Proactive incidents', domain: 'IT',
+    description: 'Detects recurring ticket patterns that signal an underlying incident, clusters related tickets, drafts a root cause analysis summary from ticket and KB data, assesses change risk, and escalates major incidents to on-call with full context.',
+    approval: 'No approval needed', uses: 'P1', enabled: false,
+    integrations: ['globe'], systems: ['PagerDuty', 'Opsgenie', 'Datadog', 'Splunk'],
+  },
 ];
 
 // ─── Integration icons ────────────────────────────────────────────────────────
@@ -192,7 +245,7 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
       </p>
 
       {/* Footer: pills + integrations */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, rowGap: 8, flexWrap: 'wrap' }}>
         <span style={{
           height: 28, padding: '0 10px',
           border: '1px solid var(--border)', borderRadius: 14,
@@ -211,10 +264,33 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
         }}>
           {workflow.subtitle}
         </span>
+        {workflow.systems?.slice(0, 2).map(s => (
+          <span key={s} style={{
+            height: 28, padding: '0 10px',
+            border: '1px solid var(--border)', borderRadius: 14,
+            fontSize: 12, color: 'var(--text-weak)',
+            display: 'inline-flex', alignItems: 'center', flexShrink: 0,
+            maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          }}>
+            {s}
+          </span>
+        ))}
+        {workflow.systems && workflow.systems.length > 2 && (
+          <span style={{
+            height: 28, padding: '0 10px',
+            border: '1px solid var(--border)', borderRadius: 14,
+            fontSize: 12, color: 'var(--text-weak)',
+            display: 'inline-flex', alignItems: 'center', flexShrink: 0,
+          }}>
+            +{workflow.systems.length - 2}
+          </span>
+        )}
         <div style={{ flex: 1 }} />
-        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-          {workflow.integrations.map(i => <IntegrationIcon key={i} type={i} />)}
-        </div>
+        {!workflow.systems && (
+          <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+            {workflow.integrations.map(i => <IntegrationIcon key={i} type={i} />)}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -223,10 +299,12 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
 // ─── AutomationsView ──────────────────────────────────────────────────────────
 
 const SECTION_DEFS = [
-  { key: 'featured', label: 'Featured' },
-  { key: 'it',       label: 'IT Queue' },
-  { key: 'hr',       label: 'HR Queue' },
-  { key: 'cross',    label: 'Cross-team' },
+  { key: 'featured',  label: 'Featured' },
+  { key: 'core',      label: 'Core service workflows' },
+  { key: 'proactive', label: 'Proactive operations' },
+  { key: 'it',        label: 'IT Queue' },
+  { key: 'hr',        label: 'HR Queue' },
+  { key: 'cross',     label: 'Cross-team' },
 ];
 
 const FILTER_OPTIONS = ['All', 'IT', 'HR', 'Cross-team'];
