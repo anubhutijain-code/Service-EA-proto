@@ -10,9 +10,9 @@ export const CANONICAL_STEPS = [
   { key: 'classify',    label: 'Classification',  backend: true },
   { key: 'identity',    label: 'Identity' },
   { key: 'eligibility', label: 'Eligibility' },
-  { key: 'path',        label: 'Path selection' }, // branch node
-  { key: 'execution',   label: 'Execution' },
-  { key: 'closure',     label: 'Closure' },
+  { key: 'path',        label: 'Approval' }, // branch node
+  { key: 'execution',   label: 'Fulfillment' },
+  { key: 'closure',     label: 'Notify & close' },
 ];
 
 // Only the visible (non-backend) steps are ever rendered.
@@ -25,7 +25,7 @@ export const CUSTOMIZATION_SCHEMA = [
   { stepKey: 'identity',  id: 'idp',       label: 'Access system', type: 'select',
     choices: ['Okta', 'Entra ID', 'Google Workspace'], default: 'Okta' },
   { stepKey: 'path',      id: 'approval',  label: 'Require approval',  type: 'toggle', default: false,
-    hint: 'On → requests need sign-off (Path B). Off → auto-resolve (Path A).' },
+    hint: 'On → a person approves before anything happens. Off → handled automatically.' },
   { stepKey: 'path',      id: 'approver',  label: 'Approver',          type: 'select',
     choices: ['Manager', 'Team lead', 'Named approver'], default: 'Manager', showIf: c => c.path.approval },
   { stepKey: 'closure',   id: 'notifyVia', label: 'Notify requester via', type: 'select',
@@ -51,8 +51,7 @@ export function resolvePath(config, signals = {}) {
   return 'auto';                                                            // Path A
 }
 
-export const PATH_LABEL = { auto: 'Auto-resolve', approval: 'Approval', escalation: 'Escalation' };
-export const PATH_TAG   = { auto: 'Path A', approval: 'Path B', escalation: 'Path C' };
+export const PATH_LABEL = { auto: 'Auto-resolved', approval: 'Sent for approval', escalation: 'Handed to a human' };
 
 // ─── Generic step copy (fallback) ────────────────────────────────────────────
 // Each field may be a string, a function(ctx) => string, or a {auto|approval|escalation}
@@ -63,23 +62,23 @@ const STEP_META = {
     who: 'Identity agent',
     integration: 'Workday',
     whatHappens: ctx => ctx.signals.identityFails
-      ? 'Submitter could not be matched to an active employee in Workday — escalating.'
-      : 'Map the submitter from Workday (HRIS) — role, department, manager, and the access their role entitles.',
+      ? 'We couldn’t match the requester to an active employee in Workday — handing to a person.'
+      : 'Look up the requester in Workday — their role, department, manager, and the access their role allows.',
   },
   eligibility: {
     who: 'Eligibility agent',
     integration: ctx => ctx.config.identity.idp,
     whatHappens: ctx => ctx.signals.identityFails
-      ? 'Identity unverified — check skipped. Handing to a human.'
+      ? 'We couldn’t verify who’s asking — handing to a person.'
       : 'Check the access system for availability.',
   },
   path: {
     who: 'Asana Service workflow',
     integration: 'Asana Service',
     whatHappens: ctx => ({
-      auto: 'Eligibility is clean and policy auto-approves → proceeding straight to execution (Path A).',
-      approval: `Policy requires sign-off → approval request sent to ${ctx.config.path.approver}, awaiting response (Path B).`,
-      escalation: 'Identity or eligibility unresolved → assigning to a human agent with full context (Path C).',
+      auto: 'Everything checks out and no approval is required — handling it automatically.',
+      approval: `Your policy needs a sign-off — sent to the ${ctx.config.path.approver.toLowerCase()} and waiting on a response.`,
+      escalation: 'Something needs a person to look — handing this to a teammate with the full context.',
     }[ctx.path]),
   },
   execution: {
@@ -88,14 +87,14 @@ const STEP_META = {
     whatHappens: ctx => ({
       auto: `Agent acts through ${ctx.config.identity.idp} to complete the requested access. Action logged.`,
       approval: `After approval, the agent acts through ${ctx.config.identity.idp} to complete the requested access. Logged with requester, approver, and timestamp.`,
-      escalation: 'Human agent acts on the pre-assembled context and logs the action.',
+      escalation: 'A teammateacts on the pre-assembled context and logs the action.',
     }[ctx.path]),
   },
   closure: {
     who: 'Communication service agent',
     integration: ctx => ctx.config.closure.notifyVia === 'Original channel' ? 'Slack' : ctx.config.closure.notifyVia,
     whatHappens: ctx => ctx.path === 'escalation'
-      ? 'Human agent sends a resolution summary to the requester and closes the ticket.'
+      ? 'A teammatesends a resolution summary to the requester and closes the ticket.'
       : 'Requester notified of the outcome on the original channel. Ticket closed.',
   },
 };
@@ -114,20 +113,20 @@ export const PLAYBOOK_FLOWS = {
       identity: {
         integration: 'Workday',
         whatHappens: ctx => ctx.signals.identityFails
-          ? 'Submitter could not be matched to an active employee in Workday — escalating.'
-          : 'Submitter mapped from Workday — role = Designer, dept = Product, manager = Jane. Role entitles Editor access (not Admin).',
+          ? 'We couldn’t match the requester to an active employee in Workday — handing to a person.'
+          : 'Requester looked up in Workday — role = Designer, dept = Product, manager = Jane. Their role allows Editor access (not Admin).',
       },
       eligibility: {
         integration: 'Okta',
         whatHappens: ctx => ctx.signals.identityFails
-          ? 'Identity unverified — license check skipped. Handing to a human.'
-          : 'Checks Okta for an available Figma Editor seat; confirms no duplicate request.',
+          ? 'We couldn’t verify who’s asking — handing to a person.'
+          : 'Found an available Figma Editor seat in Okta, and no duplicate request.',
       },
       path: {
         whatHappens: ctx => ({
-          auto: 'Approval not required by policy — proceeding straight to provisioning (Path A).',
-          approval: `Policy: SaaS-tool provisioning requires manager approval. Request sent to ${ctx.config.path.approver === 'Manager' ? 'Jane (manager)' : ctx.config.path.approver} with context + recommended permission (Editor) (Path B).`,
-          escalation: 'Assigned to a human agent with full identity + eligibility context (Path C).',
+          auto: 'No approval needed — provisioning now.',
+          approval: `Provisioning a paid app needs manager sign-off — sent to ${ctx.config.path.approver === 'Manager' ? 'Jane' : 'the ' + ctx.config.path.approver.toLowerCase()} with the request and the recommended access (Editor).`,
+          escalation: 'Handed to a teammate with the requester’s full context.',
         }[ctx.path]),
       },
       execution: {
@@ -135,13 +134,13 @@ export const PLAYBOOK_FLOWS = {
         whatHappens: ctx => ({
           auto: 'Provisioning agent adds the user to the Figma-Editors Okta group. Seat provisioned and logged.',
           approval: 'Jane approves. Provisioning agent adds the user to the Figma-Editors Okta group. Seat provisioned. Logged: requester, permission level, approver, timestamp.',
-          escalation: 'Human agent provisions access from the pre-assembled context and logs the action.',
+          escalation: 'A teammateprovisions access from the pre-assembled context and logs the action.',
         }[ctx.path]),
       },
       closure: {
         integration: 'Slack',
         whatHappens: ctx => ctx.path === 'escalation'
-          ? 'Human agent sends a resolution summary to the requester and closes the ticket.'
+          ? 'A teammatesends a resolution summary to the requester and closes the ticket.'
           : 'Slack message to requester: “Figma Editor access granted. Log in at figma.com.” Ticket closed.',
       },
     },
@@ -150,6 +149,7 @@ export const PLAYBOOK_FLOWS = {
   // Password Reset & Account Recovery → defaults to Path A (auto-resolve)
   uc4: {
     eligibilityLabel: 'Recovery eligibility',
+    accessLabel: 'Directory',
     defaults: {
       path: { approval: false, approver: 'Manager' },
       identity: { idp: 'Okta' }, closure: { notifyVia: 'Slack' },
@@ -158,20 +158,20 @@ export const PLAYBOOK_FLOWS = {
       identity: {
         integration: 'Workday · Okta',
         whatHappens: ctx => ctx.signals.identityFails
-          ? 'Submitter could not be matched to an active employee — escalating.'
-          : 'Submitter verified as an active employee (Workday) and matched to their Okta account.',
+          ? 'We couldn’t match the requester to an active employee — handing to a person.'
+          : 'Requester confirmed as an active employee in Workday and matched to their Okta account.',
       },
       eligibility: {
         integration: 'Okta',
         whatHappens: ctx => ctx.signals.identityFails
-          ? 'Identity unverified — reset skipped. Handing to a human.'
-          : 'Lockout type = wrong password (5 failed attempts). No MFA, device-trust, or SSO issue. Standard reset eligible.',
+          ? 'We couldn’t verify who’s asking — handing to a person.'
+          : 'Lockout type = wrong password (5 failed attempts). No MFA, device-trust, or SSO issue — safe for a standard reset.',
       },
       path: {
         whatHappens: ctx => ({
-          auto: 'Policy: password resets are auto-approved. No manager notification required — proceeding to execution (Path A).',
-          approval: `Approval required by policy — request sent to ${ctx.config.path.approver} (Path B).`,
-          escalation: 'Assigned to a human agent with full context (Path C).',
+          auto: 'Password resets are handled automatically — no approval needed.',
+          approval: `Approval is required — sent to the ${ctx.config.path.approver.toLowerCase()}.`,
+          escalation: 'Handed to a teammate with the requester’s full context.',
         }[ctx.path]),
       },
       execution: {
@@ -179,13 +179,13 @@ export const PLAYBOOK_FLOWS = {
         whatHappens: ctx => ({
           auto: 'Okta API called: force password reset; temporary credential sent to the verified recovery email on file. Action logged.',
           approval: 'After approval, Okta API forces a password reset and sends a temporary credential to the recovery email on file. Logged.',
-          escalation: 'Human agent verifies and performs the reset from the assembled context.',
+          escalation: 'A teammateverifies and performs the reset from the assembled context.',
         }[ctx.path]),
       },
       closure: {
         integration: 'Slack',
         whatHappens: ctx => ctx.path === 'escalation'
-          ? 'Human agent sends a resolution summary and closes the ticket.'
+          ? 'A teammatesends a resolution summary and closes the ticket.'
           : 'Slack reply to requester: “Password reset sent to [email on file]. Check your inbox.” Ticket closed.',
       },
     },
@@ -199,13 +199,13 @@ export const PLAYBOOK_FLOWS = {
       identity: { idp: 'Okta' }, closure: { notifyVia: 'Slack' },
     },
     steps: {
-      identity: { integration: 'Workday', whatHappens: 'New hire mapped from Workday — role, department, manager, cost center, and birthright group set.' },
-      eligibility: { integration: 'Okta · Microsoft 365', whatHappens: 'Confirms a seat is available for each birthright app.' },
+      identity: { integration: 'Workday', whatHappens: 'New hire looked up in Workday — role, department, manager, cost center, and starter app set.' },
+      eligibility: { integration: 'Okta · Microsoft 365', whatHappens: 'Confirms a seat is available for each starter app.' },
       path: {
         whatHappens: ctx => ({
-          auto: 'Birthright access is auto-approved — provisioning immediately (Path A).',
-          approval: `Elevated or non-standard apps require manager approval — request sent to ${ctx.config.path.approver} (Path B).`,
-          escalation: 'Identity unresolved — handing the checklist to a human (Path C).',
+          auto: 'Standard day-one access is handled automatically — provisioning now.',
+          approval: `Anything beyond standard access needs manager sign-off — sent to the ${ctx.config.path.approver.toLowerCase()}.`,
+          escalation: 'Couldn’t verify the new hire — handing the checklist to a teammate.',
         }[ctx.path]),
       },
       execution: {
@@ -213,13 +213,13 @@ export const PLAYBOOK_FLOWS = {
         whatHappens: ctx => ({
           auto: 'In parallel: provision birthright access (Okta groups, M365 license, Slack) and assign a device (Jamf/Intune) for day one. All actions logged.',
           approval: 'After approval, provision birthright + approved apps in parallel and assign a device. All actions logged.',
-          escalation: 'Human agent runs the onboarding checklist from the assembled context.',
+          escalation: 'A teammateruns the onboarding checklist from the assembled context.',
         }[ctx.path]),
       },
       closure: {
         who: 'Communication agent', integration: 'Slack · Email',
         whatHappens: ctx => ctx.path === 'escalation'
-          ? 'Human agent confirms completion to the new hire and manager.'
+          ? 'A teammateconfirms completion to the new hire and manager.'
           : 'Welcome message + day-one checklist sent to the new hire; manager notified. Ticket closed.',
       },
     },
@@ -311,6 +311,7 @@ export function getFlow(id, workflow) {
     domain: workflow?.domain,
     systems: workflow?.systems || [],
     eligibilityLabel: base.eligibilityLabel || 'Eligibility',
+    accessLabel: base.accessLabel || 'Access system',
     defaults: base.defaults || {},
     steps: base.steps || {},
   };

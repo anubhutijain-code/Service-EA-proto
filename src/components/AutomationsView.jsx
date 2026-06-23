@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Pill from './Pill';
 import PlaybookStudio from './PlaybookStudio';
+import Button from './ui/Button';
+import Badge from './ui/Badge';
 
 const B = import.meta.env.BASE_URL;
 
@@ -29,8 +31,8 @@ const AVATARS = [
 const WORKFLOWS = [
   {
     id: 'uc2', section: 'core', avatar: 1,
-    title: 'Access Provisioning & Deprovisioning', subtitle: 'Access lifecycle', domain: 'IT',
-    description: 'Checks eligibility and license availability, runs the approval workflow (peer access, manager sign-off, business justification) autonomously, then provisions or revokes access in the target system — logging every change for compliance audit.',
+    title: 'Access Provisioning', subtitle: 'Access requests', domain: 'IT',
+    description: 'Verifies the requester, checks license availability, runs the approval workflow autonomously, then provisions access in the connected system — logging every change for compliance audit.',
     approval: 'Needs approval', uses: '~40% of tickets', enabled: true,
     integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Google Workspace', 'Slack', 'Jira', 'GitHub'],
   },
@@ -116,21 +118,16 @@ function WorkflowCard({ workflow, enabled, connected, onToggle, onOpen }) {
           {workflow.title}
         </span>
         {comingSoon ? (
-          <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 100, background: 'var(--background-medium)', color: 'var(--text-disabled)', fontSize: 11, fontWeight: 500, display: 'inline-flex', alignItems: 'center' }}>
-            Coming soon
-          </span>
+          <Badge variant="neutral">Coming soon</Badge>
         ) : connected ? (
           <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex' }}>
             <Toggle checked={enabled} onChange={onToggle} />
           </span>
         ) : (
-          <button
-            onClick={onOpen}
-            style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 100, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-weak)', fontSize: 11, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}
-          >
+          <Button variant="outline" size="sm" onClick={onOpen}>
             <svg viewBox="0 0 14 14" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5.5 8.5l3-3M6 3.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M8 10.5l-1 1A2.5 2.5 0 013.5 8l1-1" /></svg>
             Connect to enable
-          </button>
+          </Button>
         )}
       </div>
 

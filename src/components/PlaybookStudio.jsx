@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { visibleSteps, resolvePath, resolveStep, buildConfig, getFlow, customerExperience, PATH_LABEL, PATH_TAG } from '../data/playbookFlows';
+import { visibleSteps, resolvePath, resolveStep, buildConfig, getFlow, customerExperience, PATH_LABEL } from '../data/playbookFlows';
+import Button from './ui/Button';
+import Badge from './ui/Badge';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -71,7 +73,7 @@ function ConnectBlock({ name, accent, scopes, connected, open, onOpen, onCancel,
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'var(--success-background)', border: '1px solid var(--success-background-strong)' }}>
         <CheckIcon />
         <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: 'var(--success-text)' }}>Connected to {name} · {ADMIN_EMAIL}</span>
-        <button onClick={onDisconnect} style={{ background: 'none', border: 'none', color: 'var(--text-weak)', fontSize: 11, cursor: 'pointer', padding: 0 }}>Disconnect</button>
+        <Button variant="ghost" size="sm" onClick={onDisconnect}>Disconnect</Button>
       </div>
     );
   }
@@ -88,17 +90,17 @@ function ConnectBlock({ name, accent, scopes, connected, open, onOpen, onCancel,
             {scopes.map(s => <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text-weak)' }}><CheckIcon color={accent} size={10} />{s}</div>)}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={onCancel} style={{ flex: 1, height: 32, border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-weak)', fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>Cancel</button>
-            <button onClick={onAuthorize} style={{ flex: 2, height: 32, border: 'none', borderRadius: 6, background: accent, color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Authorize as {ADMIN_EMAIL}</button>
+            <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+            <Button variant="primary" size="sm" className="flex-1" onClick={onAuthorize}>Authorize as {ADMIN_EMAIL}</Button>
           </div>
         </div>
       </div>
     );
   }
   return (
-    <button onClick={onOpen} style={{ alignSelf: 'flex-start', height: 32, padding: '0 14px', border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)', fontSize: 12, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+    <Button variant="outline" size="sm" className="self-start" onClick={onOpen}>
       <LinkIcon size={12} /> Connect {name}
-    </button>
+    </Button>
   );
 }
 
@@ -258,25 +260,22 @@ export default function PlaybookStudio({ workflow, connHris, connAccess, onConnC
 
       {/* Top bar */}
       <div style={{ flexShrink: 0, height: 52, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px' }}>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-weak)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '4px 8px' }}>
+        <Button variant="ghost" size="sm" onClick={onClose}>
           <svg viewBox="0 0 14 10" width="14" height="10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M13 5H1M5 1L1 5l4 4" /></svg>
           Back
-        </button>
+        </Button>
         <div style={{ width: 1, height: 20, background: 'var(--border)' }} />
         <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{flow.title}</span>
-        <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 100, background: 'var(--background-medium)', color: 'var(--text-weak)', fontWeight: 500 }}>Draft</span>
+        <Badge variant="neutral">Draft</Badge>
         <div style={{ flex: 1 }} />
-        <button onClick={() => setIdentityFails(v => !v)}
-          style={{ height: 30, padding: '0 12px', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 500, border: `1px solid ${identityFails ? 'var(--danger-text)' : 'var(--border)'}`, background: identityFails ? 'var(--danger-background)' : 'var(--surface)', color: identityFails ? 'var(--danger-text)' : 'var(--text-weak)' }}>
+        <Button variant={identityFails ? 'destructive' : 'outline'} size="sm" onClick={() => setIdentityFails(v => !v)}>
           {identityFails ? '● Identity failure: on' : 'Simulate identity failure'}
-        </button>
-        {hasRun && (
-          <button onClick={reset} style={{ height: 32, padding: '0 12px', border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-weak)', fontSize: 13, cursor: 'pointer' }}>Reset</button>
-        )}
-        <button onClick={run} style={{ height: 32, padding: '0 16px', border: 'none', borderRadius: 6, background: 'var(--selected-background-strong)', color: '#fff', fontSize: 13, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+        </Button>
+        {hasRun && <Button variant="outline" size="sm" onClick={reset}>Reset</Button>}
+        <Button variant="primary" size="md" onClick={run}>
           <svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor"><path d="M3 1.5v9l7-4.5z" /></svg>
           Run
-        </button>
+        </Button>
       </div>
 
       {/* Two panes */}
@@ -287,7 +286,7 @@ export default function PlaybookStudio({ workflow, connHris, connAccess, onConnC
           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-disabled)', marginBottom: 12 }}>Flow</div>
           {hasRun && (
             <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--text-weak)' }}>
-              Resolves to <strong>{PATH_LABEL[path]} ({PATH_TAG[path]})</strong> with the current config.
+With the current settings, this request is <strong>{PATH_LABEL[path].toLowerCase()}</strong>.
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -328,7 +327,7 @@ export default function PlaybookStudio({ workflow, connHris, connAccess, onConnC
                   <FlowStep key={step.key} step={{ label: flow.eligibilityLabel }} number={i + 1} status={status}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ flex: 1, fontSize: 12, fontWeight: 500, color: 'var(--text)' }}>Access system</div>
+                        <div style={{ flex: 1, fontSize: 12, fontWeight: 500, color: 'var(--text)' }}>{flow.accessLabel}</div>
                         <Select value={config.identity.idp} choices={['Okta', 'Entra ID', 'Google Workspace']} onChange={setIdp} />
                       </div>
                       <ConnectBlock
@@ -361,17 +360,17 @@ export default function PlaybookStudio({ workflow, connHris, connAccess, onConnC
                     {resolved.integration && connAccess && (
                       <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ fontSize: 11, color: 'var(--text-disabled)' }}>Integration</span>
-                        <span style={{ height: 22, padding: '0 8px', borderRadius: 11, fontSize: 11, background: 'var(--background-medium)', color: 'var(--text-weak)', border: '1px solid var(--border)', display: 'inline-flex', alignItems: 'center' }}>{resolved.integration}</span>
+                        <Badge variant="neutral" size="sm">{resolved.integration}</Badge>
                       </div>
                     )}
                   </FlowStep>
                 );
               }
 
-              // Path selection — the approval branch
+              // Approval — the routing branch
               if (step.key === 'path') {
                 return (
-                  <FlowStep key={step.key} step={hasRun ? { label: `Path selection — ${PATH_LABEL[path]} (${PATH_TAG[path]})` } : step} number={i + 1} status={status}>
+                  <FlowStep key={step.key} step={step} number={i + 1} status={status}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 8, background: 'var(--selected-background)', border: '1px solid var(--selected-background-strong)' }}>
                         <div style={{ flex: 1 }}>
