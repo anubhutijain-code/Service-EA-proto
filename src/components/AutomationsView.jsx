@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Pill from './Pill';
+import PlaybookStudio from './PlaybookStudio';
 
 const B = import.meta.env.BASE_URL;
 
@@ -26,116 +27,12 @@ const AVATARS = [
 // ─── Workflow data ─────────────────────────────────────────────────────────────
 
 const WORKFLOWS = [
-  // Featured
-  {
-    id: 'w1', section: 'featured', avatar: 0,
-    title: 'Auto-assign IT Tickets by Category', subtitle: 'Auto-routing', domain: 'IT',
-    description: 'Automatically routes new tickets to the right agent based on category — hardware, software, network.',
-    approval: 'No approval needed', uses: '28 teams', enabled: true,
-    integrations: ['globe', 'word', 'drive'],
-  },
-  {
-    id: 'w2', section: 'featured', avatar: 1,
-    title: 'New Hire Cross-team Onboarding', subtitle: 'Onboarding', domain: 'Cross-team',
-    description: 'Coordinates IT setup, HR paperwork, and equipment provisioning for new employees in a single workflow.',
-    approval: 'Needs approval', uses: '41 teams', enabled: true,
-    integrations: ['globe', 'word', 'drive'],
-  },
-  {
-    id: 'w3', section: 'featured', avatar: 2,
-    title: 'SLA Breach Auto-escalation', subtitle: 'SLA management', domain: 'IT',
-    description: 'Automatically escalates tickets approaching SLA breach to senior agents and notifies team leads.',
-    approval: 'No approval needed', uses: '35 teams', enabled: true,
-    integrations: ['globe', 'word'],
-  },
-  // IT Queue
-  {
-    id: 'w4', section: 'it', avatar: 3,
-    title: 'Software License Request & Approval', subtitle: 'Access control', domain: 'IT',
-    description: 'Streamlines software license requests with automated manager approval and provisioning confirmation.',
-    approval: 'Needs approval', uses: '19 teams', enabled: false,
-    integrations: ['globe', 'word', 'drive'],
-  },
-  {
-    id: 'w5', section: 'it', avatar: 4,
-    title: 'Password Reset Self-Service', subtitle: 'Access control', domain: 'IT',
-    description: 'Guides users through self-service password resets, reducing IT queue volume for routine requests.',
-    approval: 'No approval needed', uses: '52 teams', enabled: true,
-    integrations: ['globe', 'word'],
-  },
-  {
-    id: 'w6', section: 'it', avatar: 5,
-    title: 'Hardware Request Fulfillment', subtitle: 'Hardware', domain: 'IT',
-    description: 'Manages end-to-end hardware requests from submission through approval, procurement, and delivery confirmation.',
-    approval: 'Needs approval', uses: '14 teams', enabled: false,
-    integrations: ['globe', 'drive'],
-  },
-  {
-    id: 'w7', section: 'it', avatar: 6,
-    title: 'Duplicate Ticket Detection & Merge', subtitle: 'Queue management', domain: 'IT',
-    description: 'Detects and merges duplicate tickets automatically, keeping queues clean and preventing duplicated agent effort.',
-    approval: 'No approval needed', uses: '22 teams', enabled: false,
-    integrations: ['globe', 'word'],
-  },
-  // HR Queue
-  {
-    id: 'w8', section: 'hr', avatar: 0,
-    title: 'Payroll Issue Auto-route to HR', subtitle: 'Payroll', domain: 'Cross-team',
-    description: 'Automatically detects payroll-related tickets in the IT queue and routes them to the HR payroll team.',
-    approval: 'No approval needed', uses: '31 teams', enabled: true,
-    integrations: ['globe', 'word', 'drive'],
-  },
-  {
-    id: 'w9', section: 'hr', avatar: 1,
-    title: 'Benefits Enrollment Reminder', subtitle: 'Benefits', domain: 'HR',
-    description: 'Sends automated reminders to employees during benefits enrollment windows with deadline alerts.',
-    approval: 'No approval needed', uses: '17 teams', enabled: false,
-    integrations: ['globe', 'word'],
-  },
-  {
-    id: 'w10', section: 'hr', avatar: 2,
-    title: 'Employee Offboarding Checklist', subtitle: 'Offboarding', domain: 'HR',
-    description: 'Triggers a structured offboarding checklist for IT and HR when an employee departure is submitted.',
-    approval: 'Needs approval', uses: '26 teams', enabled: true,
-    integrations: ['globe', 'word', 'drive'],
-  },
-  // Cross-team
-  {
-    id: 'w11', section: 'cross', avatar: 3,
-    title: 'CSAT Survey on Ticket Close', subtitle: 'Feedback', domain: 'Cross-team',
-    description: 'Automatically sends a short satisfaction survey when a ticket is resolved, with results aggregated in dashboards.',
-    approval: 'No approval needed', uses: '44 teams', enabled: false,
-    integrations: ['globe', 'drive'],
-  },
-  {
-    id: 'w12', section: 'cross', avatar: 4,
-    title: 'Auto-close Inactive Resolved Tickets', subtitle: 'Queue management', domain: 'IT',
-    description: 'Closes tickets that remain in Resolved state with no activity for 7 days, keeping queues tidy.',
-    approval: 'No approval needed', uses: '38 teams', enabled: false,
-    integrations: ['globe', 'word'],
-  },
-
-  // ─── Core service workflows (P0 use cases) ──────────────────────────────────
-  {
-    id: 'uc1', section: 'core', avatar: 0,
-    title: 'Identity Verification & Employee Context', subtitle: 'Identity & context', domain: 'IT',
-    description: 'Verifies requester identity at the start of every interaction and pulls role, department, location, manager, and cost center from the HRIS to drive routing, approvals, and eligibility — the foundation every other playbook depends on.',
-    approval: 'No approval needed', uses: 'Foundational', enabled: true,
-    integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Workday', 'Google Workspace', 'BambooHR'],
-  },
   {
     id: 'uc2', section: 'core', avatar: 1,
     title: 'Access Provisioning & Deprovisioning', subtitle: 'Access lifecycle', domain: 'IT',
     description: 'Checks eligibility and license availability, runs the approval workflow (peer access, manager sign-off, business justification) autonomously, then provisions or revokes access in the target system — logging every change for compliance audit.',
     approval: 'Needs approval', uses: '~40% of tickets', enabled: true,
     integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Google Workspace', 'Slack', 'Jira', 'GitHub'],
-  },
-  {
-    id: 'uc3', section: 'core', avatar: 2,
-    title: 'License Availability & Software Asset Check', subtitle: 'License & SAM', domain: 'IT',
-    description: 'Queries license inventory before any provisioning, surfaces inactive seats that can be reassigned, and blocks duplicate license requests for the same user or tool — a prerequisite to every provisioning flow.',
-    approval: 'No approval needed', uses: 'Prerequisite', enabled: true,
-    integrations: ['globe'], systems: ['Okta', 'Microsoft 365', 'Google Workspace'],
   },
   {
     id: 'uc4', section: 'core', avatar: 3,
@@ -145,27 +42,11 @@ const WORKFLOWS = [
     integrations: ['globe'], systems: ['Okta', 'Entra ID', 'Google Workspace', 'Duo'],
   },
   {
-    id: 'uc5', section: 'core', avatar: 4,
-    title: 'Onboarding & Offboarding Orchestration', subtitle: 'Joiner / leaver', domain: 'Cross-team',
+    id: 'uc5', section: 'core', avatar: 4, comingSoon: true,
+    title: 'Onboarding & Offboarding', subtitle: 'Joiner / leaver', domain: 'Cross-team',
     description: 'Triggers a coordinated joiner/leaver sequence across IT, HR, and Finance on an HRIS event — provisions birthright access on day one, and on exit coordinates deprovisioning, asset return, and payroll status with cross-team handoffs and a live checklist.',
-    approval: 'Needs approval', uses: 'Multi-department', enabled: true,
+    approval: 'Needs approval', uses: 'Multi-department', enabled: false,
     integrations: ['globe'], systems: ['Workday', 'BambooHR', 'Okta', 'Jamf', 'Intune', 'Slack'],
-  },
-
-  // ─── Proactive operations (P1 use cases) ────────────────────────────────────
-  {
-    id: 'uc6', section: 'proactive', avatar: 5,
-    title: 'Device & Asset Management', subtitle: 'Endpoint & assets', domain: 'IT',
-    description: 'Looks up device ownership, model, age, and compliance; checks inventory before raising a procurement request; verifies approval eligibility for replacements; and triggers a remote wipe for lost or stolen devices after identity verification.',
-    approval: 'Needs approval', uses: 'P1', enabled: false,
-    integrations: ['globe'], systems: ['Jamf', 'Kandji', 'Intune', 'ServiceNow CMDB', 'Lansweeper'],
-  },
-  {
-    id: 'uc7', section: 'proactive', avatar: 6,
-    title: 'Incident Detection & RCA', subtitle: 'Proactive incidents', domain: 'IT',
-    description: 'Detects recurring ticket patterns that signal an underlying incident, clusters related tickets, drafts a root cause analysis summary from ticket and KB data, assesses change risk, and escalates major incidents to on-call with full context.',
-    approval: 'No approval needed', uses: 'P1', enabled: false,
-    integrations: ['globe'], systems: ['PagerDuty', 'Opsgenie', 'Datadog', 'Splunk'],
   },
 ];
 
@@ -206,11 +87,12 @@ function Toggle({ checked, onChange }) {
 
 // ─── Workflow Card ─────────────────────────────────────────────────────────────
 
-function WorkflowCard({ workflow, enabled, onToggle }) {
+function WorkflowCard({ workflow, enabled, connected, onToggle, onOpen }) {
   const avatarSrc = AVATARS[workflow.avatar % AVATARS.length];
+  const comingSoon = workflow.comingSoon;
 
   return (
-    <div style={{
+    <div onClick={comingSoon ? undefined : onOpen} style={{
       background: 'var(--background-weak)',
       border: '1px solid var(--border)',
       borderRadius: 12,
@@ -218,9 +100,11 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
       display: 'flex',
       flexDirection: 'column',
       gap: 14,
+      cursor: comingSoon ? 'default' : 'pointer',
+      opacity: comingSoon ? 0.7 : 1,
     }}>
 
-      {/* Header: avatar + title + toggle */}
+      {/* Header: avatar + title + toggle (or connect-to-enable gate) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <img
           src={avatarSrc}
@@ -231,7 +115,23 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
         <span style={{ flex: 1, fontSize: 16, fontWeight: 600, color: 'var(--text)', lineHeight: '22px', letterSpacing: '-0.2px' }}>
           {workflow.title}
         </span>
-        <Toggle checked={enabled} onChange={onToggle} />
+        {comingSoon ? (
+          <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 100, background: 'var(--background-medium)', color: 'var(--text-disabled)', fontSize: 11, fontWeight: 500, display: 'inline-flex', alignItems: 'center' }}>
+            Coming soon
+          </span>
+        ) : connected ? (
+          <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex' }}>
+            <Toggle checked={enabled} onChange={onToggle} />
+          </span>
+        ) : (
+          <button
+            onClick={onOpen}
+            style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 100, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-weak)', fontSize: 11, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+          >
+            <svg viewBox="0 0 14 14" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5.5 8.5l3-3M6 3.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M8 10.5l-1 1A2.5 2.5 0 013.5 8l1-1" /></svg>
+            Connect to enable
+          </button>
+        )}
       </div>
 
       {/* Description */}
@@ -299,15 +199,10 @@ function WorkflowCard({ workflow, enabled, onToggle }) {
 // ─── AutomationsView ──────────────────────────────────────────────────────────
 
 const SECTION_DEFS = [
-  { key: 'featured',  label: 'Featured' },
-  { key: 'core',      label: 'Core service workflows' },
-  { key: 'proactive', label: 'Proactive operations' },
-  { key: 'it',        label: 'IT Queue' },
-  { key: 'hr',        label: 'HR Queue' },
-  { key: 'cross',     label: 'Cross-team' },
+  { key: 'core', label: 'Service workflows' },
 ];
 
-const FILTER_OPTIONS = ['All', 'IT', 'HR', 'Cross-team'];
+const FILTER_OPTIONS = ['All', 'IT', 'Cross-team'];
 
 export default function AutomationsView() {
   const [search,       setSearch]       = useState('');
@@ -315,6 +210,9 @@ export default function AutomationsView() {
   const [enabledState, setEnabledState] = useState(
     Object.fromEntries(WORKFLOWS.map(w => [w.id, w.enabled]))
   );
+  const [selectedPlaybook, setSelectedPlaybook] = useState(null);
+  const [connectedState, setConnectedState] = useState({}); // id → { hris, access }
+  const connOf = id => connectedState[id] || { hris: false, access: false };
 
   const q = search.toLowerCase();
   const filtered = WORKFLOWS.filter(w => {
@@ -387,7 +285,9 @@ export default function AutomationsView() {
                   key={w.id}
                   workflow={w}
                   enabled={enabledState[w.id]}
+                  connected={connOf(w.id).hris && connOf(w.id).access}
                   onToggle={() => setEnabledState(prev => ({ ...prev, [w.id]: !prev[w.id] }))}
+                  onOpen={() => setSelectedPlaybook(w)}
                 />
               ))}
             </div>
@@ -400,6 +300,19 @@ export default function AutomationsView() {
           </div>
         )}
       </div>
+
+      {selectedPlaybook && (
+        <PlaybookStudio
+          workflow={selectedPlaybook}
+          connHris={connOf(selectedPlaybook.id).hris}
+          connAccess={connOf(selectedPlaybook.id).access}
+          onConnChange={(system, v) => {
+            setConnectedState(prev => ({ ...prev, [selectedPlaybook.id]: { ...connOf(selectedPlaybook.id), [system]: v } }));
+            if (!v) setEnabledState(prev => ({ ...prev, [selectedPlaybook.id]: false }));
+          }}
+          onClose={() => setSelectedPlaybook(null)}
+        />
+      )}
 
     </div>
   );
